@@ -1,0 +1,1116 @@
+{
+ "layer": 59,
+ "reader": "u2_whole_read (registered 29 November 2026)",
+ "dry": false,
+ "hash_randomization": 0,
+ "main_run": "L59-match_things.jsonl",
+ "extra_run": "L59-match_things-whole-cols.jsonl",
+ "main_controls": "isotropic",
+ "extra_controls": "columns",
+ "runtime_main": "NVIDIA GeForce RTX 5090",
+ "runtime_extra": "NVIDIA GeForce RTX 5090",
+ "code_sha256": {
+  "scripts/u2_whole_read.py": "6dafcc58f71ff1471e87436187fc3214f765b751664c6e74d1486a85888a084a",
+  "scripts/u2_rollout_read.py": "4c1f086bbfcfa68046025aa364dc1e671f86cb27982e9850d299f0262c1f1e60",
+  "backend/census_fdr.py": "0dd1a53f2363b61dd2e4d3faf1a4ed7a7fc80fd92443f3b4d2afa84e143639d0"
+ },
+ "prereg": {
+  "git_head": "f99b57777b0be8ca872955f50cbeeccc84d8bbe6",
+  "repo_commit": "2dcab1370804b0b69bd63acf4a66cf9bb9b7bad7",
+  "prereg_at": "2026-11-29T19:20:13Z",
+  "prereg_sha256": "19632776a1cd72a32859a3c657329b1730bef0d661226b9f0bca1990bedd68dc"
+ },
+ "elapsed_s": 588.39,
+ "join_rows": 1130508,
+ "neurons": 21504,
+ "bars": {
+  "dual05_n3": 1721,
+  "boot_p10": 1053,
+  "c4_fit_named": 842,
+  "ww_dual": 2151
+ },
+ "pass_track_2a": true,
+ "pass_track_2b": false,
+ "pass_either": true,
+ "tracks_passed_at_trial": [
+  "2a"
+ ],
+ "pass_whole": true,
+ "reported": {
+  "trial_sample_neurons": 1022,
+  "2a_named_in_trial_sample": 118,
+  "2a_named_in_the_rest": 2515,
+  "2a_share_in_the_rest": 0.1228,
+  "2b_named_in_trial_sample": 427,
+  "2b_named_in_the_rest": 8707,
+  "2b_share_in_the_rest": 0.4251
+ },
+ "track_2a_u2_tdec": {
+  "pass": true,
+  "gates": {
+   "G_Yield": true,
+   "G_CrossPool": true,
+   "G_C4": true,
+   "G_Sanity": true
+  },
+  "dual05_n3_count": 2633,
+  "dual05_n3_min_bar": 1721,
+  "vs_col": {
+   "mass_c_auc": 0.7029,
+   "mass_c_res_auc": 0.4503,
+   "rep_AB_auc": 0.726,
+   "rep_BA_auc": 0.7225,
+   "rep_AB_res_auc": 0.474,
+   "rep_BA_res_auc": 0.4622,
+   "rep_res_auc": 0.4691,
+   "T_dec_auc": 0.4517,
+   "readlib_q05": 8381,
+   "readlib_named": 4226,
+   "fdp05": {
+    "count": 4296,
+    "threshold": 10.8248,
+    "fdp": 0.0489,
+    "above_max_ctl": 180,
+    "controls_above_thresh": 19
+   },
+   "bootstrap_fdp05": {
+    "n_boot": 200,
+    "p10": 4220,
+    "p50": 4296,
+    "p90": 4447,
+    "min": 4101,
+    "max": 4530,
+    "frac_zero": 0.0
+   },
+   "n3_covered": {
+    "covered": 15858,
+    "neurons": 21504,
+    "share_covered": 0.7374,
+    "n1_named_inside_covered": 2903,
+    "mass_c_auc": 0.6649,
+    "mass_c_res_auc": 0.53,
+    "rep_AB_auc": 0.6643,
+    "rep_BA_auc": 0.6598,
+    "rep_AB_res_auc": 0.5076,
+    "rep_BA_res_auc": 0.4933,
+    "rep_res_auc": 0.5015,
+    "T_dec_auc": 0.4873,
+    "readlib_q05": 3332,
+    "readlib_named": 2932,
+    "fdp05": {
+     "count": 2890,
+     "threshold": 10.9927,
+     "fdp": 0.0482,
+     "above_max_ctl": 121,
+     "controls_above_thresh": 17
+    },
+    "bootstrap_fdp05": {
+     "n_boot": 200,
+     "p10": 2821,
+     "p50": 2890,
+     "p90": 2989,
+     "min": 2216,
+     "max": 3064,
+     "frac_zero": 0.0
+    }
+   },
+   "code_symmetry_check": {
+    "n": 50,
+    "T_dec_auc_mean": 0.4987,
+    "T_dec_auc_max": 0.5328,
+    "fdp05_false_mean": 0.0,
+    "fdp05_false_max": 0,
+    "note": "Exchangeable half-control split (code-symmetry sanity check only; does not test neuron-vs-control exchangeability or validate FDR)."
+   },
+   "filter": {
+    "strip_thought_glue": true,
+    "strip_collapse": true,
+    "collapse_source": "L59-match_things-whole-vs-cols.collapse.json",
+    "n_collapse_words": 411,
+    "n_glue_wids": 253,
+    "alpha": 0.05
+   }
+  },
+  "vs_iso": {
+   "mass_c_auc": 0.7391,
+   "mass_c_res_auc": 0.6402,
+   "rep_AB_auc": 0.7207,
+   "rep_BA_auc": 0.7305,
+   "rep_AB_res_auc": 0.5841,
+   "rep_BA_res_auc": 0.5809,
+   "rep_res_auc": 0.5838,
+   "T_dec_auc": 0.5736,
+   "readlib_q05": 8100,
+   "readlib_named": 7672,
+   "fdp05": {
+    "count": 7589,
+    "threshold": 7.1791,
+    "fdp": 0.0498,
+    "above_max_ctl": 604,
+    "controls_above_thresh": 35
+   },
+   "bootstrap_fdp05": {
+    "n_boot": 200,
+    "p10": 7519,
+    "p50": 7589,
+    "p90": 8010,
+    "min": 7402,
+    "max": 8030,
+    "frac_zero": 0.0
+   },
+   "n3_covered": {
+    "covered": 19140,
+    "neurons": 21504,
+    "share_covered": 0.8901,
+    "n1_named_inside_covered": 6604,
+    "mass_c_auc": 0.756,
+    "mass_c_res_auc": 0.6619,
+    "rep_AB_auc": 0.7137,
+    "rep_BA_auc": 0.7222,
+    "rep_AB_res_auc": 0.5972,
+    "rep_BA_res_auc": 0.5946,
+    "rep_res_auc": 0.5975,
+    "T_dec_auc": 0.587,
+    "readlib_q05": 6943,
+    "readlib_named": 6640,
+    "fdp05": {
+     "count": 6595,
+     "threshold": 7.2825,
+     "fdp": 0.0496,
+     "above_max_ctl": 481,
+     "controls_above_thresh": 34
+    },
+    "bootstrap_fdp05": {
+     "n_boot": 200,
+     "p10": 6501,
+     "p50": 6595,
+     "p90": 6948,
+     "min": 6421,
+     "max": 7009,
+     "frac_zero": 0.0
+    }
+   },
+   "code_symmetry_check": {
+    "n": 50,
+    "T_dec_auc_mean": 0.5015,
+    "T_dec_auc_max": 0.5208,
+    "fdp05_false_mean": 0.0,
+    "fdp05_false_max": 0,
+    "note": "Exchangeable half-control split (code-symmetry sanity check only; does not test neuron-vs-control exchangeability or validate FDR)."
+   },
+   "filter": {
+    "strip_thought_glue": true,
+    "strip_collapse": true,
+    "collapse_source": "L59-match_things.collapse.json",
+    "n_collapse_words": 412,
+    "n_glue_wids": 252,
+    "alpha": 0.05
+   }
+  },
+  "c4_vs_col": {
+   "fit_named": 3919,
+   "fit_above_max_ctl": 98,
+   "c4_auc_vs_paired_ctl": 0.979,
+   "frac_z_gt_0": 0.961,
+   "frac_p05_on_C4": 0.9707,
+   "median_z_C4": 11.314
+  },
+  "c4_vs_iso": {
+   "fit_named": 7333,
+   "fit_above_max_ctl": 1783,
+   "c4_auc_vs_paired_ctl": 0.9736,
+   "frac_z_gt_0": 0.9534,
+   "frac_p05_on_C4": 0.9677,
+   "median_z_C4": 11.314
+  },
+  "cross_pool": {
+   "iso_false_vs_col_count": 0,
+   "iso_false_vs_col_frac": 0.0,
+   "col_false_vs_iso_count": 0,
+   "col_false_vs_iso_frac": 0.0
+  },
+  "top20_named_examples": [
+   {
+    "neuron": 8554,
+    "T_dec": 133.3762,
+    "rep_AB_res": 37.6871,
+    "rep_BA_res": 31.3775,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "either",
+      16.97
+     ],
+     [
+      "actually",
+      16.67
+     ],
+     [
+      "tend",
+      14.14
+     ],
+     [
+      "tends",
+      2.83
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "either",
+      16.96
+     ],
+     [
+      "actually",
+      14.1
+     ],
+     [
+      "tend",
+      11.31
+     ],
+     [
+      "tends",
+      2.83
+     ]
+    ]
+   },
+   {
+    "neuron": 20975,
+    "T_dec": 128.7636,
+    "rep_AB_res": 29.5261,
+    "rep_BA_res": 30.2901,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "tak\u00e9",
+      15.56
+     ],
+     [
+      "takich",
+      5.66
+     ],
+     [
+      "\u0442\u0430\u043a\u0438\u0445",
+      14.14
+     ],
+     [
+      "tels",
+      4.24
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "tak\u00e9",
+      15.56
+     ],
+     [
+      "\u0442\u0430\u043a\u0438\u0445",
+      8.49
+     ],
+     [
+      "takich",
+      11.31
+     ],
+     [
+      "tels",
+      5.66
+     ]
+    ]
+   },
+   {
+    "neuron": 5444,
+    "T_dec": 126.2559,
+    "rep_AB_res": 35.2467,
+    "rep_BA_res": 29.6989,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "totally",
+      16.97
+     ],
+     [
+      "comcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcom",
+      14.14
+     ],
+     [
+      "entirely",
+      7.07
+     ],
+     [
+      "totalmente",
+      9.9
+     ],
+     [
+      "its",
+      2.8
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "totally",
+      16.97
+     ],
+     [
+      "comcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcom",
+      14.14
+     ],
+     [
+      "totalmente",
+      7.07
+     ],
+     [
+      "entirely",
+      8.49
+     ]
+    ]
+   },
+   {
+    "neuron": 14013,
+    "T_dec": 125.5149,
+    "rep_AB_res": 31.7569,
+    "rep_BA_res": 29.5242,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "\u0441\u0435\u043c\u0435\u0439",
+      14.14
+     ],
+     [
+      "families",
+      15.56
+     ],
+     [
+      "rodzin",
+      2.83
+     ],
+     [
+      "rodziny",
+      7.07
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "families",
+      14.14
+     ],
+     [
+      "\u0441\u0435\u043c\u0435\u0439",
+      16.97
+     ],
+     [
+      "rodziny",
+      2.83
+     ],
+     [
+      "rodzin",
+      2.83
+     ],
+     [
+      "heirloom",
+      1.09
+     ]
+    ]
+   },
+   {
+    "neuron": 10045,
+    "T_dec": 119.3393,
+    "rep_AB_res": 32.2475,
+    "rep_BA_res": 28.0684,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "ability",
+      15.54
+     ],
+     [
+      "rest",
+      16.93
+     ],
+     [
+      "fact",
+      11.31
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "rest",
+      12.7
+     ],
+     [
+      "ability",
+      16.96
+     ],
+     [
+      "fact",
+      11.31
+     ]
+    ]
+   },
+   {
+    "neuron": 18493,
+    "T_dec": 118.384,
+    "rep_AB_res": 38.8154,
+    "rep_BA_res": 27.8431,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "competing",
+      16.97
+     ],
+     [
+      "rival",
+      16.97
+     ],
+     [
+      "\u0111\u1ed1i",
+      11.31
+     ],
+     [
+      "rak",
+      5.66
+     ],
+     [
+      "rakhere",
+      1.41
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "competing",
+      14.14
+     ],
+     [
+      "rival",
+      14.14
+     ],
+     [
+      "\u0111\u1ed1i",
+      8.49
+     ],
+     [
+      "rak",
+      5.66
+     ]
+    ]
+   },
+   {
+    "neuron": 9590,
+    "T_dec": 116.7563,
+    "rep_AB_res": 28.7185,
+    "rep_BA_res": 27.4594,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "cocococococococococococococococococococococococococococococococococococococococococococococococo",
+      16.97
+     ],
+     [
+      "coast",
+      14.14
+     ],
+     [
+      "coasting",
+      5.66
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "cocococococococococococococococococococococococococococococococococococococococococococococococo",
+      16.97
+     ],
+     [
+      "coast",
+      14.14
+     ],
+     [
+      "coasting",
+      5.66
+     ]
+    ]
+   },
+   {
+    "neuron": 10442,
+    "T_dec": 116.296,
+    "rep_AB_res": 26.8797,
+    "rep_BA_res": 27.3509,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "ville",
+      16.97
+     ],
+     [
+      "quer",
+      11.31
+     ],
+     [
+      "mah",
+      5.66
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "ville",
+      16.97
+     ],
+     [
+      "quer",
+      11.31
+     ],
+     [
+      "mah",
+      7.07
+     ]
+    ]
+   },
+   {
+    "neuron": 10107,
+    "T_dec": 113.7968,
+    "rep_AB_res": 25.6891,
+    "rep_BA_res": 26.7617,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "ofte",
+      16.97
+     ],
+     [
+      "kanske",
+      15.56
+     ],
+     [
+      "these",
+      2.76
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "ofte",
+      16.97
+     ],
+     [
+      "kanske",
+      15.56
+     ],
+     [
+      "ofta",
+      1.41
+     ],
+     [
+      "these",
+      2.79
+     ]
+    ]
+   },
+   {
+    "neuron": 6845,
+    "T_dec": 111.1982,
+    "rep_AB_res": 25.0216,
+    "rep_BA_res": 31.6941,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "used",
+      10.82
+     ],
+     [
+      "techniques",
+      3.52
+     ],
+     [
+      "use",
+      5.58
+     ],
+     [
+      "technique",
+      9.77
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "used",
+      13.67
+     ],
+     [
+      "technique",
+      5.66
+     ],
+     [
+      "use",
+      7.06
+     ],
+     [
+      "techniques",
+      9.9
+     ]
+    ]
+   },
+   {
+    "neuron": 12601,
+    "T_dec": 107.4013,
+    "rep_AB_res": 24.1657,
+    "rep_BA_res": 27.7676,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "readily",
+      14.14
+     ],
+     [
+      "ganz",
+      8.49
+     ],
+     [
+      "available",
+      7.07
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "readily",
+      16.97
+     ],
+     [
+      "ganz",
+      11.31
+     ],
+     [
+      "available",
+      5.66
+     ]
+    ]
+   },
+   {
+    "neuron": 11628,
+    "T_dec": 107.1559,
+    "rep_AB_res": 24.1104,
+    "rep_BA_res": 25.5281,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "return",
+      14.14
+     ],
+     [
+      "\u05d4\u05d9\u05d0",
+      9.9
+     ],
+     [
+      "merupakan",
+      9.9
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "return",
+      16.96
+     ],
+     [
+      "merupakan",
+      5.66
+     ],
+     [
+      "\u05d4\u05d9\u05d0",
+      14.14
+     ]
+    ]
+   },
+   {
+    "neuron": 6000,
+    "T_dec": 106.7525,
+    "rep_AB_res": 28.8478,
+    "rep_BA_res": 25.1011,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "value",
+      14.14
+     ],
+     [
+      "image",
+      16.97
+     ],
+     [
+      "want",
+      2.56
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "image",
+      11.31
+     ],
+     [
+      "value",
+      16.97
+     ],
+     [
+      "evoke",
+      1.5
+     ]
+    ]
+   },
+   {
+    "neuron": 2226,
+    "T_dec": 106.3794,
+    "rep_AB_res": 24.3795,
+    "rep_BA_res": 25.0131,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "bit",
+      16.97
+     ],
+     [
+      "single",
+      14.91
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "bit",
+      16.97
+     ],
+     [
+      "single",
+      16.46
+     ]
+    ]
+   },
+   {
+    "neuron": 4194,
+    "T_dec": 105.4516,
+    "rep_AB_res": 24.7962,
+    "rep_BA_res": 24.7944,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "\u0637\u0648\u064a\u0644",
+      11.31
+     ],
+     [
+      "long",
+      13.95
+     ],
+     [
+      "term",
+      5.0
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "long",
+      11.31
+     ],
+     [
+      "\u0637\u0648\u064a\u0644",
+      14.14
+     ],
+     [
+      "term",
+      5.65
+     ]
+    ]
+   },
+   {
+    "neuron": 4058,
+    "T_dec": 105.0538,
+    "rep_AB_res": 26.6295,
+    "rep_BA_res": 24.7006,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "ability",
+      14.13
+     ],
+     [
+      "fact",
+      16.97
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "fact",
+      14.14
+     ],
+     [
+      "ability",
+      15.55
+     ]
+    ]
+   },
+   {
+    "neuron": 18028,
+    "T_dec": 105.0457,
+    "rep_AB_res": 29.5987,
+    "rep_BA_res": 24.6987,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "fail",
+      14.14
+     ],
+     [
+      "fails",
+      14.14
+     ],
+     [
+      "failing",
+      4.24
+     ],
+     [
+      "failsafe",
+      5.66
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "fails",
+      11.31
+     ],
+     [
+      "fail",
+      12.49
+     ],
+     [
+      "failsafe",
+      2.83
+     ],
+     [
+      "failing",
+      7.07
+     ]
+    ]
+   },
+   {
+    "neuron": 16172,
+    "T_dec": 102.4441,
+    "rep_AB_res": 24.7388,
+    "rep_BA_res": 24.0854,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "base",
+      14.14
+     ],
+     [
+      "main",
+      8.46
+     ],
+     [
+      "primary",
+      8.49
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "base",
+      14.13
+     ],
+     [
+      "primary",
+      5.59
+     ],
+     [
+      "main",
+      8.08
+     ],
+     [
+      "fundamental",
+      2.59
+     ]
+    ]
+   },
+   {
+    "neuron": 3371,
+    "T_dec": 101.8077,
+    "rep_AB_res": 28.4779,
+    "rep_BA_res": 23.9353,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "service",
+      11.31
+     ],
+     [
+      "title",
+      8.49
+     ],
+     [
+      "serviceable",
+      11.31
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "serviceable",
+      5.66
+     ],
+     [
+      "service",
+      14.14
+     ],
+     [
+      "title",
+      7.07
+     ]
+    ]
+   },
+   {
+    "neuron": 10638,
+    "T_dec": 101.4119,
+    "rep_AB_res": 25.2739,
+    "rep_BA_res": 23.842,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "selections",
+      15.56
+     ],
+     [
+      "selection",
+      16.97
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "selection",
+      14.14
+     ],
+     [
+      "selections",
+      14.14
+     ],
+     [
+      "preparation",
+      1.41
+     ],
+     [
+      "range",
+      1.41
+     ]
+    ]
+   }
+  ],
+  "gates_at_trial_counts": {
+   "G_Yield": true,
+   "G_CrossPool": true,
+   "G_C4": true,
+   "G_Sanity": true
+  },
+  "boot_p10_min_bar": 1053,
+  "c4_fit_named_min_bar": 842
+ },
+ "track_2b_u2_weight_words": {
+  "neurons": 21504,
+  "c_col": 2048,
+  "c_iso": 2048,
+  "rho_AB_neurons": 0.9521,
+  "dual_q05_min_bar": 2151,
+  "subsets": {
+   "whole": {
+    "auc_vs_col": 0.7805,
+    "q05_vs_col": 11981,
+    "above_max_col": 149,
+    "auc_vs_iso": 0.656,
+    "q05_vs_iso": 9134,
+    "above_max_iso": 879,
+    "dual_q05": 9134,
+    "shuf_auc_vs_col": 0.4104,
+    "shuf_auc_vs_iso": 0.1821,
+    "mean_own_n": 0.22817,
+    "mean_own_col": 0.00554,
+    "mean_own_iso": 0.02266,
+    "cross_pool": {
+     "iso_false_q05_vs_col": 0,
+     "iso_false_frac": 0.0,
+     "col_false_q05_vs_iso": 0,
+     "col_false_frac": 0.0
+    }
+   },
+   "half A": {
+    "auc_vs_col": 0.7788,
+    "q05_vs_col": 12042,
+    "above_max_col": 106,
+    "auc_vs_iso": 0.6716,
+    "q05_vs_iso": 9201,
+    "above_max_iso": 885,
+    "dual_q05": 9201,
+    "shuf_auc_vs_col": 0.4259,
+    "shuf_auc_vs_iso": 0.2265,
+    "mean_own_n": 0.23066,
+    "mean_own_col": 0.00555,
+    "mean_own_iso": 0.02273
+   },
+   "half B": {
+    "auc_vs_col": 0.7694,
+    "q05_vs_col": 11659,
+    "above_max_col": 184,
+    "auc_vs_iso": 0.6485,
+    "q05_vs_iso": 9050,
+    "above_max_iso": 826,
+    "dual_q05": 9050,
+    "shuf_auc_vs_col": 0.4269,
+    "shuf_auc_vs_iso": 0.2073,
+    "mean_own_n": 0.22569,
+    "mean_own_col": 0.00553,
+    "mean_own_iso": 0.02259
+   },
+   "lower": {
+    "auc_vs_col": 0.7726,
+    "q05_vs_col": 11812,
+    "above_max_col": 124,
+    "auc_vs_iso": 0.6491,
+    "q05_vs_iso": 9056,
+    "above_max_iso": 838,
+    "dual_q05": 9056,
+    "shuf_auc_vs_col": 0.4154,
+    "shuf_auc_vs_iso": 0.1906,
+    "mean_own_n": 0.22152,
+    "mean_own_col": 0.00512,
+    "mean_own_iso": 0.02069
+   },
+   "upper": {
+    "auc_vs_col": 0.7813,
+    "q05_vs_col": 12171,
+    "above_max_col": 179,
+    "auc_vs_iso": 0.6594,
+    "q05_vs_iso": 9065,
+    "above_max_iso": 915,
+    "dual_q05": 9065,
+    "shuf_auc_vs_col": 0.4085,
+    "shuf_auc_vs_iso": 0.1821,
+    "mean_own_n": 0.23483,
+    "mean_own_col": 0.00595,
+    "mean_own_iso": 0.02463
+   }
+  },
+  "gates": {
+   "G_WW_Lead": false,
+   "G_WW_Yield": true
+  },
+  "pass": false,
+  "lens_overlap_pos_20": 200,
+  "dual_q05_top20": [
+   4,
+   6,
+   8,
+   11,
+   12,
+   13,
+   14,
+   17,
+   19,
+   20,
+   22,
+   23,
+   24,
+   26,
+   27,
+   28,
+   31,
+   34,
+   39,
+   42
+  ]
+ }
+}
