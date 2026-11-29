@@ -1396,7 +1396,7 @@
    "kit": "8",
    "via": "github",
    "at": "2026-11-28T03:34Z",
-   "state": "submitted",
+   "state": "checking",
    "events": [
     {
      "at": "2026-11-28T03:34Z",
@@ -1421,6 +1421,14 @@
      "via": "github",
      "what": "claim=22d92e2e sha256=3cb4a2d319784ddb size=946MB link=https://github.com/Asynonymous/theodolite/releases/download/L55-match_things-22d92e2e/L55-match_things-22d92e2e.tar",
      "verb": "DONE"
+    },
+    {
+     "at": "2026-11-29T17:45Z",
+     "what": "set checking: on paper whole; own bits; spot-check next"
+    },
+    {
+     "at": "2026-11-29T18:02Z",
+     "what": "set checking: spot-checked: its own card class (NVIDIA RTX PRO 6000 Blackwell Server Edition), within the kit's rules; accept next"
     }
    ],
    "started_at": "2026-11-28T03:34Z",
@@ -1430,7 +1438,8 @@
    "submitted_at": "2026-11-29T05:52Z",
    "bundle_sha256": "3cb4a2d319784ddb",
    "size": "946MB",
-   "link": "https://github.com/Asynonymous/theodolite/releases/download/L55-match_things-22d92e2e/L55-match_things-22d92e2e.tar"
+   "link": "https://github.com/Asynonymous/theodolite/releases/download/L55-match_things-22d92e2e/L55-match_things-22d92e2e.tar",
+   "note": "spot-checked: its own card class (NVIDIA RTX PRO 6000 Blackwell Server Edition), within the kit's rules; accept next"
   },
   {
    "code": "cee4f84c",
@@ -1440,7 +1449,7 @@
    "kit": "8",
    "via": "github",
    "at": "2026-11-28T14:22Z",
-   "state": "submitted",
+   "state": "checking",
    "events": [
     {
      "at": "2026-11-28T14:22Z",
@@ -1465,6 +1474,14 @@
      "via": "github",
      "what": "claim=cee4f84c sha256=c9050d8c4e7c0cfb size=797MB link=https://github.com/Zlorthishen/theodolite/releases/download/L59-match_things-cee4f84c/L59-match_things-cee4f84c.tar",
      "verb": "DONE"
+    },
+    {
+     "at": "2026-11-29T17:45Z",
+     "what": "set checking: on paper whole; home bits; spot-check next"
+    },
+    {
+     "at": "2026-11-29T18:03Z",
+     "what": "set checking: spot-checked: bit for bit on the spot chunks; accept next"
     }
    ],
    "started_at": "2026-11-28T14:22Z",
@@ -1474,7 +1491,8 @@
    "submitted_at": "2026-11-29T17:29Z",
    "bundle_sha256": "c9050d8c4e7c0cfb",
    "size": "797MB",
-   "link": "https://github.com/Zlorthishen/theodolite/releases/download/L59-match_things-cee4f84c/L59-match_things-cee4f84c.tar"
+   "link": "https://github.com/Zlorthishen/theodolite/releases/download/L59-match_things-cee4f84c/L59-match_things-cee4f84c.tar",
+   "note": "spot-checked: bit for bit on the spot chunks; accept next"
   },
   {
    "code": "baeee3e1",
@@ -1821,5 +1839,5 @@
    "note": "match_things; dual-control U2 rollout passed, 27 Nov 2026; twice the answers, about 30 h on a 5090"
   }
  },
- "updated_at": "2026-11-29T17:42Z"
+ "updated_at": "2026-11-29T18:03Z"
 }
