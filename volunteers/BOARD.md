@@ -35,7 +35,7 @@ Kit 8 (census-kit-8). How to take a layer: [VOLUNTEERS.md](https://github.com/wh
 | 56 | 57 | running | anon baeee3e1 | NVIDIA RTX PRO 6000 Blackwell Server Edition 96 GB | 21%, ends ~2026-11-30T07:30Z |  |
 | 57 | 58 | OPEN |  |  |  | match_things; dual-control U2 rollout passed, 27 Nov 2026; twice the answers, about 30 h on a 5090 |
 | 58 | 59 | reserved | anon 50bda794 | NVIDIA GeForce RTX 5090 32 GB | start by 2026-12-01T05:32Z |  |
-| 59 | 60 | done | anon cee4f84c | NVIDIA GeForce RTX 5090 32 GB |  | home bits (NVIDIA GeForce RTX 5090), spot-checked |
+| 59 | 60 | done | anon cee4f84c | NVIDIA GeForce RTX 5090 32 GB |  | 28-29 Nov 2026, the home card's bits, spot-checked bit for bit; read whole beside 2,048 columns controls written at home |
 
 Judged:
 
@@ -61,4 +61,4 @@ Judged:
 - L55 anon 22d92e2e: accepted (own bits (NVIDIA RTX PRO 6000 Blackwell Server Edition), spot-checked)
 - L59 anon cee4f84c: accepted (home bits (NVIDIA GeForce RTX 5090), spot-checked)
 
-Holds: 36 h after RESERVE to START; then the run's end time (from PROGRESS) plus 24 h; at most 10 days in all. Updated 2026-11-29T18:08Z.
+Holds: 36 h after RESERVE to START; then the run's end time (from PROGRESS) plus 24 h; at most 10 days in all. Updated 2026-11-29T23:16Z.
