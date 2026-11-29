@@ -27,12 +27,12 @@ The raw runs stay outside git, in `atlas_data/census/trials/u2_whole/` (the colu
 
 | Gate | What it asks | Whole layer | Bar | Trial (1,022) |
 |---|---|---:|---:|---:|
-| G-Yield | named against both kinds, among neurons with 3+ words | **2,633 (12.2%)** | 1,721 (8.0%) | 112 (11.0%) |
+| G-Yield | named against both kinds, among covered neurons (N3) | **2,633 (12.2%)** | 1,721 (8.0%) | 112 (11.0%) |
 | | bootstrap 10th percentile, against columns | 2,821 | 1,053 | 107 |
 | | bootstrap 10th percentile, against isotropic | 6,501 | 1,053 | 270 |
-| | share covered (3+ words), against columns / isotropic | 0.737 / 0.890 | 0.50 | 0.706 / 0.887 |
+| | share covered (inside controls' 6-covariate range), vs columns / isotropic | 0.737 / 0.890 | 0.50 | 0.706 / 0.887 |
 | G-CrossPool | controls of one kind named against the other | 0 / 0 | ≤ 2% | 0 / 0 |
-| G-C4 | named on the held-out questions, against columns | 3,919 | 842 | 328 |
+| G-C4 | named on the eight training questions, against columns | 3,919 | 842 | 328 |
 | | share significant there / AUC against paired controls | 0.971 / 0.979 | 0.80 / 0.85 | 0.942 / 0.962 |
 | G-Sanity | baselines equal, runs whole, split check (false names) | yes, yes, 0 and 0 | ≤ 1 | yes |
 
@@ -72,7 +72,8 @@ G-WW-Lead misses on the same figure as at the trial, so Track 2B fails. Each dos
 These figures decide nothing, but are worth a look:
 
 - **The whole population sits slightly below the columns controls.** On the decision score, the AUC of all neurons
-  against the columns controls is 0.452 (0.522 at the trial). Among the neurons that the gate counts (3+ words) it is
+  against the columns controls is 0.452 (0.522 at the trial). Among the covered neurons that the gate counts (N3:
+  inside the controls' six-covariate range) it is
   0.487 (0.430 at the trial). So the named neurons are a tail above the controls, not a shift of the whole layer. That
   was true at the trial for the gated set, and here it is true for all neurons as well. Against isotropic controls the
   AUC is 0.574 (0.545 at the trial). I have not found why the all-neuron figure moved. The columns controls were dosed
@@ -84,7 +85,7 @@ These figures decide nothing, but are worth a look:
 
 ## The board
 
-Layer 59's row in `volunteers/board.json`, `BOARD.md`, `board.txt` and `board.png` now says it was read whole and
+Layer 59's row in `volunteers/board.json`, `BOARD.md` and `board.png` now says it was read whole and
 passed its trial's one track. The board is **not** published to issue #1: that waits for this to be merged. The
 registration leaves what the board says to the owner.
 
