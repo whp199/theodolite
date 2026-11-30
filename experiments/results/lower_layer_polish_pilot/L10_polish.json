@@ -1,0 +1,2083 @@
+{
+ "layer": 10,
+ "exploratory": true,
+ "registered": false,
+ "gates_nothing": true,
+ "n_faces": 24,
+ "ctx_before": 60,
+ "min_rel": 0.3,
+ "reused_pilot_faces": false,
+ "face_keys": [
+  "L10-n147m",
+  "L10-n544m",
+  "L10-n1907m",
+  "L10-n1938p",
+  "L10-n2580p",
+  "L10-n3696p",
+  "L10-n5364p",
+  "L10-n6571m",
+  "L10-n7310m",
+  "L10-n9640p",
+  "L10-n11118m",
+  "L10-n11585m",
+  "L10-n13274p",
+  "L10-n13904p",
+  "L10-n15092p",
+  "L10-n15480p",
+  "L10-n15600m",
+  "L10-n16057m",
+  "L10-n16478m",
+  "L10-n17470p",
+  "L10-n17513m",
+  "L10-n18836p",
+  "L10-n19188p",
+  "L10-n19427m"
+ ],
+ "timings": {
+  "fit_neg_gpu_s": 7.5,
+  "auth_a0_s": 51.2,
+  "auth_a1_s": 55.26,
+  "test_quiet_gpu_s": 36.57,
+  "judge_a0_4c_s": 166.1,
+  "judge_a1_4c_s": 160.42,
+  "causal_s": 97.36,
+  "layer_total_s": 603.07
+ },
+ "judge": {
+  "A0_ctx_4c": {
+   "n_choices": 4,
+   "items": 226,
+   "own_share": 0.4735,
+   "other_shares": [
+    0.2743,
+    0.2611,
+    0.2655
+   ],
+   "mean_other_share": 0.267,
+   "own_minus_other": 0.2065,
+   "own_binom_p": 3.37e-13,
+   "wilcoxon_acc_p": 0.001586,
+   "own_median_mass": 0.9997,
+   "pooled_median_mass": 0.2374,
+   "faces_ge8": 24,
+   "p05_count": 9,
+   "p05_rate": 0.375,
+   "q10_count": 8,
+   "q10_rate": 0.3333,
+   "q05_count": 8,
+   "q05_rate": 0.3333,
+   "other_p05_counts": [
+    3,
+    0,
+    1
+   ],
+   "other_p05_rate": 0.0556,
+   "margin_auc": 0.6753,
+   "margin_mw_p": 0.005241,
+   "margin_fdp05_count": 7,
+   "margin_fdp05_rate": 0.2917,
+   "margin_fdp10_count": 10,
+   "margin_fdp10_rate": 0.4167,
+   "same_token_item_frac": 0.823
+  },
+  "A0_ctx_4c_strict": {
+   "n_choices": 4,
+   "items": 186,
+   "own_share": 0.4301,
+   "other_shares": [
+    0.2957,
+    0.2688,
+    0.2742
+   ],
+   "mean_other_share": 0.2796,
+   "own_minus_other": 0.1505,
+   "own_binom_p": 6.398e-08,
+   "wilcoxon_acc_p": 0.009285,
+   "own_median_mass": 0.9997,
+   "pooled_median_mass": 0.1283,
+   "faces_ge8": 15,
+   "p05_count": 4,
+   "p05_rate": 0.2667,
+   "q10_count": 3,
+   "q10_rate": 0.2,
+   "q05_count": 3,
+   "q05_rate": 0.2,
+   "other_p05_counts": [
+    3,
+    0,
+    1
+   ],
+   "other_p05_rate": 0.0889,
+   "margin_auc": 0.6478,
+   "margin_mw_p": 0.01743,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 7,
+   "margin_fdp10_rate": 0.3043
+  },
+  "A0_ctx_4c_audit": {
+   "p0_emp": 0.267,
+   "emp_q10_rate": 0.3333,
+   "emp_q05_rate": 0.3333,
+   "other_q10_counts": [
+    1,
+    0,
+    0
+   ],
+   "other_q05_counts": [
+    0,
+    0,
+    0
+   ],
+   "acc_fdp05_rate": 0.0,
+   "acc_fdp10_rate": 0.2917
+  },
+  "A1_clean_4c": {
+   "n_choices": 4,
+   "items": 226,
+   "own_share": 0.5088,
+   "other_shares": [
+    0.2522,
+    0.2478,
+    0.2965
+   ],
+   "mean_other_share": 0.2655,
+   "own_minus_other": 0.2434,
+   "own_binom_p": 6.339e-17,
+   "wilcoxon_acc_p": 0.0002089,
+   "own_median_mass": 0.9999,
+   "pooled_median_mass": 0.9987,
+   "faces_ge8": 24,
+   "p05_count": 12,
+   "p05_rate": 0.5,
+   "q10_count": 12,
+   "q10_rate": 0.5,
+   "q05_count": 10,
+   "q05_rate": 0.4167,
+   "other_p05_counts": [
+    1,
+    1,
+    3
+   ],
+   "other_p05_rate": 0.0694,
+   "margin_auc": 0.7297,
+   "margin_mw_p": 0.000397,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 7,
+   "margin_fdp10_rate": 0.2917,
+   "same_token_item_frac": 0.823
+  },
+  "A1_clean_4c_strict": {
+   "n_choices": 4,
+   "items": 186,
+   "own_share": 0.4946,
+   "other_shares": [
+    0.2527,
+    0.2312,
+    0.2849
+   ],
+   "mean_other_share": 0.2563,
+   "own_minus_other": 0.2384,
+   "own_binom_p": 6.251e-13,
+   "wilcoxon_acc_p": 0.0005374,
+   "own_median_mass": 0.9999,
+   "pooled_median_mass": 0.9983,
+   "faces_ge8": 15,
+   "p05_count": 8,
+   "p05_rate": 0.5333,
+   "q10_count": 8,
+   "q10_rate": 0.5333,
+   "q05_count": 5,
+   "q05_rate": 0.3333,
+   "other_p05_counts": [
+    1,
+    0,
+    1
+   ],
+   "other_p05_rate": 0.0444,
+   "margin_auc": 0.7051,
+   "margin_mw_p": 0.001692,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 7,
+   "margin_fdp10_rate": 0.3043
+  },
+  "A1_clean_4c_audit": {
+   "p0_emp": 0.2655,
+   "emp_q10_rate": 0.4583,
+   "emp_q05_rate": 0.4167,
+   "other_q10_counts": [
+    0,
+    0,
+    1
+   ],
+   "other_q05_counts": [
+    0,
+    0,
+    0
+   ],
+   "acc_fdp05_rate": 0.0,
+   "acc_fdp10_rate": 0.4583
+  }
+ },
+ "causality": {
+  "author_used": "A1_clean",
+  "own_holds_ge_05_frac": 0.7917,
+  "own_holds_ge_minrel_frac": 1.0,
+  "own_holds_mean": 0.7485,
+  "behind_3ctx": {
+   "faces": 24,
+   "fire_texts": 72,
+   "fire_rate": 0.2361,
+   "quiet_texts": 72,
+   "quiet_fire_rate": 0.0694,
+   "other_texts": 72,
+   "other_fire_rate": 0.0139,
+   "clean_2of3_0quiet": 2,
+   "clean_2of3_0quiet_rate": 0.0833,
+   "clean_1of3_0quiet": 7,
+   "clean_1of3_0quiet_rate": 0.2917,
+   "mean_apart": 0.6875,
+   "paired_fire_gt_quiet_rate": 0.5556,
+   "mean_fire_rel": 0.2937,
+   "mean_quiet_rel": 0.1263,
+   "mean_other_rel": 0.0522,
+   "wilcoxon_fire_gt_quiet_p": 0.006591,
+   "lift_fdp05_vs_other_count": 9,
+   "lift_fdp05_vs_other_rate": 0.375,
+   "gen_meta": {
+    "n": 72,
+    "elapsed_s": 86.33,
+    "mean_gen_toks": 42.8,
+    "fallback_n": 0
+   }
+  }
+ },
+ "per_face": {
+  "L10-n147m": {
+   "pattern_a0": "Common words or characters related to social interaction, requests, or linguistic lists, specifically when they appear in a helpful, instructional, or descriptive context.",
+   "pattern_a1_clean": "Tokens appearing in instructional, educational, or descriptive prose, specifically when describing social interactions, helpfulness, or linguistic lists.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -5.284,
+    "oth_rights": [
+     1,
+     2,
+     0
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -6.577,
+    "oth_rights": [
+     3,
+     2,
+     2
+    ]
+   },
+   "own_holds": [
+    0.57,
+    0.832,
+    0.724
+   ],
+   "causal": {
+    "key": "L10-n147m",
+    "fire": [
+     {
+      "text": " via email, here is a list of steps to ensure it is received.",
+      "rel": 0.01
+     },
+     {
+      "text": " Bijenkorf, which focuses on providing helpful gift guides and social interaction for shoppers.",
+      "rel": 0.011
+     },
+     {
+      "text": " Stuartven, has been providing helpful guidance on how to manage the team's social dynamics.",
+      "rel": 0.001
+     }
+    ],
+    "quiet": [
+     {
+      "text": " via email, you should just wait for a response from the team.",
+      "rel": 0.01
+     },
+     {
+      "text": " store, which sells expensive perfumes and jewelry to a very wealthy target audience.",
+      "rel": 0.024
+     },
+     {
+      "text": " Stuartven, has been away from the stadium for several months during the current season.",
+      "rel": 0.001
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " This profound display of divine compassion reveals the deep love of the Savior.",
+      "rel": 0.001
+     },
+     {
+      "text": " reading the scriptures to find strength in the grace of the Lord.",
+      "rel": 0.014
+     },
+     {
+      "text": " the responsibility of leading the church must be men of faith and prayer.",
+      "rel": 0.0
+     }
+    ]
+   }
+  },
+  "L10-n544m": {
+   "pattern_a0": "Common words (the, in, world, Church, presence, purpose) occurring within a religious, spiritual, or theological context.",
+   "pattern_a1_clean": "Common words appearing in the context of Christian theology, biblical discussion, or spiritual devotion.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 8.433,
+    "oth_rights": [
+     7,
+     4,
+     5
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 8,
+    "own_p": 0.00042,
+    "own_margin": 10.413,
+    "oth_rights": [
+     4,
+     2,
+     4
+    ]
+   },
+   "own_holds": [
+    0.889,
+    0.779,
+    0.874
+   ],
+   "causal": {
+    "key": "L10-n544m",
+    "fire": [
+     {
+      "text": " This profound display of divine compassion reveals the deep love of the Savior.",
+      "rel": 0.118
+     },
+     {
+      "text": " reading the scriptures to find strength in the grace of the Lord.",
+      "rel": 0.576
+     },
+     {
+      "text": " the responsibility of leading the church must be men of faith and prayer.",
+      "rel": 0.626
+     }
+    ],
+    "quiet": [
+     {
+      "text": " This sudden display of human emotion reveals the deep sadness of the man.",
+      "rel": 0.437
+     },
+     {
+      "text": " reading the newspapers to find strength in the logic of the law.",
+      "rel": 0.382
+     },
+     {
+      "text": " the responsibility of leading the company must be men of skill and experience.",
+      "rel": 0.626
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " the Imperial Russian Army's 12th Corps, as detailed in Decree No. 452.",
+      "rel": 0.22
+     },
+     {
+      "text": "such as the Russian Imperial Decree No. 42 regarding public health and demographics.",
+      "rel": 0.193
+     },
+     {
+      "text": " ed the publication of Decree No. 42-bis regarding the status of imperial military archives.",
+      "rel": 0.128
+     }
+    ]
+   }
+  },
+  "L10-n1907m": {
+   "pattern_a0": "The word-piece [[2]], [[0]], or [[special]] when it appears as part of a formal designation, such as a legal decree number, a statistical percentage, or a specific organizational status.",
+   "pattern_a1_clean": "Tokens appearing in formal texts discussing Russian history, law, or demographics, specifically within legal decree numbers, population percentages, or descriptions of specialized military/organizational status.",
+   "bn_a0_4c": {
+    "n": 8,
+    "own_right": 3,
+    "own_p": 0.32146,
+    "own_margin": -2.474,
+    "oth_rights": [
+     0,
+     2,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 8,
+    "own_right": 5,
+    "own_p": 0.0273,
+    "own_margin": 3.105,
+    "oth_rights": [
+     1,
+     3,
+     3
+    ]
+   },
+   "own_holds": [
+    1.179,
+    1.035,
+    0.707
+   ],
+   "causal": {
+    "key": "L10-n1907m",
+    "fire": [
+     {
+      "text": " the Imperial Russian Army's 12th Corps, as detailed in Decree No. 452.",
+      "rel": 0.378
+     },
+     {
+      "text": "such as the Russian Imperial Decree No. 42 regarding public health and demographics.",
+      "rel": 0.404
+     },
+     {
+      "text": " ed the publication of Decree No. 42-bis regarding the status of imperial military archives.",
+      "rel": 0.323
+     }
+    ],
+    "quiet": [
+     {
+      "text": " the local medical community, as detailed in several recent academic journals.",
+      "rel": 1.118
+     },
+     {
+      "text": "such as dust or pollen found in the air of the local environment.",
+      "rel": 0.061
+     },
+     {
+      "text": " ed the publication of several new guides regarding the status of local museum exhibits.",
+      "rel": 0.006
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " such as maintaining a polite and respectful rapport with the client during sessions.",
+      "rel": 0.085
+     },
+     {
+      "text": " please use when interacting with others in a professional and polite manner.",
+      "rel": 0.011
+     },
+     {
+      "text": " and the social etiquette they use to maintain their specific family roles.",
+      "rel": 0.058
+     }
+    ]
+   }
+  },
+  "L10-n1938p": {
+   "pattern_a0": "The word-pieces [[⏎]], [[the]], [[polite]], [[2]], [[a]], and [[the]] occurring immediately after a colon or as part of a response starting a new line or sentence.",
+   "pattern_a1_clean": "Tokens appearing in contexts discussing social etiquette, politeness, or interpersonal interaction, as well as the newline character preceding a model's helpful response.",
+   "bn_a0_4c": {
+    "n": 8,
+    "own_right": 6,
+    "own_p": 0.00423,
+    "own_margin": 3.389,
+    "oth_rights": [
+     3,
+     3,
+     3
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 8,
+    "own_right": 6,
+    "own_p": 0.00423,
+    "own_margin": 5.514,
+    "oth_rights": [
+     1,
+     4,
+     4
+    ]
+   },
+   "own_holds": [
+    0.947,
+    0.46,
+    0.4
+   ],
+   "causal": {
+    "key": "L10-n1938p",
+    "fire": [
+     {
+      "text": " such as maintaining a polite and respectful rapport with the client during sessions.",
+      "rel": 0.182
+     },
+     {
+      "text": " please use when interacting with others in a professional and polite manner.",
+      "rel": 0.0
+     },
+     {
+      "text": " and the social etiquette they use to maintain their specific family roles.",
+      "rel": 0.042
+     }
+    ],
+    "quiet": [
+     {
+      "text": " such as analyzing the specific cognitive distortions present in the client's internal dialogue.",
+      "rel": 0.207
+     },
+     {
+      "text": " used when calculating the mathematical values of the arrays in the code.",
+      "rel": 0.0
+     },
+     {
+      "text": " and the biological mechanisms they use to maintain their specific family roles.",
+      "rel": 0.012
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " The administrative guidelines for the award process are outlined in the official governance handbook. ",
+      "rel": 0.012
+     },
+     {
+      "text": " who navigates the complex institutional frameworks of agricultural governance to secure land rights.",
+      "rel": 0.0
+     },
+     {
+      "text": " inequality, the government must implement comprehensive public administration reforms and institutional policy changes. ",
+      "rel": 0.071
+     }
+    ]
+   }
+  },
+  "L10-n2580p": {
+   "pattern_a0": "The word-pieces [[lat]], [[revenue]], [[government]], [[State]], and [[compounding]] when they function as the head of a noun phrase following a definite article or a preposition.",
+   "pattern_a1_clean": "Tokens appearing in formal, journalistic, or academic prose discussing governance, public administration, or institutional processes.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 1,
+    "own_p": 0.94369,
+    "own_margin": -3.889,
+    "oth_rights": [
+     3,
+     1,
+     4
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 1,
+    "own_p": 0.94369,
+    "own_margin": -7.411,
+    "oth_rights": [
+     2,
+     1,
+     2
+    ]
+   },
+   "own_holds": [
+    0.865,
+    0.99,
+    0.947
+   ],
+   "causal": {
+    "key": "L10-n2580p",
+    "fire": [
+     {
+      "text": " The administrative guidelines for the award process are outlined in the official governance handbook. ",
+      "rel": 0.157
+     },
+     {
+      "text": " who navigates the complex institutional frameworks of agricultural governance to secure land rights.",
+      "rel": 0.183
+     },
+     {
+      "text": " inequality, the government must implement comprehensive public administration reforms and institutional policy changes. ",
+      "rel": 1.019
+     }
+    ],
+    "quiet": [
+     {
+      "text": " The prizes are given to the students who write the most creative stories. ",
+      "rel": 0.161
+     },
+     {
+      "text": " who grows her crops in a small garden behind her family home in Lagos.",
+      "rel": 0.276
+     },
+     {
+      "text": " inequality, people should try to be kinder to each other in their daily lives. ",
+      "rel": 0.076
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "t not mean that our subject is more intelligent than another.",
+      "rel": 0.016
+     },
+     {
+      "text": " can be notified of the response, which helps build trust with others.",
+      "rel": 0.068
+     },
+     {
+      "text": " to try it at home with your own ingredients? ",
+      "rel": 0.01
+     }
+    ]
+   }
+  },
+  "L10-n3696p": {
+   "pattern_a0": "Common auxiliary or modal verbs (please, are, like, could, may, can, our) used at the start of a polite request, a rhetorical question, or a formal appeal.",
+   "pattern_a1_clean": "Common auxiliary or modal verbs (could, may, are, like, can) and pronouns (our) used at the start of a polite request, a rhetorical question, or a formal appeal.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -2.591,
+    "oth_rights": [
+     4,
+     1,
+     1
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": -0.607,
+    "oth_rights": [
+     3,
+     0,
+     1
+    ]
+   },
+   "own_holds": [
+    1.088,
+    0.953,
+    0.912
+   ],
+   "causal": {
+    "key": "L10-n3696p",
+    "fire": [
+     {
+      "text": "t not mean that our subject is more intelligent than another.",
+      "rel": 0.059
+     },
+     {
+      "text": " can be notified of the response, which helps build trust with others.",
+      "rel": 0.366
+     },
+     {
+      "text": " to try it at home with your own ingredients? ",
+      "rel": 0.089
+     }
+    ],
+    "quiet": [
+     {
+      "text": "t simply mean that the subject is more intelligent than another.",
+      "rel": 0.0
+     },
+     {
+      "text": " see the response, which helps build trust with others.",
+      "rel": 0.015
+     },
+     {
+      "text": " it if you try it at home? ",
+      "rel": 0.001
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "ent City Council: the program aims to support young athletes in their development.",
+      "rel": 0.012
+     },
+     {
+      "text": "1. Happy: Pharrell Williams\n2. Shake It Off: Taylor Swift\n3. Walking on Sunshine: Katrina and the Waves",
+      "rel": 0.002
+     },
+     {
+      "text": " each other: it brings people together in a beautiful way.",
+      "rel": 0.11
+     }
+    ]
+   }
+  },
+  "L10-n5364p": {
+   "pattern_a0": "The neuron fires on various short tokens (like \"ro\", \"2\", \"'\", \"7\") when they appear as part of structured, non-prose formatting, such as song lyrics labels, bibliographic citations, numbered lists, or quoted text.",
+   "pattern_a1_clean": "Tokens that appear immediately before a colon or a newline character in structured or semi-structured text, such as song lyrics, citations, or lists.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 1,
+    "own_p": 0.94369,
+    "own_margin": -5.09,
+    "oth_rights": [
+     2,
+     1,
+     1
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -3.374,
+    "oth_rights": [
+     3,
+     2,
+     3
+    ]
+   },
+   "own_holds": [
+    0.932,
+    0.928,
+    0.8
+   ],
+   "causal": {
+    "key": "L10-n5364p",
+    "fire": [
+     {
+      "text": "ent City Council: the program aims to support young athletes in their development.",
+      "rel": 0.756
+     },
+     {
+      "text": "1. Happy: Pharrell Williams\n2. Shake It Off: Taylor Swift\n3. Walking on Sunshine: Katrina and the Waves",
+      "rel": 0.896
+     },
+     {
+      "text": " each other: it brings people together in a beautiful way.",
+      "rel": 0.162
+     }
+    ],
+    "quiet": [
+     {
+      "text": "ent City Council, the program aims to support young athletes in their development.",
+      "rel": 0.632
+     },
+     {
+      "text": "1. Happy by Pharrell Williams\n2. Shake It Off by Taylor Swift\n3. Walking on Sunshine by Katrina and the Waves",
+      "rel": 0.872
+     },
+     {
+      "text": " each other because it brings people together in a beautiful way.",
+      "rel": 0.166
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " pathogen in Sub-Saharan Africa, the strategy could be highly effective.",
+      "rel": 0.66
+     },
+     {
+      "text": " which they named Sodalis glossinidius, to better target the specific insect vectors.",
+      "rel": 0.172
+     },
+     {
+      "text": "the Sub-Saharan region, the modified organisms can survive in harsh environments.",
+      "rel": 0.053
+     }
+    ]
+   }
+  },
+  "L10-n6571m": {
+   "pattern_a0": "The word-piece occurring as the final segment of a proper noun or technical term, specifically when it is part of a list or a geographical/ethnic designation.",
+   "pattern_a1_clean": "Tokens appearing within proper nouns or formal terminology related to geography, ethnicity, or academic citations.",
+   "bn_a0_4c": {
+    "n": 9,
+    "own_right": 6,
+    "own_p": 0.00999,
+    "own_margin": 5.338,
+    "oth_rights": [
+     2,
+     3,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 9,
+    "own_right": 6,
+    "own_p": 0.00999,
+    "own_margin": 4.585,
+    "oth_rights": [
+     2,
+     4,
+     2
+    ]
+   },
+   "own_holds": [
+    1.0,
+    0.847,
+    0.945
+   ],
+   "causal": {
+    "key": "L10-n6571m",
+    "fire": [
+     {
+      "text": " pathogen in Sub-Saharan Africa, the strategy could be highly effective.",
+      "rel": 0.0
+     },
+     {
+      "text": " which they named Sodalis glossinidius, to better target the specific insect vectors.",
+      "rel": 0.001
+     },
+     {
+      "text": "the Sub-Saharan region, the modified organisms can survive in harsh environments.",
+      "rel": 0.0
+     }
+    ],
+    "quiet": [
+     {
+      "text": " pathogen in these areas, the strategy could be highly effective.",
+      "rel": 0.0
+     },
+     {
+      "text": " which they modified slightly to better target the specific insect vectors.",
+      "rel": 0.001
+     },
+     {
+      "text": "the local region, the modified organisms can survive in harsh environments.",
+      "rel": 0.0
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " This film explores the complex social dynamics within modern Persian society and culture.",
+      "rel": 0.0
+     },
+     {
+      "text": " you suggest a version that is popular in Persian cuisine or Iran? ",
+      "rel": 0.001
+     },
+     {
+      "text": " Persian dishes, which brought a rich variety of spices and aromatic flavors to the region.",
+      "rel": 0.001
+     }
+    ]
+   }
+  },
+  "L10-n7310m": {
+   "pattern_a0": "The word-pieces [[ji]], [[î]], [[northern]], [[فارسی]], [[ari]], [[arid]], or [[central]] when they appear in contexts referring to Middle Eastern geography, languages (specifically Kurdish or Persian), or Islamic lunar calendars.",
+   "pattern_a1_clean": "Tokens referring to the Middle East, specifically related to Kurdish language/culture, Persian, or Islamic lunar calendars and geography.",
+   "bn_a0_4c": {
+    "n": 8,
+    "own_right": 7,
+    "own_p": 0.00038,
+    "own_margin": 12.928,
+    "oth_rights": [
+     2,
+     3,
+     1
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 8,
+    "own_right": 8,
+    "own_p": 2e-05,
+    "own_margin": 16.298,
+    "oth_rights": [
+     2,
+     4,
+     2
+    ]
+   },
+   "own_holds": [
+    0.89,
+    0.555,
+    0.377
+   ],
+   "causal": {
+    "key": "L10-n7310m",
+    "fire": [
+     {
+      "text": " This film explores the complex social dynamics within modern Persian society and culture.",
+      "rel": 0.112
+     },
+     {
+      "text": " you suggest a version that is popular in Persian cuisine or Iran? ",
+      "rel": 0.034
+     },
+     {
+      "text": " Persian dishes, which brought a rich variety of spices and aromatic flavors to the region.",
+      "rel": 0.001
+     }
+    ],
+    "quiet": [
+     {
+      "text": " This film explores the complex social dynamics within modern European society and culture.",
+      "rel": 0.112
+     },
+     {
+      "text": " you suggest a version that is popular in Italian cuisine or Rome? ",
+      "rel": 0.001
+     },
+     {
+      "text": " local dishes, which brought a rich variety of spices and aromatic flavors to the region.",
+      "rel": 0.001
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " point that corresponds to the ideal is a closed point in the variety.",
+      "rel": 0.001
+     },
+     {
+      "text": " an algebraic variety that is not a singular point is called smooth. ",
+      "rel": 0.0
+     },
+     {
+      "text": " 1,000 who remained in the northern provinces during the early modern period.",
+      "rel": 0.0
+     }
+    ]
+   }
+  },
+  "L10-n9640p": {
+   "pattern_a0": "The word-pieces \"No\", \"no\", \"that\", or \"who\" when they function as the head of a restrictive relative clause or a qualifying phrase that introduces a negative or limiting condition.",
+   "pattern_a1_clean": "Tokens that introduce a restrictive relative clause or a negative constraint within technical, educational, or factual descriptions.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -3.307,
+    "oth_rights": [
+     3,
+     3,
+     3
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 3.426,
+    "oth_rights": [
+     3,
+     4,
+     7
+    ]
+   },
+   "own_holds": [
+    0.941,
+    0.57,
+    0.443
+   ],
+   "causal": {
+    "key": "L10-n9640p",
+    "fire": [
+     {
+      "text": " point that corresponds to the ideal is a closed point in the variety.",
+      "rel": 0.335
+     },
+     {
+      "text": " an algebraic variety that is not a singular point is called smooth. ",
+      "rel": 0.811
+     },
+     {
+      "text": " 1,000 who remained in the northern provinces during the early modern period.",
+      "rel": 0.006
+     }
+    ],
+    "quiet": [
+     {
+      "text": " point corresponding to the ideal is a closed point in the variety.",
+      "rel": 0.176
+     },
+     {
+      "text": " an algebraic variety and its associated singular points are called smooth. ",
+      "rel": 0.188
+     },
+     {
+      "text": " 1,000 remaining in the northern provinces during the early modern period.",
+      "rel": 0.006
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " Jupiter, while the couple might also attend meditation sessions to find inner peace.",
+      "rel": 0.062
+     },
+     {
+      "text": ", and perhaps attend a few meditation sessions to clear your mind.",
+      "rel": 0.061
+     },
+     {
+      "text": " meditation sessions are often used to help patients manage their stress and anxiety.",
+      "rel": 0.0
+     }
+    ]
+   }
+  },
+  "L10-n11118m": {
+   "pattern_a0": "The word-piece [[ meditation]] when it functions as a noun modifying another noun (e.g., sessions, teachers) or as the object of a preposition in the context of mindfulness and spiritual practices.",
+   "pattern_a1_clean": "The word \"meditation\" when it functions as a noun modifier for a following noun (e.g., \"meditation sessions,\" \"meditation teachers\").",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.07813,
+    "own_margin": 2.887,
+    "oth_rights": [
+     4,
+     2,
+     1
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.07813,
+    "own_margin": 3.751,
+    "oth_rights": [
+     3,
+     1,
+     1
+    ]
+   },
+   "own_holds": [
+    0.894,
+    0.767,
+    0.878
+   ],
+   "causal": {
+    "key": "L10-n11118m",
+    "fire": [
+     {
+      "text": " Jupiter, while the couple might also attend meditation sessions to find inner peace.",
+      "rel": 0.212
+     },
+     {
+      "text": ", and perhaps attend a few meditation sessions to clear your mind.",
+      "rel": 0.45
+     },
+     {
+      "text": " meditation sessions are often used to help patients manage their stress and anxiety.",
+      "rel": 0.153
+     }
+    ],
+    "quiet": [
+     {
+      "text": " Jupiter, while the couple might also practice meditation to find inner peace.",
+      "rel": 0.25
+     },
+     {
+      "text": ", and perhaps spend some time meditating to clear your mind.",
+      "rel": 0.144
+     },
+     {
+      "text": " sessions of meditation are often used to help patients manage their stress and anxiety.",
+      "rel": 0.45
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "\\n\"Reading and Writing,\" in *The Psychology of Reading*, pp. 123-145. Academic press.",
+      "rel": 0.049
+     },
+     {
+      "text": "The study examined the relationship between academic stress and student performance in higher education.",
+      "rel": 0.016
+     },
+     {
+      "text": "; this method was historically employed during the early development of open source software.",
+      "rel": 0.169
+     }
+    ]
+   }
+  },
+  "L10-n11585m": {
+   "pattern_a0": "The neuron fires on common functional words or stems (like \"on\", \"development\", \"modulate\", \"developed\") when they appear at the start of a new clause or as the primary verb/subject following a comma or period in a formal, academic, or historical context.",
+   "pattern_a1_clean": "Tokens appearing in formal, academic, or historical narrative prose.",
+   "bn_a0_4c": {
+    "n": 9,
+    "own_right": 3,
+    "own_p": 0.39932,
+    "own_margin": -2.559,
+    "oth_rights": [
+     5,
+     4,
+     4
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 9,
+    "own_right": 5,
+    "own_p": 0.04893,
+    "own_margin": -1.765,
+    "oth_rights": [
+     5,
+     1,
+     3
+    ]
+   },
+   "own_holds": [
+    0.302,
+    -0.016,
+    0.964
+   ],
+   "causal": {
+    "key": "L10-n11585m",
+    "fire": [
+     {
+      "text": "\\n\"Reading and Writing,\" in *The Psychology of Reading*, pp. 123-145. Academic press.",
+      "rel": 0.006
+     },
+     {
+      "text": "The study examined the relationship between academic stress and student performance in higher education.",
+      "rel": 0.014
+     },
+     {
+      "text": "; this method was historically employed during the early development of open source software.",
+      "rel": 0.109
+     }
+    ],
+    "quiet": [
+     {
+      "text": "\\n\"Reading and Writing,\" in a blog post I read online last week.",
+      "rel": 0.006
+     },
+     {
+      "text": "They just wanted to see if kids liked the class or hated the hard work.",
+      "rel": 0.011
+     },
+     {
+      "text": "; just do that and then wait for someone to see it.",
+      "rel": 0.124
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " and they strive to make a difference in global security and peace.",
+      "rel": 0.009
+     },
+     {
+      "text": " and make a difference in their overall recovery and well-being.",
+      "rel": 0.009
+     },
+     {
+      "text": ", which didn't seem to make a difference in my overall academic performance.",
+      "rel": 0.021
+     }
+    ]
+   }
+  },
+  "L10-n13274p": {
+   "pattern_a0": "The word-piece \"difference\" when it is the object of the phrase \"make a difference,\" or the word-piece \"iz\" when it appears as part of the word \"Fizzyx.\"",
+   "pattern_a1_clean": "The word \"difference\" when used in the idiomatic phrase \"make a difference,\" or the token \"iz\" when appearing in the word \"Fizzyx.\"",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.07813,
+    "own_margin": 5.869,
+    "oth_rights": [
+     2,
+     3,
+     5
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.07813,
+    "own_margin": 6.107,
+    "oth_rights": [
+     2,
+     4,
+     3
+    ]
+   },
+   "own_holds": [
+    -0.009,
+    0.465,
+    0.58
+   ],
+   "causal": {
+    "key": "L10-n13274p",
+    "fire": [
+     {
+      "text": " and they strive to make a difference in global security and peace.",
+      "rel": 0.529
+     },
+     {
+      "text": " and make a difference in their overall recovery and well-being.",
+      "rel": 1.723
+     },
+     {
+      "text": ", which didn't seem to make a difference in my overall academic performance.",
+      "rel": 1.635
+     }
+    ],
+    "quiet": [
+     {
+      "text": " and they strive to create an impact in global security and peace.",
+      "rel": 0.007
+     },
+     {
+      "text": " and provide a benefit in their overall recovery and well-being.",
+      "rel": 0.0
+     },
+     {
+      "text": ", which didn't seem to change my overall academic performance in any way.",
+      "rel": 0.06
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " inequality and health, as detailed in a comprehensive literature review of recent studies. ",
+      "rel": 0.001
+     },
+     {
+      "text": " Begin by conducting a comprehensive literature review of existing longitudinal studies on this topic.",
+      "rel": 0.003
+     },
+     {
+      "text": " ASD, as highlighted in a comprehensive literature review of recent clinical studies.",
+      "rel": 0.003
+     }
+    ]
+   }
+  },
+  "L10-n13904p": {
+   "pattern_a0": "The word-pieces \"Review\", \"of\", \"literature\", \"body\", or \"previous\" when they appear as part of academic phrases describing a collection of scholarly work, such as \"literature review,\" \"body of evidence,\" or \"previous research.\"",
+   "pattern_a1_clean": "Tokens appearing in the context of academic research, specifically within phrases referring to a \"literature review\" or a \"body of evidence/research.\"",
+   "bn_a0_4c": {
+    "n": 8,
+    "own_right": 8,
+    "own_p": 2e-05,
+    "own_margin": 14.22,
+    "oth_rights": [
+     1,
+     2,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 8,
+    "own_right": 7,
+    "own_p": 0.00038,
+    "own_margin": 13.858,
+    "oth_rights": [
+     1,
+     2,
+     3
+    ]
+   },
+   "own_holds": [
+    1.092,
+    0.687,
+    0.634
+   ],
+   "causal": {
+    "key": "L10-n13904p",
+    "fire": [
+     {
+      "text": " inequality and health, as detailed in a comprehensive literature review of recent studies. ",
+      "rel": 0.531
+     },
+     {
+      "text": " Begin by conducting a comprehensive literature review of existing longitudinal studies on this topic.",
+      "rel": 0.702
+     },
+     {
+      "text": " ASD, as highlighted in a comprehensive literature review of recent clinical studies.",
+      "rel": 0.441
+     }
+    ],
+    "quiet": [
+     {
+      "text": " inequality and health, as detailed in a comprehensive summary of recent studies. ",
+      "rel": 0.17
+     },
+     {
+      "text": " Begin by analyzing a set of longitudinal studies regarding the impact of this topic.",
+      "rel": 0.054
+     },
+     {
+      "text": " ASD, as highlighted in a comprehensive summary of recent clinical studies.",
+      "rel": 0.058
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " atmospheric tea room that serves a variety of cakes and afternoon tea. ",
+      "rel": 0.036
+     },
+     {
+      "text": " be able to view the menu and order a meal online.",
+      "rel": 0.02
+     },
+     {
+      "text": " locals to enjoy a hearty brunch menu with classic pancakes and eggs.",
+      "rel": 0.001
+     }
+    ]
+   }
+  },
+  "L10-n15092p": {
+   "pattern_a0": "Words related to food, dining, or catering (such as \"American\", \"serves\", \"dinner\", \"purchased\", or \"meals\") when used in the context of describing a restaurant, cafe, or food service menu.",
+   "pattern_a1_clean": "Tokens related to food, dining, and hospitality, specifically when describing menus, meals, or the act of serving food in a restaurant or travel guide context.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 3e-05,
+    "own_margin": 10.941,
+    "oth_rights": [
+     3,
+     3,
+     5
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 3e-05,
+    "own_margin": 10.917,
+    "oth_rights": [
+     3,
+     4,
+     4
+    ]
+   },
+   "own_holds": [
+    0.818,
+    0.839,
+    0.885
+   ],
+   "causal": {
+    "key": "L10-n15092p",
+    "fire": [
+     {
+      "text": " atmospheric tea room that serves a variety of cakes and afternoon tea. ",
+      "rel": 1.084
+     },
+     {
+      "text": " be able to view the menu and order a meal online.",
+      "rel": 0.172
+     },
+     {
+      "text": " locals to enjoy a hearty brunch menu with classic pancakes and eggs.",
+      "rel": 0.22
+     }
+    ],
+    "quiet": [
+     {
+      "text": " atmospheric hallway that leads to a series of small, private viewing rooms. ",
+      "rel": 0.052
+     },
+     {
+      "text": " be able to view the photos and read a review online.",
+      "rel": 0.008
+     },
+     {
+      "text": " locals to hang out and chat about the latest news in town.",
+      "rel": 0.07
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " 18th-century fort.\n- It serves as a museum.\n- It attracts many tourists.",
+      "rel": 0.42
+     },
+     {
+      "text": "\n- Data Link layer handles the physical addressing of devices on a local network.",
+      "rel": 0.006
+     },
+     {
+      "text": " a single pixel, the Earth appeared as a tiny, pale blue dot. ",
+      "rel": 0.028
+     }
+    ]
+   }
+  },
+  "L10-n15480p": {
+   "pattern_a0": "The neuron fires on the first word of a list item, a new paragraph, or a distinct phrase starting a new line in technical, academic, or structured text.",
+   "pattern_a1_clean": "Tokens appearing at the start of a new line or list item in a structured document, such as a technical manual, academic paper, or formatted list.",
+   "bn_a0_4c": {
+    "n": 9,
+    "own_right": 1,
+    "own_p": 0.92492,
+    "own_margin": -7.148,
+    "oth_rights": [
+     5,
+     2,
+     3
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 9,
+    "own_right": 1,
+    "own_p": 0.92492,
+    "own_margin": -7.497,
+    "oth_rights": [
+     4,
+     2,
+     0
+    ]
+   },
+   "own_holds": [
+    1.031,
+    0.413,
+    0.474
+   ],
+   "causal": {
+    "key": "L10-n15480p",
+    "fire": [
+     {
+      "text": " 18th-century fort.\n- It serves as a museum.\n- It attracts many tourists.",
+      "rel": 0.1
+     },
+     {
+      "text": "\n- Data Link layer handles the physical addressing of devices on a local network.",
+      "rel": -0.0
+     },
+     {
+      "text": " a single pixel, the Earth appeared as a tiny, pale blue dot. ",
+      "rel": 0.009
+     }
+    ],
+    "quiet": [
+     {
+      "text": " 18th-century fort that serves as a museum and attracts many tourists.",
+      "rel": 0.009
+     },
+     {
+      "text": " and the Data Link layer handles the physical addressing of devices on a local network.",
+      "rel": -0.0
+     },
+     {
+      "text": " the image, the Earth appeared as a tiny, pale blue dot. ",
+      "rel": 0.108
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " the distant galaxy, citing previous observations from the Hubble Space Telescope. ",
+      "rel": 0.0
+     },
+     {
+      "text": " methods in our latest peer-reviewed publication to ensure the results are reproducible.",
+      "rel": 0.002
+     },
+     {
+      "text": " patients, as documented in several peer-reviewed clinical trials and longitudinal research studies. ",
+      "rel": -0.0
+     }
+    ]
+   }
+  },
+  "L10-n15600m": {
+   "pattern_a0": "The word-piece is the first part of a word in a technical or scientific context, specifically when it appears as part of a compound term or a specialized noun in academic writing.",
+   "pattern_a1_clean": "Tokens appearing within academic, scientific, or technical texts, particularly in the context of research papers, citations, and medical literature.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 3e-05,
+    "own_margin": 9.248,
+    "oth_rights": [
+     3,
+     3,
+     1
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 3e-05,
+    "own_margin": 12.314,
+    "oth_rights": [
+     3,
+     3,
+     3
+    ]
+   },
+   "own_holds": [
+    0.562,
+    0.538,
+    0.562
+   ],
+   "causal": {
+    "key": "L10-n15600m",
+    "fire": [
+     {
+      "text": " the distant galaxy, citing previous observations from the Hubble Space Telescope. ",
+      "rel": 0.048
+     },
+     {
+      "text": " methods in our latest peer-reviewed publication to ensure the results are reproducible.",
+      "rel": 0.021
+     },
+     {
+      "text": " patients, as documented in several peer-reviewed clinical trials and longitudinal research studies. ",
+      "rel": 0.018
+     }
+    ],
+    "quiet": [
+     {
+      "text": " the distant galaxy, looking at the bright stars in the night sky. ",
+      "rel": 0.048
+     },
+     {
+      "text": " ideas in our daily conversations to see if they make any sense.",
+      "rel": 0.001
+     },
+     {
+      "text": " people, as seen in some common stories and general advice from local doctors. ",
+      "rel": 0.001
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "0 by a botanist named Smith.",
+      "rel": 0.007
+     },
+     {
+      "text": "and the species B. lutescens.***",
+      "rel": 0.007
+     },
+     {
+      "text": " medications like Ritalin.",
+      "rel": 0.0
+     }
+    ]
+   }
+  },
+  "L10-n16057m": {
+   "pattern_a0": "The final word-piece of a proper noun, specifically a person's name, a place, or a biological species name.",
+   "pattern_a1_clean": "Tokens that appear at the end of a proper noun (name of a person, place, or organization) immediately preceding a punctuation mark or a line break.",
+   "bn_a0_4c": {
+    "n": 9,
+    "own_right": 5,
+    "own_p": 0.04893,
+    "own_margin": 1.349,
+    "oth_rights": [
+     1,
+     3,
+     1
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 9,
+    "own_right": 3,
+    "own_p": 0.39932,
+    "own_margin": -2.327,
+    "oth_rights": [
+     2,
+     5,
+     2
+    ]
+   },
+   "own_holds": [
+    0.942,
+    0.469,
+    0.418
+   ],
+   "causal": {
+    "key": "L10-n16057m",
+    "fire": [
+     {
+      "text": "0 by a botanist named Smith.",
+      "rel": 0.0
+     },
+     {
+      "text": "and the species B. lutescens.***",
+      "rel": -0.0
+     },
+     {
+      "text": " medications like Ritalin.",
+      "rel": 0.008
+     }
+    ],
+    "quiet": [
+     {
+      "text": "0 during a warm year.",
+      "rel": 0.004
+     },
+     {
+      "text": "and the species that are yellow.***",
+      "rel": -0.0
+     },
+     {
+      "text": " medications for this.",
+      "rel": 0.0
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "\nMoreover, it reduces the carbon footprint of the city. ",
+      "rel": 0.002
+     },
+     {
+      "text": "\nThe author explains how the examiner reacted to their answers during the test.",
+      "rel": 0.0
+     },
+     {
+      "text": "\na postdoctoral fellow. He used a specialized microscope to observe the electrons.",
+      "rel": 0.0
+     }
+    ]
+   }
+  },
+  "L10-n16478m": {
+   "pattern_a0": "The word-piece [[5]] in the year 2015, or common transition words like [[Interestingly]] and [[Many]] starting a sentence, or [[down]] following the verb \"passed.\"",
+   "pattern_a1_clean": "Tokens appearing at the start of a new paragraph or a new line of text.",
+   "bn_a0_4c": {
+    "n": 9,
+    "own_right": 4,
+    "own_p": 0.16573,
+    "own_margin": -1.488,
+    "oth_rights": [
+     2,
+     1,
+     0
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 9,
+    "own_right": 3,
+    "own_p": 0.39932,
+    "own_margin": -4.45,
+    "oth_rights": [
+     3,
+     1,
+     0
+    ]
+   },
+   "own_holds": [
+    1.164,
+    0.326,
+    0.689
+   ],
+   "causal": {
+    "key": "L10-n16478m",
+    "fire": [
+     {
+      "text": "\nMoreover, it reduces the carbon footprint of the city. ",
+      "rel": 0.099
+     },
+     {
+      "text": "\nThe author explains how the examiner reacted to their answers during the test.",
+      "rel": 0.188
+     },
+     {
+      "text": "\na postdoctoral fellow. He used a specialized microscope to observe the electrons.",
+      "rel": 0.047
+     }
+    ],
+    "quiet": [
+     {
+      "text": " moreover, it reduces the carbon footprint of the city. ",
+      "rel": 0.297
+     },
+     {
+      "text": " author explains how the examiner reacted to their answers during the test.",
+      "rel": 0.185
+     },
+     {
+      "text": " a postdoctoral fellow who used a specialized microscope to observe the electrons.",
+      "rel": 0.006
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "\\nThis is a crucial step toward achieving a lasting peace in the region.",
+      "rel": 0.009
+     },
+     {
+      "text": " each step of the boarding process is carefully monitored for safety.",
+      "rel": 0.39
+     },
+     {
+      "text": " every step they take toward recovery brings them closer to a prosperous future. ",
+      "rel": 0.004
+     }
+    ]
+   }
+  },
+  "L10-n17470p": {
+   "pattern_a0": "The word-piece \"step\" (or \"steps\") when used as a noun referring to a stage in a process, a measure taken toward a goal, or a physical movement forward.",
+   "pattern_a1_clean": "The word \"step\" used to describe a stage in a process or a progressive action, or the word-piece \"am\" when part of the term \"qamari\" (referring to the lunar calendar).",
+   "bn_a0_4c": {
+    "n": 9,
+    "own_right": 3,
+    "own_p": 0.39932,
+    "own_margin": -2.96,
+    "oth_rights": [
+     4,
+     4,
+     6
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 9,
+    "own_right": 2,
+    "own_p": 0.69966,
+    "own_margin": -3.045,
+    "oth_rights": [
+     1,
+     3,
+     6
+    ]
+   },
+   "own_holds": [
+    1.05,
+    0.856,
+    0.632
+   ],
+   "causal": {
+    "key": "L10-n17470p",
+    "fire": [
+     {
+      "text": "\\nThis is a crucial step toward achieving a lasting peace in the region.",
+      "rel": 0.692
+     },
+     {
+      "text": " each step of the boarding process is carefully monitored for safety.",
+      "rel": 0.303
+     },
+     {
+      "text": " every step they take toward recovery brings them closer to a prosperous future. ",
+      "rel": 0.485
+     }
+    ],
+    "quiet": [
+     {
+      "text": "\\nThis is a crucial move toward achieving a lasting peace in the region.",
+      "rel": 0.016
+     },
+     {
+      "text": " each part of the boarding process is carefully monitored for safety.",
+      "rel": 0.001
+     },
+     {
+      "text": " every move they make toward recovery brings them closer to a prosperous future. ",
+      "rel": 0.048
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "s a start-up discount that might help us get a better price.",
+      "rel": 0.005
+     },
+     {
+      "text": " told me about her start-ups that had failed during the recession. ",
+      "rel": 0.003
+     },
+     {
+      "text": " to thank you for your time and for listening to me today. ",
+      "rel": 0.001
+     }
+    ]
+   }
+  },
+  "L10-n17513m": {
+   "pattern_a0": "The word-piece \" a\", \"-\", or \" u\" when it serves as the first character of a word following a space, specifically in the context of common compound words or set phrases like \"once upon a time,\" \"must-try,\" \"back-up,\" \"start-ups,\" \"grown-up,\" or \"u-substitution.\"",
+   "pattern_a1_clean": "Tokens that form the first part of a common compound word or fixed phrase starting with \"a\", \"up\", or \"try\" (e.g., \"a time\", \"up-substitution\", \"must-try\", \"back-up\", \"start-ups\", \"grown-up\").",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.07813,
+    "own_margin": 1.09,
+    "oth_rights": [
+     2,
+     2,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -0.981,
+    "oth_rights": [
+     1,
+     0,
+     1
+    ]
+   },
+   "own_holds": [
+    0.994,
+    0.521,
+    0.603
+   ],
+   "causal": {
+    "key": "L10-n17513m",
+    "fire": [
+     {
+      "text": "s a start-up discount that might help us get a better price.",
+      "rel": 0.265
+     },
+     {
+      "text": " told me about her start-ups that had failed during the recession. ",
+      "rel": 0.046
+     },
+     {
+      "text": " to thank you for your time and for listening to me today. ",
+      "rel": 0.008
+     }
+    ],
+    "quiet": [
+     {
+      "text": "s a small discount that might help us get a better price.",
+      "rel": 0.005
+     },
+     {
+      "text": " told me about her businesses that had failed during the recession. ",
+      "rel": 0.048
+     },
+     {
+      "text": " to thank you for your attention and for listening to me today. ",
+      "rel": 0.005
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " however, requires a comprehensive understanding of the local climate and site orientation. ",
+      "rel": 0.003
+     },
+     {
+      "text": "0.05), however, the expression of MMP-2 and MMP-9 was significantly decreased.",
+      "rel": 0.022
+     },
+     {
+      "text": " design is essential, however, it requires a comprehensive understanding of local climate conditions. ",
+      "rel": 0.008
+     }
+    ]
+   }
+  },
+  "L10-n18836p": {
+   "pattern_a0": "Common English transition words or prepositions (After, However, to, though, regard) that introduce a new clause, phrase, or point of reference at the beginning of a sentence or after a punctuation mark.",
+   "pattern_a1_clean": "Connective words (such as \"After\", \"However\", \"to\", \"though\") that introduce a new clause or phrase within formal academic, scientific, or technical writing.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 0,
+    "own_p": 1.0,
+    "own_margin": -5.39,
+    "oth_rights": [
+     1,
+     3,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -1.151,
+    "oth_rights": [
+     2,
+     1,
+     2
+    ]
+   },
+   "own_holds": [
+    0.591,
+    0.624,
+    0.959
+   ],
+   "causal": {
+    "key": "L10-n18836p",
+    "fire": [
+     {
+      "text": " however, requires a comprehensive understanding of the local climate and site orientation. ",
+      "rel": 0.528
+     },
+     {
+      "text": "0.05), however, the expression of MMP-2 and MMP-9 was significantly decreased.",
+      "rel": 0.635
+     },
+     {
+      "text": " design is essential, however, it requires a comprehensive understanding of local climate conditions. ",
+      "rel": 0.518
+     }
+    ],
+    "quiet": [
+     {
+      "text": " requires a comprehensive understanding of the local climate and site orientation. ",
+      "rel": 0.233
+     },
+     {
+      "text": "0.05), and the expression of MMP-2 and MMP-9 was significantly decreased.",
+      "rel": 0.446
+     },
+     {
+      "text": " design is essential and it requires a comprehensive understanding of local climate conditions. ",
+      "rel": 0.518
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " - other species were observed eating it in the same manner.",
+      "rel": 0.18
+     },
+     {
+      "text": " place in a structured list: 1. Review, 2. Application, 3. Integration. ",
+      "rel": 0.015
+     },
+     {
+      "text": " TWS; 3. Pinus sylvestris needles in TWS; 4. Abies alba in TWS.",
+      "rel": 0.427
+     }
+    ]
+   }
+  },
+  "L10-n19188p": {
+   "pattern_a0": "The word-pieces \" charged\", \" items\", or a hyphen \"-\" when they appear at the start of a new line or as the first word of a list item.",
+   "pattern_a1_clean": "Tokens appearing in structured lists, bulleted guides, or formatted data entries, often serving as list markers or items within a catalog.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 1,
+    "own_p": 0.94369,
+    "own_margin": -5.989,
+    "oth_rights": [
+     2,
+     2,
+     3
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 0,
+    "own_p": 1.0,
+    "own_margin": -8.1,
+    "oth_rights": [
+     1,
+     1,
+     3
+    ]
+   },
+   "own_holds": [
+    0.991,
+    0.719,
+    0.781
+   ],
+   "causal": {
+    "key": "L10-n19188p",
+    "fire": [
+     {
+      "text": " - other species were observed eating it in the same manner.",
+      "rel": 0.006
+     },
+     {
+      "text": " place in a structured list: 1. Review, 2. Application, 3. Integration. ",
+      "rel": 0.004
+     },
+     {
+      "text": " TWS; 3. Pinus sylvestris needles in TWS; 4. Abies alba in TWS.",
+      "rel": 0.004
+     }
+    ],
+    "quiet": [
+     {
+      "text": " other species were observed eating it in the same manner.",
+      "rel": 0.006
+     },
+     {
+      "text": " place within a general educational framework that emphasizes gradual mastery. ",
+      "rel": 0.004
+     },
+     {
+      "text": " TWS, and we also found some Cupressus lusitanica cones in the field.",
+      "rel": 0.001
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " Make sure the cabbage is fully submerged so it doesn't succumb to mold.",
+      "rel": 0.001
+     },
+     {
+      "text": " susceptible populations included the elite, who often fled to rural estates for safety. ",
+      "rel": 0.002
+     },
+     {
+      "text": "successive infections that occur during their prolonged stay in the hospital.",
+      "rel": 0.003
+     }
+    ]
+   }
+  },
+  "L10-n19427m": {
+   "pattern_a0": "Words starting with the prefix \"succ-\" or \"circum-\", particularly when used in the context of vulnerability, surrender, or geometric boundaries.",
+   "pattern_a1_clean": "Words starting with the prefix \"succ-\" or \"suscep-\" (meaning to yield or be prone to), or words starting with \"c\" in a technical, scientific, or academic context.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 8,
+    "own_p": 0.00042,
+    "own_margin": 11.785,
+    "oth_rights": [
+     0,
+     2,
+     3
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 10.257,
+    "oth_rights": [
+     2,
+     2,
+     6
+    ]
+   },
+   "own_holds": [
+    1.109,
+    0.864,
+    0.849
+   ],
+   "causal": {
+    "key": "L10-n19427m",
+    "fire": [
+     {
+      "text": " Make sure the cabbage is fully submerged so it doesn't succumb to mold.",
+      "rel": 1.0
+     },
+     {
+      "text": " susceptible populations included the elite, who often fled to rural estates for safety. ",
+      "rel": 0.471
+     },
+     {
+      "text": "successive infections that occur during their prolonged stay in the hospital.",
+      "rel": 0.002
+     }
+    ],
+    "quiet": [
+     {
+      "text": " Make sure the cabbage is fully submerged so it doesn't develop mold.",
+      "rel": 0.0
+     },
+     {
+      "text": " vulnerable populations included the elite, who often fled to rural estates for safety. ",
+      "rel": 0.067
+     },
+     {
+      "text": "repeated infections that occur during their prolonged stay in the hospital.",
+      "rel": 0.002
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " via email, here is a list of steps to ensure it is received.",
+      "rel": 0.001
+     },
+     {
+      "text": " Bijenkorf, which focuses on providing helpful gift guides and social interaction for shoppers.",
+      "rel": 0.014
+     },
+     {
+      "text": " Stuartven, has been providing helpful guidance on how to manage the team's social dynamics.",
+      "rel": 0.001
+     }
+    ]
+   }
+  }
+ }
+}

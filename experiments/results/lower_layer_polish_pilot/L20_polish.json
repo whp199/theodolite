@@ -1,0 +1,1809 @@
+{
+ "layer": 20,
+ "exploratory": true,
+ "registered": false,
+ "gates_nothing": true,
+ "n_faces": 24,
+ "ctx_before": 112,
+ "min_rel": 0.5,
+ "reused_pilot_faces": true,
+ "face_keys": [
+  "L20-n479m",
+  "L20-n2341m",
+  "L20-n3193m",
+  "L20-n5183m",
+  "L20-n10053p",
+  "L20-n10835m",
+  "L20-n10995m",
+  "L20-n11766p",
+  "L20-n13088m",
+  "L20-n13328p",
+  "L20-n13978m",
+  "L20-n14093p",
+  "L20-n14161p",
+  "L20-n14221p",
+  "L20-n15039p",
+  "L20-n15983p",
+  "L20-n17146p",
+  "L20-n17168p",
+  "L20-n17536p",
+  "L20-n18812m",
+  "L20-n19138m",
+  "L20-n19184p",
+  "L20-n19323m",
+  "L20-n19872p"
+ ],
+ "timings": {
+  "fit_neg_gpu_s": 17.75,
+  "auth_a0_s": 72.89,
+  "auth_a1_s": 79.29,
+  "test_quiet_gpu_s": 86.4,
+  "judge_a0_4c_s": 218.52,
+  "judge_a1_4c_s": 213.1,
+  "causal_s": 342.13,
+  "layer_total_s": 1030.85
+ },
+ "judge": {
+  "A0_ctx_4c": {
+   "n_choices": 4,
+   "items": 232,
+   "own_share": 0.4871,
+   "other_shares": [
+    0.2241,
+    0.3534,
+    0.319
+   ],
+   "mean_other_share": 0.2989,
+   "own_minus_other": 0.1882,
+   "own_binom_p": 6.417e-15,
+   "wilcoxon_acc_p": 0.001227,
+   "own_median_mass": 0.9995,
+   "pooled_median_mass": 0.9916,
+   "faces_ge8": 24,
+   "p05_count": 10,
+   "p05_rate": 0.4167,
+   "q10_count": 10,
+   "q10_rate": 0.4167,
+   "q05_count": 10,
+   "q05_rate": 0.4167,
+   "other_p05_counts": [
+    0,
+    3,
+    4
+   ],
+   "other_p05_rate": 0.0972,
+   "margin_auc": 0.7778,
+   "margin_mw_p": 2.484e-05,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 10,
+   "margin_fdp10_rate": 0.4167,
+   "same_token_item_frac": 0.7931
+  },
+  "A0_ctx_4c_strict": {
+   "n_choices": 4,
+   "items": 184,
+   "own_share": 0.4457,
+   "other_shares": [
+    0.2446,
+    0.3696,
+    0.337
+   ],
+   "mean_other_share": 0.317,
+   "own_minus_other": 0.1286,
+   "own_binom_p": 6.31e-09,
+   "wilcoxon_acc_p": 0.006875,
+   "own_median_mass": 0.9994,
+   "pooled_median_mass": 0.9842,
+   "faces_ge8": 14,
+   "p05_count": 4,
+   "p05_rate": 0.2857,
+   "q10_count": 4,
+   "q10_rate": 0.2857,
+   "q05_count": 2,
+   "q05_rate": 0.1429,
+   "other_p05_counts": [
+    0,
+    1,
+    2
+   ],
+   "other_p05_rate": 0.0714,
+   "margin_auc": 0.702,
+   "margin_mw_p": 0.001595,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 0,
+   "margin_fdp10_rate": 0.0
+  },
+  "A0_ctx_4c_audit": {
+   "p0_emp": 0.2989,
+   "emp_q10_rate": 0.2917,
+   "emp_q05_rate": 0.2917,
+   "other_q10_counts": [
+    0,
+    0,
+    1
+   ],
+   "other_q05_counts": [
+    0,
+    0,
+    0
+   ],
+   "acc_fdp05_rate": 0.0,
+   "acc_fdp10_rate": 0.2917
+  },
+  "A1_clean_4c": {
+   "n_choices": 4,
+   "items": 232,
+   "own_share": 0.5603,
+   "other_shares": [
+    0.2069,
+    0.3405,
+    0.2931
+   ],
+   "mean_other_share": 0.2802,
+   "own_minus_other": 0.2802,
+   "own_binom_p": 8.776e-24,
+   "wilcoxon_acc_p": 2.006e-05,
+   "own_median_mass": 0.9999,
+   "pooled_median_mass": 0.9996,
+   "faces_ge8": 24,
+   "p05_count": 14,
+   "p05_rate": 0.5833,
+   "q10_count": 14,
+   "q10_rate": 0.5833,
+   "q05_count": 12,
+   "q05_rate": 0.5,
+   "other_p05_counts": [
+    0,
+    3,
+    2
+   ],
+   "other_p05_rate": 0.0694,
+   "margin_auc": 0.8374,
+   "margin_mw_p": 4.14e-07,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 12,
+   "margin_fdp10_rate": 0.5,
+   "same_token_item_frac": 0.7931
+  },
+  "A1_clean_4c_strict": {
+   "n_choices": 4,
+   "items": 184,
+   "own_share": 0.5217,
+   "other_shares": [
+    0.2283,
+    0.3533,
+    0.2663
+   ],
+   "mean_other_share": 0.2826,
+   "own_minus_other": 0.2391,
+   "own_binom_p": 2.79e-15,
+   "wilcoxon_acc_p": 0.0005385,
+   "own_median_mass": 0.9999,
+   "pooled_median_mass": 0.9994,
+   "faces_ge8": 14,
+   "p05_count": 7,
+   "p05_rate": 0.5,
+   "q10_count": 7,
+   "q10_rate": 0.5,
+   "q05_count": 4,
+   "q05_rate": 0.2857,
+   "other_p05_counts": [
+    0,
+    1,
+    0
+   ],
+   "other_p05_rate": 0.0238,
+   "margin_auc": 0.7587,
+   "margin_mw_p": 7.907e-05,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 0,
+   "margin_fdp10_rate": 0.0
+  },
+  "A1_clean_4c_audit": {
+   "p0_emp": 0.2802,
+   "emp_q10_rate": 0.5,
+   "emp_q05_rate": 0.375,
+   "other_q10_counts": [
+    0,
+    2,
+    0
+   ],
+   "other_q05_counts": [
+    0,
+    2,
+    0
+   ],
+   "acc_fdp05_rate": 0.0,
+   "acc_fdp10_rate": 0.0
+  }
+ },
+ "causality": {
+  "author_used": "A1_clean",
+  "own_holds_ge_05_frac": 0.9167,
+  "own_holds_ge_minrel_frac": 0.9167,
+  "own_holds_mean": 0.7371,
+  "written_long": {
+   "faces": 24,
+   "fire_texts": 48,
+   "fire_rate": 0.1875,
+   "quiet_texts": 47,
+   "quiet_fire_rate": 0.0,
+   "other_texts": 48,
+   "other_fire_rate": 0.0,
+   "clean_2of3_0quiet": 3,
+   "clean_2of3_0quiet_rate": 0.125,
+   "clean_1of3_0quiet": 6,
+   "clean_1of3_0quiet_rate": 0.25,
+   "mean_apart": 0.8594,
+   "paired_fire_gt_quiet_rate": 0.8511,
+   "mean_fire_rel": 0.2782,
+   "mean_quiet_rel": 0.0665,
+   "mean_other_rel": 0.0965,
+   "wilcoxon_fire_gt_quiet_p": 1.611e-05,
+   "lift_fdp05_vs_other_count": 0,
+   "lift_fdp05_vs_other_rate": 0.0,
+   "gen_meta": {
+    "n": 24,
+    "elapsed_s": 337.06,
+    "mean_gen_toks": 367.0,
+    "fallback_n": 0
+   },
+   "cond_4c_q10": {
+    "pass": {
+     "n": 14,
+     "fire_rate": 0.25,
+     "quiet_rate": 0.0,
+     "mean_fire": 0.2953,
+     "mean_quiet": 0.0716,
+     "pair_win": 0.8519
+    },
+    "fail": {
+     "n": 10,
+     "fire_rate": 0.1,
+     "quiet_rate": 0.0,
+     "mean_fire": 0.2541,
+     "mean_quiet": 0.0626,
+     "pair_win": 0.85
+    }
+   }
+  }
+ },
+ "per_face": {
+  "L20-n479m": {
+   "pattern_a0": "The marked word-piece is the first part of a proper noun (name of a person or organization) or a number, occurring specifically as the start of a new entity or token within a biographical or news-style context.",
+   "pattern_a1_clean": "Tokens that form the beginning of a proper noun (specifically a person's name, a specific organization, or a date) in a news-style or factual context.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 6.424,
+    "oth_rights": [
+     2,
+     4,
+     3
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 6.232,
+    "oth_rights": [
+     0,
+     2,
+     3
+    ]
+   },
+   "own_holds": [
+    0.94,
+    0.89,
+    0.835
+   ],
+   "causal": {
+    "key": "L20-n479m",
+    "fire": [
+     {
+      "text": "On Tuesday, October 24, the World Health Organization released a comprehensive report regarding global vaccination rates. Dr. Elena Rossi, a lead researcher at the institute, stated that the findings indicate a significa",
+      "rel": 0.009
+     },
+     {
+      "text": "Elon Musk announced yesterday that SpaceX intends to launch a new satellite array from Cape Canaveral. The project, managed by NASA and the Department of Defense, aims to enhance global communication during natural disas",
+      "rel": 0.008
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The old wooden door creaked softly as the wind blew through the empty hallway. A single candle flickered on the table, casting long, dancing shadows against the peeling wallpaper. Everything felt still and heavy, as if t",
+      "rel": 0.022
+     },
+     {
+      "text": "To bake a perfect cake, first cream the softened butter with sugar until the mixture is light and fluffy. Slowly whisk in the eggs one by one, ensuring each is fully incorporated before adding the next. Sift the flour an",
+      "rel": 0.013
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The researchers detailed their methodology in a recent special issue of the journal, emphasizing the precision of the high-performance liquid chromatograph. To ensure consistency, they utilized an integrated autosampler ",
+      "rel": 0.018
+     },
+     {
+      "text": "To begin the installation, navigate to the Configuration Menu and select the driver update from the dropdown Toolbar. Once the hardware is recognized, connect the external spectrometer to the designated port on the main ",
+      "rel": 0.016
+     }
+    ]
+   }
+  },
+  "L20-n2341m": {
+   "pattern_a0": "The word-piece appearing as the final part of a noun phrase that identifies a specific tool, category, or publication entity (e.g., \"special issue\", \"autosampler\", \"Search Toolbar\", \"basket\").",
+   "pattern_a1_clean": "Tokens appearing in technical, academic, or instructional texts that describe specific tools, publications, or equipment (e.g., \"special issue,\" \"autosampler,\" \"Toolbar\").",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.01973,
+    "own_margin": 3.26,
+    "oth_rights": [
+     4,
+     4,
+     4
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 4.603,
+    "oth_rights": [
+     0,
+     5,
+     5
+    ]
+   },
+   "own_holds": [
+    0.789,
+    0.614,
+    0.816
+   ],
+   "causal": {
+    "key": "L20-n2341m",
+    "fire": [
+     {
+      "text": "The researchers detailed their methodology in a recent special issue of the journal, emphasizing the precision of the high-performance liquid chromatograph. To ensure consistency, they utilized an integrated autosampler ",
+      "rel": 0.568
+     },
+     {
+      "text": "To begin the installation, navigate to the Configuration Menu and select the driver update from the dropdown Toolbar. Once the hardware is recognized, connect the external spectrometer to the designated port on the main ",
+      "rel": 0.058
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden retriever bounded through the tall grass, chasing a bright red ball thrown by its owner. The afternoon sun cast long shadows across the meadow, and a gentle breeze carried the scent of blooming jasmine. Nearby",
+      "rel": 0.014
+     },
+     {
+      "text": "Sarah wondered if she should tell him the truth about the missing letter. She had spent hours staring at the blank page, trying to find the right words to express her regret. The coffee in her mug had grown cold, and the",
+      "rel": 0.012
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "Sure! To understand the basics of quantum entanglement, we should first look at the concept of superposition. This occurs when a particle exists in multiple states simultaneously until it is measured. Once two particles ",
+      "rel": 0.007
+     },
+     {
+      "text": "Certainly! Here is a detailed breakdown of the primary causes of the French Revolution. First, the systemic financial crisis left the monarchy bankrupt and unable to govern. Second, the Enlightenment ideals of liberty an",
+      "rel": 0.023
+     }
+    ]
+   }
+  },
+  "L20-n3193m": {
+   "pattern_a0": "The marked word-pieces occur as the first word or token immediately following a double newline (⏎⏎) or a numbered list item, typically serving as the start of a new section, definition, or explanatory paragraph.",
+   "pattern_a1_clean": "Tokens that immediately follow a \"model\" response trigger (like \"Sure!\" or \"Certainly!\") and introduce a new section, definition, or list item in a structured explanation.",
+   "bn_a0_4c": {
+    "n": 9,
+    "own_right": 3,
+    "own_p": 0.39932,
+    "own_margin": -0.596,
+    "oth_rights": [
+     3,
+     6,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 9,
+    "own_right": 7,
+    "own_p": 0.00134,
+    "own_margin": 9.516,
+    "oth_rights": [
+     4,
+     4,
+     0
+    ]
+   },
+   "own_holds": [
+    0.962,
+    0.801,
+    0.899
+   ],
+   "causal": {
+    "key": "L20-n3193m",
+    "fire": [
+     {
+      "text": "Sure! To understand the basics of quantum entanglement, we should first look at the concept of superposition. This occurs when a particle exists in multiple states simultaneously until it is measured. Once two particles ",
+      "rel": 0.145
+     },
+     {
+      "text": "Certainly! Here is a detailed breakdown of the primary causes of the French Revolution. First, the systemic financial crisis left the monarchy bankrupt and unable to govern. Second, the Enlightenment ideals of liberty an",
+      "rel": 0.1
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The old oak tree stood silently at the edge of the meadow, its gnarled branches reaching toward the gray autumn sky. A crisp wind whistled through the remaining amber leaves, scattering them across the damp earth in erra",
+      "rel": 0.022
+     },
+     {
+      "text": "Cooking a perfect risotto requires patience and a steady hand with the wooden spoon. You must toast the arborio rice in butter until the edges become translucent before slowly adding warm broth one ladle at a time. Stirr",
+      "rel": 0.174
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The system architecture consists of several key components. First, the API Gateway handles all incoming requests and routes them to the appropriate microservice; second, the Authentication Module verifies user credential",
+      "rel": 0.027
+     },
+     {
+      "text": "Please complete the following registration fields for the employee portal. Full Name: [Enter legal name as it appears on ID]; Employee ID: [Enter 8-digit alphanumeric code]; Department: [Select from the dropdown menu of ",
+      "rel": 0.037
+     }
+    ]
+   }
+  },
+  "L20-n5183m": {
+   "pattern_a0": "Punctuation marks or short words (such as \"etc\", \"found\", or \".\") that immediately precede a closing bracket, parenthesis, or a new paragraph/section break.",
+   "pattern_a1_clean": "Tokens that mark the end of a definition, a list item, or a structured data field within a formal document, technical manual, or template.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -3.928,
+    "oth_rights": [
+     2,
+     3,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": 0.205,
+    "oth_rights": [
+     1,
+     2,
+     4
+    ]
+   },
+   "own_holds": [
+    0.529,
+    0.463,
+    0.566
+   ],
+   "causal": {
+    "key": "L20-n5183m",
+    "fire": [
+     {
+      "text": "The system architecture consists of several key components. First, the API Gateway handles all incoming requests and routes them to the appropriate microservice; second, the Authentication Module verifies user credential",
+      "rel": 0.247
+     },
+     {
+      "text": "Please complete the following registration fields for the employee portal. Full Name: [Enter legal name as it appears on ID]; Employee ID: [Enter 8-digit alphanumeric code]; Department: [Select from the dropdown menu of ",
+      "rel": 0.217
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden sunlight filtered through the ancient oak trees, casting long, dancing shadows across the forest floor. A gentle breeze carried the scent of damp earth and pine needles, whispering secrets to the wildflowers t",
+      "rel": 0.026
+     },
+     {
+      "text": "I remember the way my grandmother used to bake cinnamon rolls every Sunday morning. The entire house would fill with the warm, sweet aroma of yeast and melted butter, waking us up before the alarm clock ever rang. We wou",
+      "rel": 0.03
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "So, like, if you really want to get this right, you've gotta, you know, start by just loosening up a bit. I mean, it's not even that hard, right? Just take the piece, sort of slide it into the slot, and then—boom—it just",
+      "rel": 0.13
+     },
+     {
+      "text": "Now, look, I'm just saying that you should probably, like, double-check the map before we leave. I mean, honestly, do we even know where we're going? It's kind of a long drive, you know, and I don't want to end up lost i",
+      "rel": 0.026
+     }
+    ]
+   }
+  },
+  "L20-n10053p": {
+   "pattern_a0": "The word-piece [[even]], [[ly]], or [[you]] when used as a modifier or pronoun in a conversational or argumentative context to emphasize a point or address the reader.",
+   "pattern_a1_clean": "Tokens appearing in conversational, informal, or instructional speech, often used as fillers or modifiers to emphasize a point or address the listener.",
+   "bn_a0_4c": {
+    "n": 8,
+    "own_right": 3,
+    "own_p": 0.32146,
+    "own_margin": 0.343,
+    "oth_rights": [
+     1,
+     2,
+     3
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 8,
+    "own_right": 3,
+    "own_p": 0.32146,
+    "own_margin": -1.737,
+    "oth_rights": [
+     1,
+     2,
+     2
+    ]
+   },
+   "own_holds": [
+    0.8,
+    0.8,
+    0.543
+   ],
+   "causal": {
+    "key": "L20-n10053p",
+    "fire": [
+     {
+      "text": "So, like, if you really want to get this right, you've gotta, you know, start by just loosening up a bit. I mean, it's not even that hard, right? Just take the piece, sort of slide it into the slot, and then—boom—it just",
+      "rel": 0.463
+     },
+     {
+      "text": "Now, look, I'm just saying that you should probably, like, double-check the map before we leave. I mean, honestly, do we even know where we're going? It's kind of a long drive, you know, and I don't want to end up lost i",
+      "rel": 0.466
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The atmospheric pressure within the chamber remained constant throughout the duration of the experiment. Researchers observed the chemical reaction as the catalyst was introduced to the solution. Precise measurements wer",
+      "rel": 0.036
+     },
+     {
+      "text": "The Great Wall of China extends thousands of miles across the northern borders of the historical empire. Constructed primarily from stone, brick, and tamped earth, the fortification served as a defense against nomadic in",
+      "rel": 0.054
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "First, carefully gather all necessary ingredients and preheat your oven to 350 degrees Fahrenheit. Next, grease a nine-inch baking pan with butter or non-stick spray to prevent sticking. In a large mixing bowl, whisk tog",
+      "rel": 0.051
+     },
+     {
+      "text": "To install the new software, begin by downloading the installer from the official website. Once the file is saved, double-click the executable icon to launch the setup wizard. Follow the on-screen prompts by clicking \"Ne",
+      "rel": 0.025
+     }
+    ]
+   }
+  },
+  "L20-n10835m": {
+   "pattern_a0": "Common punctuation or short functional words (like \"is\", \"them\", \"it\", \"the\") that appear within the steps or detailed instructions of a how-to guide or tutorial.",
+   "pattern_a1_clean": "Tokens appearing within step-by-step instructions, tutorials, or procedural guides.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.01973,
+    "own_margin": 6.965,
+    "oth_rights": [
+     1,
+     2,
+     4
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 6.813,
+    "oth_rights": [
+     1,
+     3,
+     0
+    ]
+   },
+   "own_holds": [
+    0.257,
+    0.951,
+    0.239
+   ],
+   "causal": {
+    "key": "L20-n10835m",
+    "fire": [
+     {
+      "text": "First, carefully gather all necessary ingredients and preheat your oven to 350 degrees Fahrenheit. Next, grease a nine-inch baking pan with butter or non-stick spray to prevent sticking. In a large mixing bowl, whisk tog",
+      "rel": 0.636
+     },
+     {
+      "text": "To install the new software, begin by downloading the installer from the official website. Once the file is saved, double-click the executable icon to launch the setup wizard. Follow the on-screen prompts by clicking \"Ne",
+      "rel": 0.096
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden sunset cast a warm, amber glow across the rolling hills of the Tuscan countryside. A gentle breeze carried the scent of blooming jasmine and ancient pine trees through the open windows of the villa. In the dis",
+      "rel": 0.362
+     },
+     {
+      "text": "Quantum entanglement remains one of the most perplexing phenomena in modern physics, challenging our traditional understanding of locality. When two particles become entangled, the state of one instantaneously influences",
+      "rel": 0.075
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The cardiovascular system consists of several primary components that facilitate blood circulation. Key structures include the heart, which acts as a muscular pump; the arteries, which transport oxygenated blood away fro",
+      "rel": 0.483
+     },
+     {
+      "text": "Chapter 4: Principles of Macroeconomics focuses on the determinants of aggregate demand. The primary factors influencing this metric include consumer spending, planned investment, government expenditures, and net exports",
+      "rel": 0.033
+     }
+    ]
+   }
+  },
+  "L20-n10995m": {
+   "pattern_a0": "The marked word-pieces occur as nouns or modifiers in lists or descriptive sequences related to health, sociology, or academic subjects.",
+   "pattern_a1_clean": "Tokens appearing in academic, educational, or health-related non-fiction texts, often within structured lists, textbook chapters, or informational summaries.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 3.592,
+    "oth_rights": [
+     2,
+     2,
+     1
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.07813,
+    "own_margin": 2.074,
+    "oth_rights": [
+     1,
+     5,
+     1
+    ]
+   },
+   "own_holds": [
+    0.37,
+    0.566,
+    0.722
+   ],
+   "causal": {
+    "key": "L20-n10995m",
+    "fire": [
+     {
+      "text": "The cardiovascular system consists of several primary components that facilitate blood circulation. Key structures include the heart, which acts as a muscular pump; the arteries, which transport oxygenated blood away fro",
+      "rel": 0.198
+     },
+     {
+      "text": "Chapter 4: Principles of Macroeconomics focuses on the determinants of aggregate demand. The primary factors influencing this metric include consumer spending, planned investment, government expenditures, and net exports",
+      "rel": 0.431
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The old wooden door creaked open, revealing a dusty attic filled with forgotten trunks and moth-eaten curtains. Silas stepped inside, his flashlight cutting through the gloom to reveal a single, leather-bound diary resti",
+      "rel": 0.179
+     },
+     {
+      "text": "The scent of roasting garlic and fresh basil wafted through the open window, mingling with the salty breeze of the Mediterranean coast. Elena laughed as she poured the chilled white wine into two crystal glasses, watchin",
+      "rel": 0.179
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "Our firm provides a comprehensive suite of high-end professional services designed for scale. We specialize in Strategic Management Consulting, Forensic Accounting, Intellectual Property Litigation, and Regulatory Compli",
+      "rel": 0.295
+     },
+     {
+      "text": "The project utilizes several advanced technical methodologies to ensure precision and efficiency. The engineering team implemented Agile Scrum frameworks, Six Sigma DMAIC protocols, Lean Manufacturing principles, and Tot",
+      "rel": 0.26
+     }
+    ]
+   }
+  },
+  "L20-n11766p": {
+   "pattern_a0": "The marked word-pieces when they appear as part of a list of specialized professional services, technical methodologies, or institutional names.",
+   "pattern_a1_clean": "Tokens that are part of a list of professional services, technical methodologies, or specialized organizational names.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 3e-05,
+    "own_margin": 9.667,
+    "oth_rights": [
+     4,
+     4,
+     7
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 3e-05,
+    "own_margin": 7.408,
+    "oth_rights": [
+     3,
+     5,
+     4
+    ]
+   },
+   "own_holds": [
+    0.766,
+    0.736,
+    0.496
+   ],
+   "causal": {
+    "key": "L20-n11766p",
+    "fire": [
+     {
+      "text": "Our firm provides a comprehensive suite of high-end professional services designed for scale. We specialize in Strategic Management Consulting, Forensic Accounting, Intellectual Property Litigation, and Regulatory Compli",
+      "rel": 0.411
+     },
+     {
+      "text": "The project utilizes several advanced technical methodologies to ensure precision and efficiency. The engineering team implemented Agile Scrum frameworks, Six Sigma DMAIC protocols, Lean Manufacturing principles, and Tot",
+      "rel": 0.067
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden retriever bounded through the tall grass, chasing a bright red ball thrown by its owner. The afternoon sun warmed the earth, and a gentle breeze carried the scent of blooming jasmine from the nearby garden. Ne",
+      "rel": 0.028
+     },
+     {
+      "text": "Cooking a traditional beef stew requires patience and a few simple ingredients. First, brown the meat in a heavy pot with a bit of oil and salt. Add chopped carrots, celery, and onions, stirring them until they become so",
+      "rel": 0.035
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The executive board met with representatives from Microsoft, while the lead engineer consulted with Apple. During the presentation, the team highlighted the strengths of NVIDIA, noting the efficiency of Intel. They discu",
+      "rel": 0.025
+     },
+     {
+      "text": "The traveler visited the historic streets of Paris, then took a train to Berlin. He spent several days exploring the museums of London, before heading south toward Madrid. Along the way, he met a local from Rome, who sug",
+      "rel": 0.038
+     }
+    ]
+   }
+  },
+  "L20-n13088m": {
+   "pattern_a0": "The word-piece at the end of a proper noun or technical term that is immediately followed by a comma, colon, or newline character.",
+   "pattern_a1_clean": "Tokens appearing at the end of a proper noun (name or brand) or a specific term, typically occurring just before a comma, period, or line break.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.01973,
+    "own_margin": 2.968,
+    "oth_rights": [
+     2,
+     2,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.01973,
+    "own_margin": 4.246,
+    "oth_rights": [
+     2,
+     2,
+     6
+    ]
+   },
+   "own_holds": [
+    0.974,
+    0.926,
+    0.887
+   ],
+   "causal": {
+    "key": "L20-n13088m",
+    "fire": [
+     {
+      "text": "The executive board met with representatives from Microsoft, while the lead engineer consulted with Apple. During the presentation, the team highlighted the strengths of NVIDIA, noting the efficiency of Intel. They discu",
+      "rel": 0.12
+     },
+     {
+      "text": "The traveler visited the historic streets of Paris, then took a train to Berlin. He spent several days exploring the museums of London, before heading south toward Madrid. Along the way, he met a local from Rome, who sug",
+      "rel": 0.201
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The small bird flew high above the green trees. It searched for a warm place to nest during the cold winter months. A soft breeze blew through the valley, carrying the scent of pine and damp earth. Everything felt peacef",
+      "rel": 0.12
+     },
+     {
+      "text": "Cooking a great meal requires a lot of patience and the right tools. First, chop the fresh vegetables into small pieces. Then, heat a bit of oil in a heavy pan over medium heat. Stir the ingredients together until they a",
+      "rel": 0.111
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The hiker checked his remaining water supply, realizing he had just enough to reach the base camp before sunset. He had been trekking through the arid canyon for a period of three days, battling intense heat and dehydrat",
+      "rel": 0.154
+     },
+     {
+      "text": "The legal contract stipulated that the tenant must remain in the property for a period of twelve months to qualify for the rebate. However, the clause noted that the tenant was just able to break the lease early if a med",
+      "rel": 0.12
+     }
+    ]
+   }
+  },
+  "L20-n13328p": {
+   "pattern_a0": "The word-pieces \"enough\", \"able\", or \"for\" when they follow the modifier \"just\" to indicate a minimum required threshold or a marginal state of sufficiency.",
+   "pattern_a1_clean": "Tokens that introduce a qualifying condition or limitation, specifically when used in the phrase \"just [enough/able/long]\" or to specify a duration or requirement (e.g., \"for a period of\").",
+   "bn_a0_4c": {
+    "n": 8,
+    "own_right": 2,
+    "own_p": 0.63292,
+    "own_margin": 0.295,
+    "oth_rights": [
+     3,
+     2,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 8,
+    "own_right": 3,
+    "own_p": 0.32146,
+    "own_margin": -0.519,
+    "oth_rights": [
+     1,
+     2,
+     3
+    ]
+   },
+   "own_holds": [
+    0.914,
+    0.778,
+    0.822
+   ],
+   "causal": {
+    "key": "L20-n13328p",
+    "fire": [
+     {
+      "text": "The hiker checked his remaining water supply, realizing he had just enough to reach the base camp before sunset. He had been trekking through the arid canyon for a period of three days, battling intense heat and dehydrat",
+      "rel": 0.924
+     },
+     {
+      "text": "The legal contract stipulated that the tenant must remain in the property for a period of twelve months to qualify for the rebate. However, the clause noted that the tenant was just able to break the lease early if a med",
+      "rel": 0.624
+     }
+    ],
+    "quiet": [
+     {
+      "text": "Bright red cardinals perched on the snow-covered branches of the ancient oak tree. The winter air felt crisp and sharp, carrying the scent of pine and frozen earth across the valley. Small squirrels scurried through the ",
+      "rel": 0.019
+     },
+     {
+      "text": "Modern smartphones utilize complex circuitry and lithium batteries to power high-resolution displays. Engineers design these devices with sleek aluminum frames and tempered glass to maximize durability and aesthetic appe",
+      "rel": 0.05
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The lead engineer carefully calibrated the laser array, ensuring that the beam remained perfectly centered on the target. He then initiated the primary cooling sequence, which lowered the internal temperature of the reac",
+      "rel": 0.05
+     },
+     {
+      "text": "The chef meticulously plated the seared scallops, arranging them in a precise circle around the puree. He drizzled a reduction of lemon and brown butter over the dish, adding a bright acidity to the rich flavors. Next, h",
+      "rel": 0.08
+     }
+    ]
+   }
+  },
+  "L20-n13978m": {
+   "pattern_a0": "The marked word-pieces occur as the final word of a phrase or clause that introduces a subsequent action, state, or alternative, often appearing in lists or as temporal markers (e.g., \"before\", \"management\") preceding a verb or a new clause.",
+   "pattern_a1_clean": "Tokens that introduce a non-restrictive participial phrase or a coordinating clause that provides additional detail or a subsequent step in a sequence.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -1.056,
+    "oth_rights": [
+     2,
+     3,
+     6
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -0.353,
+    "oth_rights": [
+     5,
+     2,
+     2
+    ]
+   },
+   "own_holds": [
+    0.773,
+    0.809,
+    0.849
+   ],
+   "causal": {
+    "key": "L20-n13978m",
+    "fire": [
+     {
+      "text": "The lead engineer carefully calibrated the laser array, ensuring that the beam remained perfectly centered on the target. He then initiated the primary cooling sequence, which lowered the internal temperature of the reac",
+      "rel": 0.075
+     },
+     {
+      "text": "The chef meticulously plated the seared scallops, arranging them in a precise circle around the puree. He drizzled a reduction of lemon and brown butter over the dish, adding a bright acidity to the rich flavors. Next, h",
+      "rel": 0.089
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The old mountain peak stood tall against the gray sky. Cold wind blew through the jagged rocks. Small birds flew high above the valley. A thin layer of ice covered the ground. The air felt sharp and bitter. Silence fille",
+      "rel": 0.038
+     },
+     {
+      "text": "The red car drove fast down the street. It stopped at a bright red light. A dog barked at the driver. The man looked at his watch. He was late for work. The traffic was very heavy today. He turned left at the corner. He ",
+      "rel": 0.029
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The inventory list is organized by category for easy access.\nFirst, we have the heavy machinery and industrial tools.\nNext, we list the electrical components and wiring.\nThen, we include the safety gear and uniforms.\nFin",
+      "rel": 0.027
+     },
+     {
+      "text": "The recipe requires several specific steps for success.\nBegin by preheating the oven to three hundred degrees.\nWhisk the dry ingredients in a large ceramic bowl.\nSlowly fold in the melted butter and cold milk.\nPour the b",
+      "rel": 0.06
+     }
+    ]
+   }
+  },
+  "L20-n14093p": {
+   "pattern_a0": "The neuron fires on common word-pieces (such as \"Palestine\", \"the\", \"h\", or \"in\") when they appear immediately before a line break or a new paragraph marker.",
+   "pattern_a1_clean": "Tokens appearing at the end of a line or paragraph, often immediately preceding a newline character or a new section.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -4.336,
+    "oth_rights": [
+     1,
+     6,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -5.336,
+    "oth_rights": [
+     1,
+     2,
+     1
+    ]
+   },
+   "own_holds": [
+    1.009,
+    0.873,
+    0.911
+   ],
+   "causal": {
+    "key": "L20-n14093p",
+    "fire": [
+     {
+      "text": "The inventory list is organized by category for easy access.\nFirst, we have the heavy machinery and industrial tools.\nNext, we list the electrical components and wiring.\nThen, we include the safety gear and uniforms.\nFin",
+      "rel": 0.017
+     },
+     {
+      "text": "The recipe requires several specific steps for success.\nBegin by preheating the oven to three hundred degrees.\nWhisk the dry ingredients in a large ceramic bowl.\nSlowly fold in the melted butter and cold milk.\nPour the b",
+      "rel": 0.048
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden retriever bounded across the lush green meadow while chasing a bright red ball thrown by its owner. Sunlight filtered through the ancient oak trees, casting long shadows across the grass as the dog barked with",
+      "rel": 0.033
+     },
+     {
+      "text": "Quantum physics explores the strange behavior of particles at the smallest scales of the universe. Scientists use complex mathematical equations to predict how electrons move through a vacuum. This field of study has led",
+      "rel": 0.023
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The modern university curriculum is designed to be interdisciplinary, encouraging students to explore a wide variety of subjects. For instance, a liberal arts degree might require coursework in sociology, anthropology, p",
+      "rel": 0.02
+     },
+     {
+      "text": "When automating file management in Python, the os.walk function is incredibly useful for traversing directories. It generates a tuple for every directory it visits, containing the current path, the list of subdirectories",
+      "rel": 0.016
+     }
+    ]
+   }
+  },
+  "L20-n14161p": {
+   "pattern_a0": "The word-pieces [[technology]], [[dirs]], [[joy]], [[on]], or [[Indigo]] when they appear as items within a list or a sequence of comma-separated terms.",
+   "pattern_a1_clean": "Tokens appearing as part of a list of three or more items, such as in a list of academic fields, Python's os.walk return values, or a list of colors.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 5.897,
+    "oth_rights": [
+     3,
+     4,
+     6
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 8,
+    "own_p": 0.00042,
+    "own_margin": 9.615,
+    "oth_rights": [
+     2,
+     2,
+     4
+    ]
+   },
+   "own_holds": [
+    0.922,
+    0.961,
+    0.891
+   ],
+   "causal": {
+    "key": "L20-n14161p",
+    "fire": [
+     {
+      "text": "The modern university curriculum is designed to be interdisciplinary, encouraging students to explore a wide variety of subjects. For instance, a liberal arts degree might require coursework in sociology, anthropology, p",
+      "rel": 0.06
+     },
+     {
+      "text": "When automating file management in Python, the os.walk function is incredibly useful for traversing directories. It generates a tuple for every directory it visits, containing the current path, the list of subdirectories",
+      "rel": 0.242
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden retriever sat patiently by the front door while waiting for its owner to return home. It wagged its tail slowly and let out a soft whine of anticipation. Outside, the wind blew through the autumn leaves, creat",
+      "rel": 0.001
+     },
+     {
+      "text": "Deep in the heart of the forest, a small stream flowed over smooth grey stones. The water was cold and clear, reflecting the pale blue sky above the canopy. A single bird sang a melody from a high branch, echoing through",
+      "rel": -0.0
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The project requires several key components to succeed.\n\nFirst, we need a robust database.\n\nSecond, the frontend must be responsive.\n\nThird, the API needs strict documentation.\n\nEach of these elements ensures stability. ",
+      "rel": 0.025
+     },
+     {
+      "text": "Please follow these safety guidelines carefully.\n\nAlways wear protective goggles.\n\nKeep the workspace clean.\n\nNever leave the machine unattended.\n\nFollowing these rules prevents accidents. Safety is our primary concern i",
+      "rel": 0.002
+     }
+    ]
+   }
+  },
+  "L20-n14221p": {
+   "pattern_a0": "The first word of a new sentence or list item that begins a phrase introducing a reflection, a source, a condition, or a new point.",
+   "pattern_a1_clean": "Tokens that start a new sentence or list item following a double newline or a line break.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -3.464,
+    "oth_rights": [
+     1,
+     0,
+     1
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -3.807,
+    "oth_rights": [
+     1,
+     0,
+     1
+    ]
+   },
+   "own_holds": [
+    0.573,
+    0.859,
+    0.473
+   ],
+   "causal": {
+    "key": "L20-n14221p",
+    "fire": [
+     {
+      "text": "The project requires several key components to succeed.\n\nFirst, we need a robust database.\n\nSecond, the frontend must be responsive.\n\nThird, the API needs strict documentation.\n\nEach of these elements ensures stability. ",
+      "rel": 0.121
+     },
+     {
+      "text": "Please follow these safety guidelines carefully.\n\nAlways wear protective goggles.\n\nKeep the workspace clean.\n\nNever leave the machine unattended.\n\nFollowing these rules prevents accidents. Safety is our primary concern i",
+      "rel": 0.032
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden retriever bounded across the lush green meadow with an enthusiasm that was truly infectious to everyone watching. Its fur shimmered under the midday sun while it chased a bright red ball thrown by its owner. T",
+      "rel": 0.045
+     },
+     {
+      "text": "Deep within the ancient forest, the towering sequoias cast long shadows over the damp earth and mossy stones. A gentle breeze carried the scent of pine and rain through the canopy, whispering secrets of centuries past. S",
+      "rel": 0.065
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The atmospheric pressure began to drop rapidly as the storm approached the coast. Temperatures became significantly lower, and the wind speed started to increase with every passing hour. The sky grew very dark, turning a",
+      "rel": 0.042
+     },
+     {
+      "text": "Over the last decade, the city's population has grown more dense, causing the cost of living to increase steadily. Public transportation became very crowded during peak hours, and the noise levels grew more intense. As t",
+      "rel": 0.067
+     }
+    ]
+   }
+  },
+  "L20-n15039p": {
+   "pattern_a0": "Common function words (such as \"become\", \"even\", \"very\", \"increase\", \"more\", \"made\", \"their\", \"to\") that serve as modifiers or connectors within a descriptive or explanatory sentence.",
+   "pattern_a1_clean": "Common intensifiers or verbs of change (e.g., \"become,\" \"increase,\" \"more,\" \"very\") used to describe a transition in state, quantity, or degree.",
+   "bn_a0_4c": {
+    "n": 9,
+    "own_right": 2,
+    "own_p": 0.69966,
+    "own_margin": -1.424,
+    "oth_rights": [
+     4,
+     4,
+     4
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 9,
+    "own_right": 5,
+    "own_p": 0.04893,
+    "own_margin": 2.514,
+    "oth_rights": [
+     1,
+     4,
+     3
+    ]
+   },
+   "own_holds": [
+    0.799,
+    0.902,
+    0.78
+   ],
+   "causal": {
+    "key": "L20-n15039p",
+    "fire": [
+     {
+      "text": "The atmospheric pressure began to drop rapidly as the storm approached the coast. Temperatures became significantly lower, and the wind speed started to increase with every passing hour. The sky grew very dark, turning a",
+      "rel": 0.237
+     },
+     {
+      "text": "Over the last decade, the city's population has grown more dense, causing the cost of living to increase steadily. Public transportation became very crowded during peak hours, and the noise levels grew more intense. As t",
+      "rel": 0.371
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The old wooden table sat in the corner of the dusty room. A single ceramic vase held three yellow daisies that smelled like spring. Sunlight filtered through the lace curtains, casting soft patterns on the floor. A cat s",
+      "rel": 0.069
+     },
+     {
+      "text": "She read the ancient map with a magnifying glass, tracing the lines of the river. The ink was faded, but the symbols remained clear. To the north lay a forest of pine trees and a range of jagged mountains. She packed her",
+      "rel": 0.149
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The system performance was evaluated using a standardized benchmark, where the average latency was measured at 45 milliseconds with a standard deviation of 5ms. Throughput peaked at 1,200 requests per second, representin",
+      "rel": 0.25
+     },
+     {
+      "text": "To calibrate the sensor, ensure the ambient temperature is maintained at 22.5°C ± 0.2°C. The operational voltage must be set to exactly 5.0V DC to avoid signal drift. According to the technical specifications, the device",
+      "rel": 0.12
+     }
+    ]
+   }
+  },
+  "L20-n15983p": {
+   "pattern_a0": "The word-piece \"average\" or \"population\" when used as a modifier for a quantitative metric or demographic statistic, or the \"p\" in \"Wp\" denoting peak power.",
+   "pattern_a1_clean": "Tokens appearing in technical, scientific, or instructional documentation, specifically when referring to quantitative metrics, measurements, or statistical data.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.07813,
+    "own_margin": 1.779,
+    "oth_rights": [
+     1,
+     5,
+     0
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.01973,
+    "own_margin": 6.897,
+    "oth_rights": [
+     1,
+     1,
+     3
+    ]
+   },
+   "own_holds": [
+    0.855,
+    0.744,
+    0.729
+   ],
+   "causal": {
+    "key": "L20-n15983p",
+    "fire": [
+     {
+      "text": "The system performance was evaluated using a standardized benchmark, where the average latency was measured at 45 milliseconds with a standard deviation of 5ms. Throughput peaked at 1,200 requests per second, representin",
+      "rel": 0.258
+     },
+     {
+      "text": "To calibrate the sensor, ensure the ambient temperature is maintained at 22.5°C ± 0.2°C. The operational voltage must be set to exactly 5.0V DC to avoid signal drift. According to the technical specifications, the device",
+      "rel": 0.081
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The old oak tree stood silently at the edge of the meadow, its gnarled branches reaching toward the purple twilight. A soft breeze carried the scent of damp earth and blooming jasmine through the valley. Somewhere in the",
+      "rel": 0.056
+     },
+     {
+      "text": "Sarah wondered if she should tell him the truth about the missing letter. She had spent the entire afternoon pacing the wooden floors of the library, lost in a whirlwind of doubt and regret. The sunlight filtered through",
+      "rel": 0.065
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "References:\nAdams, R. (2019). The impact of urban sprawl on local biodiversity. Journal of Ecology, 12(4), 45-58.\nBennett, L. (2021). Climate shifts in the Arctic circle. Northern Studies Quarterly, 8(2), 112-130.\nChen, ",
+      "rel": 0.103
+     },
+     {
+      "text": "Bibliography:\nFoster, K. (2017). Modernist architecture in Berlin. Art History Today, 33(1), 12-29.\nGomez, P. (2022). Quantum entanglement and computing. Physics Letters, 40(5), 500-515.\nHiggins, J. (2016). The rise of d",
+      "rel": 0.053
+     }
+    ]
+   }
+  },
+  "L20-n17146p": {
+   "pattern_a0": "A single uppercase letter acting as a name initial in a bibliographic reference, specifically appearing immediately after a comma and before a period.",
+   "pattern_a1_clean": "Single-letter author initials in a bibliography or reference list, specifically when the initial is followed by a period.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 3e-05,
+    "own_margin": 11.473,
+    "oth_rights": [
+     0,
+     5,
+     1
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 3e-05,
+    "own_margin": 11.452,
+    "oth_rights": [
+     3,
+     7,
+     1
+    ]
+   },
+   "own_holds": [
+    0.982,
+    0.928,
+    0.874
+   ],
+   "causal": {
+    "key": "L20-n17146p",
+    "fire": [
+     {
+      "text": "References:\nAdams, R. (2019). The impact of urban sprawl on local biodiversity. Journal of Ecology, 12(4), 45-58.\nBennett, L. (2021). Climate shifts in the Arctic circle. Northern Studies Quarterly, 8(2), 112-130.\nChen, ",
+      "rel": 0.737
+     },
+     {
+      "text": "Bibliography:\nFoster, K. (2017). Modernist architecture in Berlin. Art History Today, 33(1), 12-29.\nGomez, P. (2022). Quantum entanglement and computing. Physics Letters, 40(5), 500-515.\nHiggins, J. (2016). The rise of d",
+      "rel": 0.686
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden retriever bounded across the lush green meadow, chasing a bright red ball thrown by its owner. The afternoon sun cast long shadows across the grass as the dog barked with pure excitement. Nearby, a small strea",
+      "rel": 0.008
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The mitochondrial electron transport chain operates through a series of redox reactions that establish a proton gradient across the inner membrane. Specifically, Complex I facilitates the transfer of electrons from NADH ",
+      "rel": 0.002
+     },
+     {
+      "text": "Quantum entanglement occurs when pairs or groups of particles are generated such that the quantum state of each particle cannot be described independently of the state of the others. This phenomenon implies that a measur",
+      "rel": 0.004
+     }
+    ]
+   }
+  },
+  "L20-n17168p": {
+   "pattern_a0": "Nouns that serve as the head of a noun phrase acting as the direct object of a verb (e.g., \"provide support for the claim,\" \"generate the power supply\").",
+   "pattern_a1_clean": "Tokens appearing in technical, scientific, or academic prose, specifically when they are part of a descriptive phrase explaining a mechanism or a factual assertion.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -5.127,
+    "oth_rights": [
+     3,
+     4,
+     3
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": 1.065,
+    "oth_rights": [
+     4,
+     5,
+     3
+    ]
+   },
+   "own_holds": [
+    1.0,
+    0.894,
+    0.847
+   ],
+   "causal": {
+    "key": "L20-n17168p",
+    "fire": [
+     {
+      "text": "The mitochondrial electron transport chain operates through a series of redox reactions that establish a proton gradient across the inner membrane. Specifically, Complex I facilitates the transfer of electrons from NADH ",
+      "rel": 0.29
+     },
+     {
+      "text": "Quantum entanglement occurs when pairs or groups of particles are generated such that the quantum state of each particle cannot be described independently of the state of the others. This phenomenon implies that a measur",
+      "rel": 0.349
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The old wooden porch creaked under the weight of the heavy summer rain, smelling of damp pine and ancient dust. Sarah sat in her favorite wicker chair, watching the grey clouds roll slowly across the horizon. She remembe",
+      "rel": 0.051
+     },
+     {
+      "text": "I decided to bake a chocolate cake for the party, so I gathered all the necessary ingredients on the kitchen counter. First, I creamed the butter and sugar together until the mixture was light and fluffy. Then, I careful",
+      "rel": 0.028
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "To begin the installation process on your local machine, you will need to open your terminal and execute the following command to pull the latest dependencies from the repository. Please ensure you have administrative pr",
+      "rel": 0.093
+     },
+     {
+      "text": "When configuring the database connection in your application, it is essential to define the environment variables correctly to ensure secure communication between the server and the storage layer. You should modify the c",
+      "rel": 0.038
+     }
+    ]
+   }
+  },
+  "L20-n17536p": {
+   "pattern_a0": "The newline character `⏎` or opening quote `\"` occurring immediately after the start of a code block (marked by triple backticks), typically preceding the first line of code or a configuration string.",
+   "pattern_a1_clean": "The token immediately following the opening of a Markdown code block (```), specifically when it marks the start of a code snippet or a command-line example.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.07813,
+    "own_margin": 3.676,
+    "oth_rights": [
+     3,
+     4,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.01973,
+    "own_margin": 4.208,
+    "oth_rights": [
+     3,
+     3,
+     5
+    ]
+   },
+   "own_holds": [
+    0.917,
+    0.989,
+    0.789
+   ],
+   "causal": {
+    "key": "L20-n17536p",
+    "fire": [
+     {
+      "text": "To begin the installation process on your local machine, you will need to open your terminal and execute the following command to pull the latest dependencies from the repository. Please ensure you have administrative pr",
+      "rel": 0.062
+     },
+     {
+      "text": "When configuring the database connection in your application, it is essential to define the environment variables correctly to ensure secure communication between the server and the storage layer. You should modify the c",
+      "rel": 0.06
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden retriever bounded across the lush green meadow, chasing a bright red ball thrown by its owner. The afternoon sun cast long shadows across the grass, and a gentle breeze carried the scent of blooming jasmine fr",
+      "rel": 0.052
+     },
+     {
+      "text": "The ancient library was filled with the smell of old parchment and beeswax. Towering mahogany shelves reached toward the vaulted ceiling, holding thousands of leather-bound volumes that contained the lost history of a fo",
+      "rel": 0.038
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The data center's architecture relies on high-density server racks connected via redundant fiber-optic cabling to a core layer switch. To maintain optimal performance, the cooling infrastructure utilizes liquid-to-chip h",
+      "rel": 0.032
+     },
+     {
+      "text": "The automated factory floor features a complex array of programmable logic controllers integrated with robotic arms and conveyor systems. High-voltage transformers feed power into the industrial machinery, while a mesh o",
+      "rel": 0.027
+     }
+    ]
+   }
+  },
+  "L20-n18812m": {
+   "pattern_a0": "The word-piece when it functions as a technical noun or adjective describing hardware, infrastructure, or system components (e.g., network cards, monitored systems, feed rolls, wireless networks, SharePoint Server).",
+   "pattern_a1_clean": "Tokens referring to hardware, infrastructure, or technical systems in the context of computing, networking, and industrial machinery.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 6.157,
+    "oth_rights": [
+     3,
+     4,
+     5
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 6.384,
+    "oth_rights": [
+     2,
+     6,
+     4
+    ]
+   },
+   "own_holds": [
+    0.867,
+    0.774,
+    0.09
+   ],
+   "causal": {
+    "key": "L20-n18812m",
+    "fire": [
+     {
+      "text": "The data center's architecture relies on high-density server racks connected via redundant fiber-optic cabling to a core layer switch. To maintain optimal performance, the cooling infrastructure utilizes liquid-to-chip h",
+      "rel": 0.714
+     },
+     {
+      "text": "The automated factory floor features a complex array of programmable logic controllers integrated with robotic arms and conveyor systems. High-voltage transformers feed power into the industrial machinery, while a mesh o",
+      "rel": 0.389
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The autumn leaves drifted slowly across the cobblestone path, painting the ground in shades of crimson and gold. A gentle breeze carried the scent of damp earth and pine needles through the quiet valley. Nearby, a small ",
+      "rel": 0.199
+     },
+     {
+      "text": "The chef carefully whisked the heavy cream into the reduction, ensuring the sauce achieved a glossy, velvet texture. He tasted the mixture, adding a pinch of sea salt and a squeeze of fresh lemon to balance the richness ",
+      "rel": 0.007
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "Alex: Did you manage to find the source of the memory leak in the production server?\nJordan: I'm looking at the logs now, but the stack trace is incredibly messy.\nAlex: Try filtering by the request ID from the load balan",
+      "rel": 0.237
+     },
+     {
+      "text": "Customer_Support: Hello! How can I help you with your order today?\nUser_123: My package says it was delivered, but I don't see it on my porch.\nCustomer_Support: I am sorry to hear that. Could you please provide your orde",
+      "rel": 0.207
+     }
+    ]
+   }
+  },
+  "L20-n19138m": {
+   "pattern_a0": "The newline character [[⏎]] or closing quotation mark [[\"]] that immediately precedes the start of a new speaker's dialogue or a user's response in a script or chat format.",
+   "pattern_a1_clean": "Newlines that introduce a speaker's dialogue or a user's message in a script or chat-like format.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -4.344,
+    "oth_rights": [
+     2,
+     3,
+     3
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -5.528,
+    "oth_rights": [
+     2,
+     3,
+     3
+    ]
+   },
+   "own_holds": [
+    0.181,
+    0.395,
+    0.206
+   ],
+   "causal": {
+    "key": "L20-n19138m",
+    "fire": [
+     {
+      "text": "Alex: Did you manage to find the source of the memory leak in the production server?\nJordan: I'm looking at the logs now, but the stack trace is incredibly messy.\nAlex: Try filtering by the request ID from the load balan",
+      "rel": 0.051
+     },
+     {
+      "text": "Customer_Support: Hello! How can I help you with your order today?\nUser_123: My package says it was delivered, but I don't see it on my porch.\nCustomer_Support: I am sorry to hear that. Could you please provide your orde",
+      "rel": 0.164
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The ancient redwood forests of Northern California stand as silent witnesses to centuries of ecological change. These towering giants create a unique canopy that filters sunlight, allowing only a fraction of the light to",
+      "rel": 0.048
+     },
+     {
+      "text": "Modern architectural trends have shifted significantly toward sustainable materials and energy-efficient designs. Many architects now incorporate living walls and rooftop gardens to reduce the urban heat island effect in",
+      "rel": 0.039
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The project requirements are quite specific. First, the team must finalize the budget, ensure the timeline is realistic, and secure the funding. Second, the developers need to write the code, test the modules, and deploy",
+      "rel": 0.048
+     },
+     {
+      "text": "The recipe calls for several fresh ingredients. You will need organic honey, salted butter, and cinnamon. Then, prepare the batter by mixing the flour, adding the milk, and whisking the eggs. Bake the mixture at three hu",
+      "rel": 0.048
+     }
+    ]
+   }
+  },
+  "L20-n19184p": {
+   "pattern_a0": "The marked word-piece occurs as part of a proper noun or a specific technical term (such as a name, chemical compound, or location) appearing within a list or a descriptive summary.",
+   "pattern_a1_clean": "Tokens appearing as the final word of a sentence or phrase that immediately precedes a comma, period, or newline within a structured list or a descriptive summary.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -2.053,
+    "oth_rights": [
+     1,
+     2,
+     4
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -3.836,
+    "oth_rights": [
+     5,
+     3,
+     4
+    ]
+   },
+   "own_holds": [
+    0.698,
+    1.056,
+    0.795
+   ],
+   "causal": {
+    "key": "L20-n19184p",
+    "fire": [
+     {
+      "text": "The project requirements are quite specific. First, the team must finalize the budget, ensure the timeline is realistic, and secure the funding. Second, the developers need to write the code, test the modules, and deploy",
+      "rel": 0.096
+     },
+     {
+      "text": "The recipe calls for several fresh ingredients. You will need organic honey, salted butter, and cinnamon. Then, prepare the batter by mixing the flour, adding the milk, and whisking the eggs. Bake the mixture at three hu",
+      "rel": 0.181
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The wind howled through the ancient trees while the moon cast a pale glow over the silent valley. Somewhere in the distance a lone wolf cried out to the night sky. I walked slowly along the dirt path and wondered if I wa",
+      "rel": 0.046
+     },
+     {
+      "text": "Quantum physics explores the strange behavior of subatomic particles in a vacuum. Scientists often observe how electrons jump between energy levels without crossing the space between them. This phenomenon challenges our ",
+      "rel": 0.233
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The experimental results indicate a statistically significant correlation between the independent variable and the observed output, with a p-value of 0.034. Data points were collected at 10ms intervals using a high-preci",
+      "rel": 0.333
+     },
+     {
+      "text": "def calculate_variance(data):\n    n = len(data)\n    mean = sum(data) / n\n    variance = sum((x - mean) ** 2 for x in data) / n\n    return variance\n\n# Initialize the array with floating-point values\nsensor_readings = [12.",
+      "rel": 0.381
+     }
+    ]
+   }
+  },
+  "L20-n19323m": {
+   "pattern_a0": "Common punctuation marks or short function words (like commas, \"for\", \"and\", \"there\") that appear immediately after a numeric value or a coordinate.",
+   "pattern_a1_clean": "Tokens appearing within technical, scientific, or data-heavy contexts, such as source code, academic reports, and factual descriptions of measurements or statistics.",
+   "bn_a0_4c": {
+    "n": 9,
+    "own_right": 3,
+    "own_p": 0.39932,
+    "own_margin": -0.518,
+    "oth_rights": [
+     4,
+     1,
+     1
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 9,
+    "own_right": 5,
+    "own_p": 0.04893,
+    "own_margin": 2.349,
+    "oth_rights": [
+     4,
+     2,
+     0
+    ]
+   },
+   "own_holds": [
+    0.62,
+    0.521,
+    0.152
+   ],
+   "causal": {
+    "key": "L20-n19323m",
+    "fire": [
+     {
+      "text": "The experimental results indicate a statistically significant correlation between the independent variable and the observed output, with a p-value of 0.034. Data points were collected at 10ms intervals using a high-preci",
+      "rel": 0.26
+     },
+     {
+      "text": "def calculate_variance(data):\n    n = len(data)\n    mean = sum(data) / n\n    variance = sum((x - mean) ** 2 for x in data) / n\n    return variance\n\n# Initialize the array with floating-point values\nsensor_readings = [12.",
+      "rel": 0.404
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden sunlight filtered through the ancient oak trees, casting long, dancing shadows across the forest floor. A gentle breeze carried the scent of damp earth and blooming jasmine, whispering secrets to the leaves. S",
+      "rel": 0.184
+     },
+     {
+      "text": "Sarah wondered if he would ever return to the small coastal town where they had spent their childhood summers. She remembered the taste of salt on her lips and the feeling of cold sand between her toes. Every evening, sh",
+      "rel": 0.093
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "To ensure the integrity of the user profile update, the backend must implement strict input validation on the email field. Use a regular expression to verify the format and throw a ValidationError if the string is null o",
+      "rel": 0.179
+     },
+     {
+      "text": "When processing the incoming CSV upload, the system should first sanitize all input strings to prevent injection attacks. Implement a data formatting layer that coerces date strings into ISO 8601 format before passing th",
+      "rel": 0.128
+     }
+    ]
+   }
+  },
+  "L20-n19872p": {
+   "pattern_a0": "The word-piece \"valid\" (or \"E\" in scientific notation, \"MM\" in date formats, or a newline) when appearing in the context of input validation, error handling, or data formatting in programming code.",
+   "pattern_a1_clean": "Tokens appearing within the context of input validation, error handling, or data formatting in source code and technical documentation.",
+   "bn_a0_4c": {
+    "n": 9,
+    "own_right": 7,
+    "own_p": 0.00134,
+    "own_margin": 8.057,
+    "oth_rights": [
+     0,
+     6,
+     6
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 9,
+    "own_right": 7,
+    "own_p": 0.00134,
+    "own_margin": 11.107,
+    "oth_rights": [
+     0,
+     7,
+     6
+    ]
+   },
+   "own_holds": [
+    0.704,
+    0.735,
+    0.692
+   ],
+   "causal": {
+    "key": "L20-n19872p",
+    "fire": [
+     {
+      "text": "To ensure the integrity of the user profile update, the backend must implement strict input validation on the email field. Use a regular expression to verify the format and throw a ValidationError if the string is null o",
+      "rel": 0.735
+     },
+     {
+      "text": "When processing the incoming CSV upload, the system should first sanitize all input strings to prevent injection attacks. Implement a data formatting layer that coerces date strings into ISO 8601 format before passing th",
+      "rel": 0.554
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden retriever bounded across the lush green meadow, chasing a bright red ball thrown by its owner. The afternoon sun cast long shadows across the grass as a gentle breeze carried the scent of blooming jasmine from",
+      "rel": 0.011
+     },
+     {
+      "text": "The ancient philosopher argued that virtue is the highest form of human excellence, achievable only through rigorous discipline and constant reflection. He believed that by aligning one's desires with the natural order o",
+      "rel": 0.014
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "On Tuesday, October 24, the World Health Organization released a comprehensive report regarding global vaccination rates. Dr. Elena Rossi, a lead researcher at the institute, stated that the findings indicate a significa",
+      "rel": 0.007
+     },
+     {
+      "text": "Elon Musk announced yesterday that SpaceX intends to launch a new satellite array from Cape Canaveral. The project, managed by NASA and the Department of Defense, aims to enhance global communication during natural disas",
+      "rel": 0.011
+     }
+    ]
+   }
+  }
+ }
+}

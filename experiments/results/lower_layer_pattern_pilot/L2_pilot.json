@@ -1,0 +1,3354 @@
+{
+ "layer": 2,
+ "exploratory": true,
+ "registered": false,
+ "gates_nothing": true,
+ "n_faces": 24,
+ "ctx_before": 60,
+ "drop_k": 8,
+ "face_keys": [
+  "L2-n481p",
+  "L2-n736m",
+  "L2-n2008p",
+  "L2-n6582m",
+  "L2-n7506m",
+  "L2-n7857m",
+  "L2-n9747m",
+  "L2-n10150m",
+  "L2-n10504p",
+  "L2-n11185p",
+  "L2-n11406m",
+  "L2-n12258m",
+  "L2-n12460p",
+  "L2-n12811m",
+  "L2-n13968m",
+  "L2-n14837m",
+  "L2-n14852p",
+  "L2-n15282m",
+  "L2-n15754m",
+  "L2-n17030m",
+  "L2-n17567p",
+  "L2-n17737p",
+  "L2-n18071p",
+  "L2-n18571m"
+ ],
+ "fit_negs_found": 108,
+ "timings": {
+  "fit_neg_gpu_s": 7.39,
+  "auth_a0_s": 68.15,
+  "auth_a1_s": 86.87,
+  "auth_a2_s": 162.06,
+  "test_quiet_gpu_s": 27.06,
+  "judge_a0_60_s": 129.13,
+  "judge_a1_s": 61.57,
+  "judge_a2_2c_s": 121.95,
+  "judge_a2_4c_s": 181.26,
+  "written_s": 339.8,
+  "behind_3ctx_s": 156.01,
+  "layer_total_s": 1387.22
+ },
+ "auth_meta": {
+  "A0": {
+   "n": 24,
+   "elapsed_s": 68.15,
+   "mean_gen_toks": 40.4,
+   "fallback_n": 0
+  },
+  "A1": {
+   "n": 24,
+   "elapsed_s": 86.87,
+   "mean_gen_toks": 38.4,
+   "fallback_n": 0
+  },
+  "A2": {
+   "n": 24,
+   "elapsed_s": 162.06,
+   "mean_gen_toks": 86.9,
+   "fallback_n": 0,
+   "clean_parse_n": 24
+  }
+ },
+ "judge": {
+  "A0_60_2c": {
+   "n_choices": 2,
+   "items": 226,
+   "own_share": 0.8009,
+   "other_shares": [
+    0.5398,
+    0.5177,
+    0.5133
+   ],
+   "mean_other_share": 0.5236,
+   "own_minus_other": 0.2773,
+   "own_binom_p": 8.037e-21,
+   "wilcoxon_acc_p": 3.833e-05,
+   "own_median_mass": 1.0,
+   "pooled_median_mass": 0.9493,
+   "faces_ge8": 24,
+   "p05_count": 13,
+   "p05_rate": 0.5417,
+   "q10_count": 13,
+   "q10_rate": 0.5417,
+   "q05_count": 11,
+   "q05_rate": 0.4583,
+   "other_p05_counts": [
+    2,
+    0,
+    2
+   ],
+   "other_p05_rate": 0.0556,
+   "margin_auc": 0.89,
+   "margin_mw_p": 6.039e-09,
+   "margin_fdp05_count": 15,
+   "margin_fdp05_rate": 0.625,
+   "margin_fdp10_count": 16,
+   "margin_fdp10_rate": 0.6667
+  },
+  "A0_ctx_2c": null,
+  "A1_ctx_2c": {
+   "n_choices": 2,
+   "items": 226,
+   "own_share": 0.7832,
+   "other_shares": [
+    0.4956
+   ],
+   "mean_other_share": 0.4956,
+   "own_minus_other": 0.2876,
+   "own_binom_p": 1.703e-18,
+   "wilcoxon_acc_p": 0.0004107,
+   "own_median_mass": 1.0,
+   "pooled_median_mass": 0.9999,
+   "faces_ge8": 24,
+   "p05_count": 12,
+   "p05_rate": 0.5,
+   "q10_count": 14,
+   "q10_rate": 0.5833,
+   "q05_count": 11,
+   "q05_rate": 0.4583,
+   "other_p05_counts": [
+    1
+   ],
+   "other_p05_rate": 0.0417,
+   "margin_auc": 0.8785,
+   "margin_mw_p": 3.65e-06,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 12,
+   "margin_fdp10_rate": 0.5
+  },
+  "A2_ctx_2c": {
+   "n_choices": 2,
+   "items": 226,
+   "own_share": 0.7478,
+   "other_shares": [
+    0.5088,
+    0.5177,
+    0.5088
+   ],
+   "mean_other_share": 0.5118,
+   "own_minus_other": 0.236,
+   "own_binom_p": 2.282e-14,
+   "wilcoxon_acc_p": 0.0003466,
+   "own_median_mass": 1.0,
+   "pooled_median_mass": 0.9981,
+   "faces_ge8": 24,
+   "p05_count": 12,
+   "p05_rate": 0.5,
+   "q10_count": 12,
+   "q10_rate": 0.5,
+   "q05_count": 11,
+   "q05_rate": 0.4583,
+   "other_p05_counts": [
+    1,
+    1,
+    1
+   ],
+   "other_p05_rate": 0.0417,
+   "margin_auc": 0.8779,
+   "margin_mw_p": 1.686e-08,
+   "margin_fdp05_count": 12,
+   "margin_fdp05_rate": 0.5,
+   "margin_fdp10_count": 12,
+   "margin_fdp10_rate": 0.5
+  },
+  "A2_ctx_4c": {
+   "n_choices": 4,
+   "items": 226,
+   "own_share": 0.6858,
+   "other_shares": [
+    0.3142,
+    0.2876,
+    0.292
+   ],
+   "mean_other_share": 0.2979,
+   "own_minus_other": 0.3879,
+   "own_binom_p": 5.316e-43,
+   "wilcoxon_acc_p": 1.415e-05,
+   "own_median_mass": 1.0,
+   "pooled_median_mass": 0.979,
+   "faces_ge8": 24,
+   "p05_count": 16,
+   "p05_rate": 0.6667,
+   "q10_count": 16,
+   "q10_rate": 0.6667,
+   "q05_count": 16,
+   "q05_rate": 0.6667,
+   "other_p05_counts": [
+    3,
+    2,
+    1
+   ],
+   "other_p05_rate": 0.0833,
+   "margin_auc": 0.8993,
+   "margin_mw_p": 2.706e-09,
+   "margin_fdp05_count": 11,
+   "margin_fdp05_rate": 0.4583,
+   "margin_fdp10_count": 17,
+   "margin_fdp10_rate": 0.7083,
+   "same_token_item_frac": 0.8584
+  },
+  "A2_ctx_4c_strict": {
+   "n_choices": 4,
+   "items": 194,
+   "own_share": 0.6649,
+   "other_shares": [
+    0.2887,
+    0.2732,
+    0.2732
+   ],
+   "mean_other_share": 0.2784,
+   "own_minus_other": 0.3866,
+   "own_binom_p": 6.347e-34,
+   "wilcoxon_acc_p": 2.006e-05,
+   "own_median_mass": 1.0,
+   "pooled_median_mass": 0.9718,
+   "faces_ge8": 16,
+   "p05_count": 11,
+   "p05_rate": 0.6875,
+   "q10_count": 11,
+   "q10_rate": 0.6875,
+   "q05_count": 11,
+   "q05_rate": 0.6875,
+   "other_p05_counts": [
+    2,
+    1,
+    0
+   ],
+   "other_p05_rate": 0.0625,
+   "margin_auc": 0.8605,
+   "margin_mw_p": 6.929e-08,
+   "margin_fdp05_count": 10,
+   "margin_fdp05_rate": 0.4167,
+   "margin_fdp10_count": 11,
+   "margin_fdp10_rate": 0.4583
+  }
+ },
+ "causality": {
+  "written_standalone": {
+   "faces": 24,
+   "fire_texts": 72,
+   "fire_rate": 0.2361,
+   "quiet_texts": 72,
+   "quiet_fire_rate": 0.0,
+   "other_texts": 72,
+   "other_fire_rate": 0.0,
+   "clean_2of3_0quiet": 5,
+   "clean_2of3_0quiet_rate": 0.2083,
+   "clean_1of3_0quiet": 9,
+   "clean_1of3_0quiet_rate": 0.375,
+   "mean_apart": 0.7014,
+   "paired_fire_gt_quiet_rate": 0.5694,
+   "mean_fire_rel": 0.2243,
+   "mean_quiet_rel": 0.028,
+   "mean_other_rel": 0.0093,
+   "wilcoxon_fire_gt_quiet_p": 0.0003178,
+   "lift_fdp05_vs_other_count": 11,
+   "lift_fdp05_vs_other_rate": 0.4583,
+   "own_holds_ge_05_frac": 1.0,
+   "gen_meta": {
+    "n": 24,
+    "elapsed_s": 337.83,
+    "mean_gen_toks": 116.8,
+    "fallback_n": 0
+   }
+  },
+  "behind_3ctx": {
+   "faces": 24,
+   "fire_texts": 72,
+   "fire_rate": 0.3194,
+   "quiet_texts": 72,
+   "quiet_fire_rate": 0.0417,
+   "other_texts": 72,
+   "other_fire_rate": 0.0,
+   "clean_2of3_0quiet": 6,
+   "clean_2of3_0quiet_rate": 0.25,
+   "clean_1of3_0quiet": 9,
+   "clean_1of3_0quiet_rate": 0.375,
+   "mean_apart": 0.6575,
+   "paired_fire_gt_quiet_rate": 0.5694,
+   "mean_fire_rel": 0.2831,
+   "mean_quiet_rel": 0.0595,
+   "mean_other_rel": 0.012,
+   "wilcoxon_fire_gt_quiet_p": 0.002616,
+   "lift_fdp05_vs_other_count": 12,
+   "lift_fdp05_vs_other_rate": 0.5,
+   "own_end_ge_05_frac": 1.0,
+   "gen_meta": {
+    "n": 72,
+    "elapsed_s": 152.48,
+    "mean_gen_toks": 39.7,
+    "fallback_n": 0
+   }
+  }
+ },
+ "per_face_a2": {
+  "L2-n481p": {
+   "pattern_a0": "The word-piece appearing as the final segment of a proper noun or a specific noun (such as names, animals, or professional titles) when it occurs at the end of a word or immediately before a punctuation mark.",
+   "pattern_a1": "The token occurs at the end of a line or as the final word of a sentence/phrase, often followed by a newline or punctuation.",
+   "pattern_a2": "The token is the final word-piece of a word that occurs at the end of a line, a paragraph, or a distinct phrase.",
+   "bn_2c": {
+    "n": 9,
+    "own_right": 5,
+    "own_p": 0.5,
+    "own_margin": 2.509,
+    "oth_rights": [
+     5,
+     3,
+     3
+    ]
+   },
+   "bn_4c": {
+    "n": 9,
+    "own_right": 3,
+    "own_p": 0.39932,
+    "own_margin": 0.555,
+    "oth_rights": [
+     4,
+     4,
+     4
+    ]
+   },
+   "written": {
+    "key": "L2-n481p",
+    "own_holds": [
+     0.905,
+     0.793,
+     0.822
+    ],
+    "fire": [
+     {
+      "text": "The old clock ticked slowly.\nIt sat on the wall.",
+      "rel": 0.007
+     },
+     {
+      "text": "She opened the heavy door.\nThe room was cold.",
+      "rel": 0.009
+     },
+     {
+      "text": "He read the long book.\nThe story ended.",
+      "rel": 0.003
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The old clock ticked slowly and\nit sat on the wall.",
+      "rel": 0.007
+     },
+     {
+      "text": "She opened the heavy door and\nthe room was cold.",
+      "rel": 0.008
+     },
+     {
+      "text": "He read the long book and\nthe story ended.",
+      "rel": 0.002
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The scientist studied the complex structure of the mitochondria.",
+      "rel": 0.0
+     },
+     {
+      "text": "The traveler spent a week visiting the city of Tokyo.",
+      "rel": 0.011
+     },
+     {
+      "text": "The student read a long chapter about the Renaissance.",
+      "rel": 0.003
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n481p",
+    "own_ends": [
+     0.942,
+     0.798,
+     0.793
+    ],
+    "fire": [
+     {
+      "text": " is a place where he shares his art.",
+      "rel": 0.003
+     },
+     {
+      "text": " source for larger predators.",
+      "rel": 0.0
+     },
+     {
+      "text": " handled by the same officials. ",
+      "rel": 0.011
+     }
+    ],
+    "quiet": [
+     {
+      "text": " is a place where he shares his art, and he loves it.",
+      "rel": 0.003
+     },
+     {
+      "text": " source for larger predators who hunt.",
+      "rel": 0.0
+     },
+     {
+      "text": " handled by the same officials who were appointed. ",
+      "rel": 0.011
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " and the famous estate of Cortijo El Conde. ",
+      "rel": 0.002
+     },
+     {
+      "text": " empowerment through the application of intersectionality. ",
+      "rel": 0.003
+     },
+     {
+      "text": " member of the Labour Party who campaigned for several months.",
+      "rel": 0.0
+     }
+    ]
+   }
+  },
+  "L2-n736m": {
+   "pattern_a0": "The final word-piece of a proper noun or technical term that is being split across a token boundary.",
+   "pattern_a1": "The marked word-piece is the final segment of a proper noun (person or place) or a technical term.",
+   "pattern_a2": "The neuron fires on the final word-piece of a multi-syllabic proper noun or technical term.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.82812,
+    "own_margin": 0.878,
+    "oth_rights": [
+     4,
+     7,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -1.355,
+    "oth_rights": [
+     2,
+     4,
+     2
+    ]
+   },
+   "written": {
+    "key": "L2-n736m",
+    "own_holds": [
+     0.96,
+     0.98,
+     0.863
+    ],
+    "fire": [
+     {
+      "text": "The scientist studied the complex structure of the mitochondria.",
+      "rel": 0.006
+     },
+     {
+      "text": "The traveler spent a week visiting the city of Tokyo.",
+      "rel": 0.001
+     },
+     {
+      "text": "The student read a long chapter about the Renaissance.",
+      "rel": 0.004
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The scientist studied the complex structure of the cell.",
+      "rel": 0.006
+     },
+     {
+      "text": "The traveler spent a week visiting the city of Rome.",
+      "rel": 0.001
+     },
+     {
+      "text": "The student read a long chapter about the past.",
+      "rel": 0.004
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "Sarah's new car is parked outside the house.",
+      "rel": 0.002
+     },
+     {
+      "text": "We found David's lost wallet on the sidewalk.",
+      "rel": 0.005
+     },
+     {
+      "text": "Maria's painting won first prize at the gallery.",
+      "rel": 0.005
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n736m",
+    "own_ends": [
+     0.924,
+     0.827,
+     0.679
+    ],
+    "fire": [
+     {
+      "text": " and the famous estate of Cortijo El Conde. ",
+      "rel": 0.003
+     },
+     {
+      "text": " empowerment through the application of intersectionality. ",
+      "rel": 0.003
+     },
+     {
+      "text": " member of the Labour Party who campaigned for several months.",
+      "rel": 0.007
+     }
+    ],
+    "quiet": [
+     {
+      "text": " and the famous estate of the hill. ",
+      "rel": 0.017
+     },
+     {
+      "text": " power through the application of a plan. ",
+      "rel": 0.003
+     },
+     {
+      "text": " member of the party who campaigned for several months.",
+      "rel": 0.007
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " Professor Smith's course on general chemistry and molecular bonding.",
+      "rel": 0.004
+     },
+     {
+      "text": " and how Brenneman's research has helped us identify the best traits.",
+      "rel": 0.002
+     },
+     {
+      "text": " snapping. It was Sarah's quick reaction that saved her from the fall.",
+      "rel": 0.01
+     }
+    ]
+   }
+  },
+  "L2-n2008p": {
+   "pattern_a0": "The possessive marker 's following a proper noun, specifically when it modifies an abstract noun or a physical location (e.g., power, vengeance, nerves, classroom).",
+   "pattern_a1": "The possessive marker 's when it follows a proper noun (a person's name) and precedes a noun denoting a personal attribute, possession, or associated location.",
+   "pattern_a2": "The possessive marker 's immediately following a proper noun (specifically a person's name).",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 0.01074,
+    "own_margin": 10.534,
+    "oth_rights": [
+     4,
+     4,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 8,
+    "own_p": 0.00042,
+    "own_margin": 7.8,
+    "oth_rights": [
+     2,
+     2,
+     3
+    ]
+   },
+   "written": {
+    "key": "L2-n2008p",
+    "own_holds": [
+     1.039,
+     0.859,
+     0.707
+    ],
+    "fire": [
+     {
+      "text": "Sarah's new car is parked outside the house.",
+      "rel": 0.38
+     },
+     {
+      "text": "We found David's lost wallet on the sidewalk.",
+      "rel": 0.165
+     },
+     {
+      "text": "Maria's painting won first prize at the gallery.",
+      "rel": 0.39
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The new car is parked outside the house.",
+      "rel": 0.002
+     },
+     {
+      "text": "We found the lost wallet on the sidewalk.",
+      "rel": 0.0
+     },
+     {
+      "text": "The painting won first prize at the gallery.",
+      "rel": -0.0
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The team implemented a cost-effective solution to reduce overhead.",
+      "rel": 0.0
+     },
+     {
+      "text": "The application is currently running on servers in the cloud.",
+      "rel": 0.0
+     },
+     {
+      "text": "We need a case-insensitive search for the user database.",
+      "rel": 0.0
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n2008p",
+    "own_ends": [
+     0.78,
+     1.0,
+     0.844
+    ],
+    "fire": [
+     {
+      "text": " Professor Smith's course on general chemistry and molecular bonding.",
+      "rel": 0.527
+     },
+     {
+      "text": " and how Brenneman's research has helped us identify the best traits.",
+      "rel": 0.559
+     },
+     {
+      "text": " snapping. It was Sarah's quick reaction that saved her from the fall.",
+      "rel": 0.449
+     }
+    ],
+    "quiet": [
+     {
+      "text": " a course taught by Professor Smith on general chemistry.",
+      "rel": 0.148
+     },
+     {
+      "text": " and how the research by Brenneman has helped us identify the best traits.",
+      "rel": 0.012
+     },
+     {
+      "text": " snapping. It was a quick reaction that saved her from the fall.",
+      "rel": 0.001
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "cast on the required number of stitches on servers for the pattern.",
+      "rel": 0.002
+     },
+     {
+      "text": " example, is a melt-prone fabric that can cause severe burns. ",
+      "rel": 0.001
+     },
+     {
+      "text": " long-term support for your mental health and overall well-being during difficult times.",
+      "rel": 0.001
+     }
+    ]
+   }
+  },
+  "L2-n6582m": {
+   "pattern_a0": "The word-piece [[-]] used as a hyphen in compound adjectives (like \"cost-effective\" or \"case-insensitive\"), or common function words like [[on]] and [[a]] when they introduce a specific object or technical process.",
+   "pattern_a1": "The word-piece occurs as part of a compound adjective modifying a noun (e.g., \"cost-effective\", \"case-insensitive\"), or as the preposition \"on\" immediately preceding the word \"servers\".",
+   "pattern_a2": "The word-piece when it is part of a compound adjective (e.g., cost-effective, case-insensitive) or the preposition 'on' when followed by technical infrastructure (e.g., servers).",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.62305,
+    "own_margin": 0.852,
+    "oth_rights": [
+     6,
+     3,
+     7
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -4.324,
+    "oth_rights": [
+     2,
+     1,
+     2
+    ]
+   },
+   "written": {
+    "key": "L2-n6582m",
+    "own_holds": [
+     0.981,
+     0.932,
+     0.782
+    ],
+    "fire": [
+     {
+      "text": "The team implemented a cost-effective solution to reduce overhead.",
+      "rel": 0.791
+     },
+     {
+      "text": "The application is currently running on servers in the cloud.",
+      "rel": 0.003
+     },
+     {
+      "text": "We need a case-insensitive search for the user database.",
+      "rel": 0.471
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The team implemented a cheap solution to reduce overhead.",
+      "rel": 0.003
+     },
+     {
+      "text": "The application is currently running in the cloud environment.",
+      "rel": 0.003
+     },
+     {
+      "text": "We need a search that ignores case for the database.",
+      "rel": 0.015
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The cat sat on the mat.",
+      "rel": 0.003
+     },
+     {
+      "text": "He bought apples, pears, and plums.",
+      "rel": 0.028
+     },
+     {
+      "text": "She walked slowly toward the door.",
+      "rel": 0.002
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n6582m",
+    "own_ends": [
+     0.981,
+     0.937,
+     0.883
+    ],
+    "fire": [
+     {
+      "text": "cast on the required number of stitches on servers for the pattern.",
+      "rel": 0.689
+     },
+     {
+      "text": " example, is a melt-prone fabric that can cause severe burns. ",
+      "rel": 0.01
+     },
+     {
+      "text": " long-term support for your mental health and overall well-being during difficult times.",
+      "rel": 0.003
+     }
+    ],
+    "quiet": [
+     {
+      "text": "cast on the required number of stitches for the pattern.",
+      "rel": 0.689
+     },
+     {
+      "text": " example, is a fabric that melts and can cause severe burns. ",
+      "rel": 0.009
+     },
+     {
+      "text": " support for your mental health and overall well-being during difficult times.",
+      "rel": 0.002
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " sit out.",
+      "rel": 0.022
+     },
+     {
+      "text": " suffering a sprained ankle during yesterday's practice session. ",
+      "rel": 0.001
+     },
+     {
+      "text": "8. This trend continued for several years.",
+      "rel": 0.003
+     }
+    ]
+   }
+  },
+  "L2-n7506m": {
+   "pattern_a0": "The word-piece \"ct\" in the middle of chemical or technical terms (like diiodooctane or concoct), the word \"so\" starting a conversational correction, or the word \"health\" as the final word of a list item heading.",
+   "pattern_a1": "The word-piece occurs as the final part of a word that ends a sentence or a clause, or immediately precedes a colon or a newline.",
+   "pattern_a2": "The token is the final word-piece of a word that concludes a phrase, sentence, or distinct list item.",
+   "bn_2c": {
+    "n": 8,
+    "own_right": 6,
+    "own_p": 0.14453,
+    "own_margin": 4.153,
+    "oth_rights": [
+     5,
+     6,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 8,
+    "own_right": 5,
+    "own_p": 0.0273,
+    "own_margin": 2.309,
+    "oth_rights": [
+     5,
+     5,
+     2
+    ]
+   },
+   "written": {
+    "key": "L2-n7506m",
+    "own_holds": [
+     1.0,
+     1.021,
+     0.859
+    ],
+    "fire": [
+     {
+      "text": "The cat sat on the mat.",
+      "rel": 0.0
+     },
+     {
+      "text": "He bought apples, pears, and plums.",
+      "rel": 0.006
+     },
+     {
+      "text": "She walked slowly toward the door.",
+      "rel": 0.008
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The cat sat on the mat now.",
+      "rel": 0.0
+     },
+     {
+      "text": "He bought apples, pears, and plums today.",
+      "rel": 0.006
+     },
+     {
+      "text": "She walked slowly toward the door frame.",
+      "rel": 0.008
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The research team spent months studying the complex structure of the mitochondria.",
+      "rel": 0.007
+     },
+     {
+      "text": "The diplomat traveled to the capital city to meet with Emmanuel Macron.",
+      "rel": 0.003
+     },
+     {
+      "text": "The engineer carefully calibrated the settings on the new oscilloscope.",
+      "rel": 0.007
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n7506m",
+    "own_ends": [
+     1.0,
+     0.996,
+     0.747
+    ],
+    "fire": [
+     {
+      "text": " sit out.",
+      "rel": 0.0
+     },
+     {
+      "text": " suffering a sprained ankle during yesterday's practice session. ",
+      "rel": 0.006
+     },
+     {
+      "text": "8. This trend continued for several years.",
+      "rel": 0.003
+     }
+    ],
+    "quiet": [
+     {
+      "text": " sit out for the rest of the game.",
+      "rel": 0.01
+     },
+     {
+      "text": " suffering a sprained ankle during yesterday's practice session, which is concerning. ",
+      "rel": 0.006
+     },
+     {
+      "text": "8 and it continued for several years.",
+      "rel": 0.002
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " BepiColombo is successful, it will reach Mercury in 2025. ",
+      "rel": 0.003
+     },
+     {
+      "text": " facing a crisis in the Tigray region. ",
+      "rel": 0.004
+     },
+     {
+      "text": " J. (1961). The effect of size on the perception of length.",
+      "rel": 0.005
+     }
+    ]
+   }
+  },
+  "L2-n7857m": {
+   "pattern_a0": "The final word-piece of a proper noun or a plural noun that ends a phrase or sentence.",
+   "pattern_a1": "The marked word-piece is the final segment of a proper noun or a specific technical term (e.g., software, names, or specialized terminology).",
+   "pattern_a2": "The final word-piece of a proper noun or a specialized technical term, typically occurring at the end of a name or a compound noun.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.17188,
+    "own_margin": 4.159,
+    "oth_rights": [
+     6,
+     5,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -0.903,
+    "oth_rights": [
+     4,
+     0,
+     3
+    ]
+   },
+   "written": {
+    "key": "L2-n7857m",
+    "own_holds": [
+     0.718,
+     0.632,
+     0.656
+    ],
+    "fire": [
+     {
+      "text": "The research team spent months studying the complex structure of the mitochondria.",
+      "rel": 0.002
+     },
+     {
+      "text": "The diplomat traveled to the capital city to meet with Emmanuel Macron.",
+      "rel": 0.002
+     },
+     {
+      "text": "The engineer carefully calibrated the settings on the new oscilloscope.",
+      "rel": 0.005
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The research team spent months studying the complex structure of the cell.",
+      "rel": 0.002
+     },
+     {
+      "text": "The diplomat traveled to the capital city to meet with the leader.",
+      "rel": 0.003
+     },
+     {
+      "text": "The engineer carefully calibrated the settings on the new tool.",
+      "rel": 0.005
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The new software is not just fast, but also incredibly intuitive for new users.",
+      "rel": 0.002
+     },
+     {
+      "text": "She is not just a talented singer, but also a brilliant songwriter and producer.",
+      "rel": 0.008
+     },
+     {
+      "text": "The storm caused not just power outages, but also severe flooding across the valley.",
+      "rel": 0.004
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n7857m",
+    "own_ends": [
+     0.703,
+     0.632,
+     0.732
+    ],
+    "fire": [
+     {
+      "text": " BepiColombo is successful, it will reach Mercury in 2025. ",
+      "rel": 0.0
+     },
+     {
+      "text": " facing a crisis in the Tigray region. ",
+      "rel": 0.001
+     },
+     {
+      "text": " J. (1961). The effect of size on the perception of length.",
+      "rel": 0.009
+     }
+    ],
+    "quiet": [
+     {
+      "text": " the mission is successful, it will reach the planet in 2025. ",
+      "rel": 0.001
+     },
+     {
+      "text": " facing a crisis in the north. ",
+      "rel": 0.002
+     },
+     {
+      "text": " and others (1961). The effect of size on the perception of length.",
+      "rel": 0.008
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " It is not just about correctness, but also about clarity and maintainability.",
+      "rel": 0.001
+     },
+     {
+      "text": " it is not just about efficiency, but also about long-term strategic growth.",
+      "rel": 0.007
+     },
+     {
+      "text": " that he was not just a student, but also a master of the arts.",
+      "rel": 0.002
+     }
+    ]
+   }
+  },
+  "L2-n9747m": {
+   "pattern_a0": "The word-piece \"just\" when it is part of the correlative construction \"not just... but also,\" used to introduce an additional point or factor.",
+   "pattern_a1": "The word \"just\" when it is part of the correlative construction \"not just [X], but also [Y]\".",
+   "pattern_a2": "The word \"just\" when it is part of the \"not just... but also\" construction used to introduce additional information.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 10,
+    "own_p": 0.00098,
+    "own_margin": 16.153,
+    "oth_rights": [
+     3,
+     2,
+     3
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 3e-05,
+    "own_margin": 13.228,
+    "oth_rights": [
+     3,
+     1,
+     3
+    ]
+   },
+   "written": {
+    "key": "L2-n9747m",
+    "own_holds": [
+     0.969,
+     0.969,
+     0.917
+    ],
+    "fire": [
+     {
+      "text": "The new software is not just fast, but also incredibly intuitive for new users.",
+      "rel": 0.575
+     },
+     {
+      "text": "She is not just a talented singer, but also a brilliant songwriter and producer.",
+      "rel": 0.327
+     },
+     {
+      "text": "The storm caused not just power outages, but also severe flooding across the valley.",
+      "rel": 0.825
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The new software is fast and incredibly intuitive for all of the new users.",
+      "rel": 0.001
+     },
+     {
+      "text": "She is a talented singer and a brilliant songwriter and producer of music.",
+      "rel": 0.0
+     },
+     {
+      "text": "The storm caused power outages and severe flooding across the entire valley.",
+      "rel": 0.005
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "It is time to leave the party now.",
+      "rel": 0.002
+     },
+     {
+      "text": "It is time for the show to begin.",
+      "rel": 0.0
+     },
+     {
+      "text": "It is time to start the new project.",
+      "rel": 0.0
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n9747m",
+    "own_ends": [
+     0.561,
+     0.566,
+     0.939
+    ],
+    "fire": [
+     {
+      "text": " It is not just about correctness, but also about clarity and maintainability.",
+      "rel": 0.388
+     },
+     {
+      "text": " it is not just about efficiency, but also about long-term strategic growth.",
+      "rel": 0.406
+     },
+     {
+      "text": " that he was not just a student, but also a master of the arts.",
+      "rel": 0.579
+     }
+    ],
+    "quiet": [
+     {
+      "text": " It is not only about correctness, but also about clarity and maintainability.",
+      "rel": 0.007
+     },
+     {
+      "text": " it is not only about efficiency, but also about long-term strategic growth.",
+      "rel": 0.002
+     },
+     {
+      "text": " that he was no longer a student, but a master of the arts.",
+      "rel": 0.019
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " light, and it is time to move it to a shadier spot.",
+      "rel": 0.0
+     },
+     {
+      "text": " the assembly. Now, it is time to address the remaining human rights concerns.",
+      "rel": 0.005
+     },
+     {
+      "text": " it is time to act now to save our planet from further damage.",
+      "rel": 0.002
+     }
+    ]
+   }
+  },
+  "L2-n10150m": {
+   "pattern_a0": "The word-pieces \"to\" or \"for\" when they immediately follow the phrase \"time\" to introduce an infinitive phrase or a purpose, typically in the construction \"it is time to/for.\"",
+   "pattern_a1": "The word \"time\" followed by \"to\" or \"for\" when used in the idiomatic phrase \"it's time to/for\" or \"now is the time to/for\" to indicate a necessary or appropriate moment for an action.",
+   "pattern_a2": "The preposition 'to' or 'for' immediately following the word 'time' when 'time' is the subject of an impersonal 'it is time' construction.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 10,
+    "own_p": 0.00098,
+    "own_margin": 13.231,
+    "oth_rights": [
+     2,
+     6,
+     3
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 10,
+    "own_p": 0.0,
+    "own_margin": 15.102,
+    "oth_rights": [
+     1,
+     5,
+     4
+    ]
+   },
+   "written": {
+    "key": "L2-n10150m",
+    "own_holds": [
+     1.011,
+     0.888,
+     0.888
+    ],
+    "fire": [
+     {
+      "text": "It is time to leave the party now.",
+      "rel": 0.777
+     },
+     {
+      "text": "It is time for the show to begin.",
+      "rel": 0.592
+     },
+     {
+      "text": "It is time to start the new project.",
+      "rel": 0.777
+     }
+    ],
+    "quiet": [
+     {
+      "text": "It is late to leave the party now.",
+      "rel": 0.274
+     },
+     {
+      "text": "It is late for the show to begin.",
+      "rel": 0.201
+     },
+     {
+      "text": "It is late to start the new project.",
+      "rel": 0.258
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The team worked to improve inter-departmental communication during the project.",
+      "rel": 0.001
+     },
+     {
+      "text": "Scientists studied the inter-stellar dust clouds in the distant galaxy.",
+      "rel": 0.001
+     },
+     {
+      "text": "The new treaty focused on inter-national trade and security agreements.",
+      "rel": 0.005
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n10150m",
+    "own_ends": [
+     0.726,
+     0.637,
+     0.712
+    ],
+    "fire": [
+     {
+      "text": " light, and it is time to move it to a shadier spot.",
+      "rel": 0.743
+     },
+     {
+      "text": " the assembly. Now, it is time to address the remaining human rights concerns.",
+      "rel": 0.905
+     },
+     {
+      "text": " it is time to act now to save our planet from further damage.",
+      "rel": 0.754
+     }
+    ],
+    "quiet": [
+     {
+      "text": " light, and you should move it to a shadier spot.",
+      "rel": 0.003
+     },
+     {
+      "text": " the assembly. Now, it is a moment addressing the remaining human rights concerns.",
+      "rel": 0.464
+     },
+     {
+      "text": " it is a great moment acting now to save our planet from further damage.",
+      "rel": 0.197
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " inter-generational trauma is a central focus of these healing processes. ",
+      "rel": 0.006
+     },
+     {
+      "text": " indicate inter-annual variation in the hormone levels across the study period.",
+      "rel": 0.0
+     },
+     {
+      "text": " inter-individual differences in the baseline levels of cortisol across the study population.",
+      "rel": 0.001
+     }
+    ]
+   }
+  },
+  "L2-n10504p": {
+   "pattern_a0": "The word-piece marking the start of a suffix or a hyphenated modifier in words denoting \"between\" or \"mutual\" (e.g., intermittency, intranet, intervertebral, inter-school). It specifically fires on the transition from the prefix \"inter-\" to the root or a connecting hyphen.",
+   "pattern_a1": "The word-piece occurs as part of a word starting with the prefix \"inter-\" (e.g., intermittency, intranet, intervertebral, inter-lump).",
+   "pattern_a2": "The neuron fires on the first word-piece following the prefix \"inter-\".",
+   "bn_2c": {
+    "n": 9,
+    "own_right": 9,
+    "own_p": 0.00195,
+    "own_margin": 14.129,
+    "oth_rights": [
+     4,
+     5,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 9,
+    "own_right": 9,
+    "own_p": 0.0,
+    "own_margin": 13.078,
+    "oth_rights": [
+     2,
+     0,
+     1
+    ]
+   },
+   "written": {
+    "key": "L2-n10504p",
+    "own_holds": [
+     0.943,
+     0.701,
+     0.71
+    ],
+    "fire": [
+     {
+      "text": "The team worked to improve inter-departmental communication during the project.",
+      "rel": 0.513
+     },
+     {
+      "text": "Scientists studied the inter-stellar dust clouds in the distant galaxy.",
+      "rel": 0.355
+     },
+     {
+      "text": "The new treaty focused on inter-national trade and security agreements.",
+      "rel": 0.506
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The team worked to improve departmental communication during the project.",
+      "rel": 0.023
+     },
+     {
+      "text": "Scientists studied the stellar dust clouds in the distant galaxy.",
+      "rel": 0.003
+     },
+     {
+      "text": "The new treaty focused on national trade and security agreements.",
+      "rel": 0.001
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The code is simple. x = 10 is the start.",
+      "rel": 0.001
+     },
+     {
+      "text": "The rain fell hard. As the wind blew, trees bent.",
+      "rel": 0.001
+     },
+     {
+      "text": "Set the value. y = 50 for the total sum.",
+      "rel": 0.0
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n10504p",
+    "own_ends": [
+     0.994,
+     0.707,
+     0.707
+    ],
+    "fire": [
+     {
+      "text": " inter-generational trauma is a central focus of these healing processes. ",
+      "rel": 0.439
+     },
+     {
+      "text": " indicate inter-annual variation in the hormone levels across the study period.",
+      "rel": 0.247
+     },
+     {
+      "text": " inter-individual differences in the baseline levels of cortisol across the study population.",
+      "rel": 0.682
+     }
+    ],
+    "quiet": [
+     {
+      "text": " generational trauma is a central focus of these healing processes. ",
+      "rel": 0.006
+     },
+     {
+      "text": " indicate yearly variation in the hormone levels across the study period.",
+      "rel": 0.014
+     },
+     {
+      "text": " individual differences in the baseline levels of cortisol across the study population.",
+      "rel": 0.004
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " of them. As she learns their secrets, she discovers a hidden plot.",
+      "rel": 0.001
+     },
+     {
+      "text": "\"MyNetwork\";\nconst char* password = \"MyPassword\";\nint sensorValue = 100; ",
+      "rel": 0.009
+     },
+     {
+      "text": " = entry.getKey();\n                    System.out.println(word + \": \" + entry.getValue());\n                }\n            }",
+      "rel": 0.009
+     }
+    ]
+   }
+  },
+  "L2-n11185p": {
+   "pattern_a0": "The word-piece [[As]] (or [[=]]) appearing at the start of a new sentence or a new line of code to introduce a clause, a result, or a variable assignment.",
+   "pattern_a1": "The word \"As\" starting a new sentence or paragraph, or the equals sign \"=\" used to initialize a variable in a programming loop.",
+   "pattern_a2": "The word \"As\" at the start of a new sentence, or the equals sign used for variable assignment in programming.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.82812,
+    "own_margin": 0.129,
+    "oth_rights": [
+     6,
+     5,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -2.014,
+    "oth_rights": [
+     2,
+     4,
+     2
+    ]
+   },
+   "written": {
+    "key": "L2-n11185p",
+    "own_holds": [
+     1.157,
+     0.525,
+     0.814
+    ],
+    "fire": [
+     {
+      "text": "The code is simple. x = 10 is the start.",
+      "rel": 0.09
+     },
+     {
+      "text": "The rain fell hard. As the wind blew, trees bent.",
+      "rel": 0.027
+     },
+     {
+      "text": "Set the value. y = 50 for the total sum.",
+      "rel": 0.223
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The code is simple. x is 10 at the start.",
+      "rel": 0.089
+     },
+     {
+      "text": "The rain fell hard. While the wind blew, trees bent.",
+      "rel": -0.0
+     },
+     {
+      "text": "Set the value. y is 50 for the total sum.",
+      "rel": 0.222
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The hungry cat chased the small mouse.",
+      "rel": 0.001
+     },
+     {
+      "text": "She carefully painted a bright landscape.",
+      "rel": -0.001
+     },
+     {
+      "text": "The chef prepared a delicious meal.",
+      "rel": 0.003
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n11185p",
+    "own_ends": [
+     0.604,
+     1.007,
+     0.814
+    ],
+    "fire": [
+     {
+      "text": " of them. As she learns their secrets, she discovers a hidden plot.",
+      "rel": 0.354
+     },
+     {
+      "text": "\"MyNetwork\";\nconst char* password = \"MyPassword\";\nint sensorValue = 100; ",
+      "rel": 1.021
+     },
+     {
+      "text": " = entry.getKey();\n                    System.out.println(word + \": \" + entry.getValue());\n                }\n            }",
+      "rel": 0.134
+     }
+    ],
+    "quiet": [
+     {
+      "text": " of them. While she learns their secrets, she discovers a hidden plot.",
+      "rel": 0.136
+     },
+     {
+      "text": "\"MyNetwork\";\nconst char* password = \"MyPassword\";\nint sensorValue is 100; ",
+      "rel": 1.021
+     },
+     {
+      "text": " .getKey();\n                    System.out.println(\"Word: \" + word + \" Count: \" + entry.getValue());\n                }\n            }",
+      "rel": 0.191
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " portfolio to attract the right kind of professional attention.",
+      "rel": 0.113
+     },
+     {
+      "text": " rise in childhood obesity and a decline in social skills. ",
+      "rel": 0.082
+     },
+     {
+      "text": " availability often migrate to warmer regions in search of sustenance.",
+      "rel": 0.186
+     }
+    ]
+   }
+  },
+  "L2-n11406m": {
+   "pattern_a0": "The word-piece \"ons\", \"Health\", \"eken\", \"ance\", \"en\", \"a\", or \" house\" when it occurs as the second half of a compound word or a word with a suffix (like beckons, Bekenntnis, Behance, beaten, because, or bear house).",
+   "pattern_a1": "The word-piece occurs as the suffix of a word that is the direct object of a verb or the object of a preposition.",
+   "pattern_a2": "The final word-piece of a noun or verb that serves as the direct object or a primary descriptive noun in the sentence.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 0.01074,
+    "own_margin": 4.187,
+    "oth_rights": [
+     6,
+     7,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 2.341,
+    "oth_rights": [
+     3,
+     3,
+     3
+    ]
+   },
+   "written": {
+    "key": "L2-n11406m",
+    "own_holds": [
+     0.989,
+     0.819,
+     0.793
+    ],
+    "fire": [
+     {
+      "text": "The hungry cat chased the small mouse.",
+      "rel": 0.005
+     },
+     {
+      "text": "She carefully painted a bright landscape.",
+      "rel": 0.012
+     },
+     {
+      "text": "The chef prepared a delicious meal.",
+      "rel": 0.019
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The hungry cat chased quickly.",
+      "rel": 0.005
+     },
+     {
+      "text": "She carefully painted today.",
+      "rel": 0.012
+     },
+     {
+      "text": "The chef prepared everything.",
+      "rel": 0.019
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "Walking through the old forest gave her a sense of peace and quiet.",
+      "rel": 0.002
+     },
+     {
+      "text": "The sudden silence in the room created a sense of dread for everyone.",
+      "rel": 0.004
+     },
+     {
+      "text": "He felt a sense of pride after finishing the marathon in record time.",
+      "rel": 0.005
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n11406m",
+    "own_ends": [
+     0.968,
+     0.803,
+     0.755
+    ],
+    "fire": [
+     {
+      "text": " portfolio to attract the right kind of professional attention.",
+      "rel": 0.001
+     },
+     {
+      "text": " rise in childhood obesity and a decline in social skills. ",
+      "rel": 0.003
+     },
+     {
+      "text": " availability often migrate to warmer regions in search of sustenance.",
+      "rel": 0.001
+     }
+    ],
+    "quiet": [
+     {
+      "text": " work to attract the right kind of professional attention.",
+      "rel": 0.0
+     },
+     {
+      "text": " rise in obesity and a decline in social skills. ",
+      "rel": 0.004
+     },
+     {
+      "text": " often migrate to warmer regions in search of sustenance.",
+      "rel": 0.001
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " a forest can give us a sense of peace and mental clarity.",
+      "rel": 0.007
+     },
+     {
+      "text": " of belonging, and a desire to be understood by others. ",
+      "rel": 0.001
+     },
+     {
+      "text": ", it gives you a sense of community by connecting you with local farmers.",
+      "rel": 0.003
+     }
+    ]
+   }
+  },
+  "L2-n12258m": {
+   "pattern_a0": "The word-piece \" of\" immediately following the word \"sense\" when used to describe a feeling, perception, or quality (e.g., \"sense of urgency\" or \"sense of sight\").",
+   "pattern_a1": "The word \"of\" immediately following the word \"sense\".",
+   "pattern_a2": "The word \"of\" immediately following the word \"sense\" (typically in the phrase \"a sense of\").",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 10,
+    "own_p": 0.00098,
+    "own_margin": 15.496,
+    "oth_rights": [
+     7,
+     6,
+     6
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 10,
+    "own_p": 0.0,
+    "own_margin": 16.412,
+    "oth_rights": [
+     5,
+     1,
+     4
+    ]
+   },
+   "written": {
+    "key": "L2-n12258m",
+    "own_holds": [
+     0.955,
+     0.916,
+     0.91
+    ],
+    "fire": [
+     {
+      "text": "Walking through the old forest gave her a sense of peace and quiet.",
+      "rel": 0.748
+     },
+     {
+      "text": "The sudden silence in the room created a sense of dread for everyone.",
+      "rel": 0.884
+     },
+     {
+      "text": "He felt a sense of pride after finishing the marathon in record time.",
+      "rel": 0.768
+     }
+    ],
+    "quiet": [
+     {
+      "text": "Walking through the old forest made her feel peaceful and very quiet.",
+      "rel": 0.001
+     },
+     {
+      "text": "The sudden silence in the room created dread for everyone present there.",
+      "rel": 0.007
+     },
+     {
+      "text": "He felt proud after finishing the marathon in record time today.",
+      "rel": 0.004
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "Look at the old house on the hill. It's a beautiful place to live.",
+      "rel": 0.001
+     },
+     {
+      "text": "The weather is changing quickly today. It's starting to rain on the garden.",
+      "rel": 0.003
+     },
+     {
+      "text": "I found a small kitten in the alley. It's very hungry and cold.",
+      "rel": 0.001
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n12258m",
+    "own_ends": [
+     0.823,
+     0.968,
+     0.968
+    ],
+    "fire": [
+     {
+      "text": " a forest can give us a sense of peace and mental clarity.",
+      "rel": 0.768
+     },
+     {
+      "text": " of belonging, and a desire to be understood by others. ",
+      "rel": 0.923
+     },
+     {
+      "text": ", it gives you a sense of community by connecting you with local farmers.",
+      "rel": 0.839
+     }
+    ],
+    "quiet": [
+     {
+      "text": " a forest can make us feel peaceful and mentally clear.",
+      "rel": 0.0
+     },
+     {
+      "text": " that we belong, and a desire to be understood by others. ",
+      "rel": 0.022
+     },
+     {
+      "text": ", it helps you feel connected to the community by meeting local farmers.",
+      "rel": 0.001
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " and it's a tradition that we all cherish deeply every single year.",
+      "rel": 0.004
+     },
+     {
+      "text": " body with it's a simple movement that helps with focus.",
+      "rel": 0.012
+     },
+     {
+      "text": " it's a great way to streamline our daily tasks and meetings.",
+      "rel": 0.001
+     }
+    ]
+   }
+  },
+  "L2-n12460p": {
+   "pattern_a0": "The contraction marker in \"it's\" (including variants like [[']], [[’]], or [[ a]]) when it begins a sentence or a clause to introduce a descriptive statement or a possibility.",
+   "pattern_a1": "The contraction for \"it is\" (it's) or \"it has\" (it's) when it serves as the subject and verb of a main clause.",
+   "pattern_a2": "The contraction \"it's\" (it is or it has), excluding cases where it is immediately followed by \"not\".",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.82812,
+    "own_margin": 0.016,
+    "oth_rights": [
+     5,
+     5,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.07813,
+    "own_margin": 2.478,
+    "oth_rights": [
+     2,
+     0,
+     2
+    ]
+   },
+   "written": {
+    "key": "L2-n12460p",
+    "own_holds": [
+     0.935,
+     0.607,
+     0.743
+    ],
+    "fire": [
+     {
+      "text": "Look at the old house on the hill. It's a beautiful place to live.",
+      "rel": 0.432
+     },
+     {
+      "text": "The weather is changing quickly today. It's starting to rain on the garden.",
+      "rel": 0.35
+     },
+     {
+      "text": "I found a small kitten in the alley. It's very hungry and cold.",
+      "rel": 0.542
+     }
+    ],
+    "quiet": [
+     {
+      "text": "Look at the old house on the hill. It is a beautiful place.",
+      "rel": 0.158
+     },
+     {
+      "text": "The weather is changing quickly today. It is not starting to rain yet.",
+      "rel": 0.088
+     },
+     {
+      "text": "I found a small kitten in the alley. It is very hungry now.",
+      "rel": 0.075
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "Stop complaining about the weather and start working on your project right now.",
+      "rel": 0.001
+     },
+     {
+      "text": "The chef is preparing a feast while the guests are waiting outside.",
+      "rel": 0.006
+     },
+     {
+      "text": "Please organize your files before the meeting begins tomorrow morning.",
+      "rel": 0.0
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n12460p",
+    "own_ends": [
+     0.549,
+     0.5,
+     0.724
+    ],
+    "fire": [
+     {
+      "text": " and it's a tradition that we all cherish deeply every single year.",
+      "rel": 0.598
+     },
+     {
+      "text": " body with it's a simple movement that helps with focus.",
+      "rel": 0.526
+     },
+     {
+      "text": " it's a great way to streamline our daily tasks and meetings.",
+      "rel": 0.57
+     }
+    ],
+    "quiet": [
+     {
+      "text": " and this is a tradition that we all cherish deeply every single year.",
+      "rel": 0.004
+     },
+     {
+      "text": " body with a simple movement that helps with focus.",
+      "rel": 0.0
+     },
+     {
+      "text": " this is a great way to streamline our daily tasks and meetings.",
+      "rel": 0.0
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " reading. This site is great for organizing your personal library of medical texts.",
+      "rel": -0.0
+     },
+     {
+      "text": " and streamlining the deployment of new software updates.",
+      "rel": -0.0
+     },
+     {
+      "text": " for stimulating the brain and enhancing cognitive development in young children.",
+      "rel": 0.0
+     }
+    ]
+   }
+  },
+  "L2-n12811m": {
+   "pattern_a0": "The word-piece marking the start of a common verb suffix (like -large, -ances, -ulate, -ize, -ate) when it occurs at the end of a word that is part of a list, a bullet point, or a directive.",
+   "pattern_a1": "The word-piece is the start of a verb in the imperative mood or a present participle used as a main verb, specifically when it begins a list item or a descriptive action.",
+   "pattern_a2": "The suffix of a verb used in the imperative mood or as a present participle (ending in -large, -ances, -ulate, -ize, -ing).",
+   "bn_2c": {
+    "n": 9,
+    "own_right": 8,
+    "own_p": 0.01953,
+    "own_margin": 6.122,
+    "oth_rights": [
+     4,
+     4,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 9,
+    "own_right": 6,
+    "own_p": 0.00999,
+    "own_margin": 6.265,
+    "oth_rights": [
+     1,
+     2,
+     0
+    ]
+   },
+   "written": {
+    "key": "L2-n12811m",
+    "own_holds": [
+     1.013,
+     0.782,
+     0.747
+    ],
+    "fire": [
+     {
+      "text": "Stop complaining about the weather and start working on your project right now.",
+      "rel": 0.008
+     },
+     {
+      "text": "The chef is preparing a feast while the guests are waiting outside.",
+      "rel": 0.005
+     },
+     {
+      "text": "Please organize your files before the meeting begins tomorrow morning.",
+      "rel": 0.01
+     }
+    ],
+    "quiet": [
+     {
+      "text": "Stop the complaints about the weather and start your project right now.",
+      "rel": 0.005
+     },
+     {
+      "text": "The chef made a feast while the guests waited outside.",
+      "rel": 0.004
+     },
+     {
+      "text": "Please put your files in order before the meeting begins tomorrow morning.",
+      "rel": 0.01
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The old man sat on the wooden bench.",
+      "rel": 0.003
+     },
+     {
+      "text": "She looked up at the starry sky.",
+      "rel": 0.002
+     },
+     {
+      "text": "He carefully opened the heavy door.",
+      "rel": 0.002
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n12811m",
+    "own_ends": [
+     1.006,
+     0.766,
+     0.747
+    ],
+    "fire": [
+     {
+      "text": " reading. This site is great for organizing your personal library of medical texts.",
+      "rel": 0.004
+     },
+     {
+      "text": " and streamlining the deployment of new software updates.",
+      "rel": 0.005
+     },
+     {
+      "text": " for stimulating the brain and enhancing cognitive development in young children.",
+      "rel": 0.011
+     }
+    ],
+    "quiet": [
+     {
+      "text": " read. This site is great for your personal library of medical texts.",
+      "rel": 0.002
+     },
+     {
+      "text": " and the deployment of new software updates.",
+      "rel": 0.005
+     },
+     {
+      "text": " for the brain and for cognitive development in young children.",
+      "rel": 0.006
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " safety is the primary focus of this comprehensive educational course. ",
+      "rel": 0.002
+     },
+     {
+      "text": " Registry, which provides information on mortality rates across the province.",
+      "rel": 0.004
+     },
+     {
+      "text": " visiting a remote village in the mountains. ",
+      "rel": 0.0
+     }
+    ]
+   }
+  },
+  "L2-n13968m": {
+   "pattern_a0": "The word-piece [[death]], [[-]], [[action]], or [[law]] when it follows the word \"of\" or \"out\", typically in the context of a cause, a legal status, or a descriptive phrase.",
+   "pattern_a1": "The word-piece occurs as part of a noun following the preposition \"of\" (e.g., \"cause of death\", \"course of action\"), or as part of the word \"outlaws\" (including \"out-of-this-world\").",
+   "pattern_a2": "The token is the final word of a noun phrase or a standalone noun, often appearing at the end of a clause or as a title.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.17188,
+    "own_margin": 8.388,
+    "oth_rights": [
+     6,
+     7,
+     8
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 5.577,
+    "oth_rights": [
+     4,
+     5,
+     4
+    ]
+   },
+   "written": {
+    "key": "L2-n13968m",
+    "own_holds": [
+     0.915,
+     0.97,
+     0.909
+    ],
+    "fire": [
+     {
+      "text": "The old man sat on the wooden bench.",
+      "rel": 0.004
+     },
+     {
+      "text": "She looked up at the starry sky.",
+      "rel": 0.003
+     },
+     {
+      "text": "He carefully opened the heavy door.",
+      "rel": 0.0
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The old man sat on the woodenly.",
+      "rel": 0.004
+     },
+     {
+      "text": "She looked up at the starrying.",
+      "rel": 0.012
+     },
+     {
+      "text": "He carefully opened the heavily.",
+      "rel": 0.0
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The scientist studied the cellular structure of the organism to understand its biological function.",
+      "rel": 0.002
+     },
+     {
+      "text": "She felt a sense of happiness after completing the difficult task with great efficiency.",
+      "rel": 0.011
+     },
+     {
+      "text": "The ancient scroll was written in a strange dialect that seemed quite archaic.",
+      "rel": 0.002
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n13968m",
+    "own_ends": [
+     0.945,
+     0.933,
+     0.927
+    ],
+    "fire": [
+     {
+      "text": " safety is the primary focus of this comprehensive educational course. ",
+      "rel": 0.004
+     },
+     {
+      "text": " Registry, which provides information on mortality rates across the province.",
+      "rel": 0.001
+     },
+     {
+      "text": " visiting a remote village in the mountains. ",
+      "rel": 0.001
+     }
+    ],
+    "quiet": [
+     {
+      "text": " safety is focused on by this comprehensive educational course. ",
+      "rel": 0.01
+     },
+     {
+      "text": " Registry that provides information on mortality rates across the province.",
+      "rel": 0.001
+     },
+     {
+      "text": " he was visiting a remote village. ",
+      "rel": 0.007
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " rather than synthetic flavorings or artificial additives. ",
+      "rel": 0.004
+     },
+     {
+      "text": "...largest, Antarctica is known for its unique and hardy wildlife species.",
+      "rel": 0.008
+     },
+     {
+      "text": "ुप्त) refers to the ancient city of Uruk in Mesopotamia.",
+      "rel": 0.012
+     }
+    ]
+   }
+  },
+  "L2-n14837m": {
+   "pattern_a0": "The word-piece appearing as the final suffix or ending of a technical, scientific, or specialized term (such as adjectives, nouns, or identifiers).",
+   "pattern_a1": "The word-piece occurs as the final syllable or suffix of a word, specifically in technical, linguistic, or non-English terms. It does not fire when the word-piece is part of a common English noun (like \"pig\") or a camel-case programming identifier.",
+   "pattern_a2": "The final word-piece of a word, specifically when it functions as a suffix or the end of a non-English/technical term.",
+   "bn_2c": {
+    "n": 8,
+    "own_right": 3,
+    "own_p": 0.85547,
+    "own_margin": 3.273,
+    "oth_rights": [
+     6,
+     5,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 8,
+    "own_right": 6,
+    "own_p": 0.00423,
+    "own_margin": 6.554,
+    "oth_rights": [
+     4,
+     1,
+     0
+    ]
+   },
+   "written": {
+    "key": "L2-n14837m",
+    "own_holds": [
+     0.86,
+     0.82,
+     0.82
+    ],
+    "fire": [
+     {
+      "text": "The scientist studied the cellular structure of the organism to understand its biological function.",
+      "rel": 0.002
+     },
+     {
+      "text": "She felt a sense of happiness after completing the difficult task with great efficiency.",
+      "rel": 0.005
+     },
+     {
+      "text": "The ancient scroll was written in a strange dialect that seemed quite archaic.",
+      "rel": 0.0
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The scientist studied the cell structure of the organism to understand its basic function.",
+      "rel": 0.006
+     },
+     {
+      "text": "She felt happy after completing the difficult task with great skill.",
+      "rel": 0.004
+     },
+     {
+      "text": "The ancient scroll was written in a strange tongue that seemed quite old.",
+      "rel": 0.0
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The engineer checked the high-density foam for any signs of wear on the surface.",
+      "rel": 0.004
+     },
+     {
+      "text": "She bought a heavy-duty blender to crush the frozen fruit into a smooth puree.",
+      "rel": 0.004
+     },
+     {
+      "text": "The technician installed a water-resistant coating to protect the circuit board from moisture.",
+      "rel": 0.0
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n14837m",
+    "own_ends": [
+     0.885,
+     0.82,
+     0.815
+    ],
+    "fire": [
+     {
+      "text": " rather than synthetic flavorings or artificial additives. ",
+      "rel": 0.012
+     },
+     {
+      "text": "...largest, Antarctica is known for its unique and hardy wildlife species.",
+      "rel": 0.002
+     },
+     {
+      "text": "ुप्त) refers to the ancient city of Uruk in Mesopotamia.",
+      "rel": 0.002
+     }
+    ],
+    "quiet": [
+     {
+      "text": " rather than synthetic flavor or artificial stuff. ",
+      "rel": 0.014
+     },
+     {
+      "text": "...big, Antarctica is known for its unique and hardy wildlife species.",
+      "rel": 0.002
+     },
+     {
+      "text": "ुप्त refers to the ancient city of Uruk in Mesopotamia.",
+      "rel": 0.003
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " rise due to high-cost infrastructure projects and maintenance needs. ",
+      "rel": 0.018
+     },
+     {
+      "text": " the installation, the efficiency of the hardware, and the overall capacity of the plant. ",
+      "rel": 0.0
+     },
+     {
+      "text": " patients with skin barrier dysfunction or other chronic health issues.",
+      "rel": 0.003
+     }
+    ]
+   }
+  },
+  "L2-n14852p": {
+   "pattern_a0": "The word-pieces [[-]], [[ color]], [[ function]], [[ colors]], [[ designs]], or [[ materials]] when they serve as the final element of a compound noun or a noun phrase describing a specific property, material, or technical characteristic of an object.",
+   "pattern_a1": "The neuron fires on nouns or hyphenated modifiers that describe a physical or biological property (e.g., body color, vessel function, boat-building) when used in a descriptive or technical context. It does not fire for abstract concepts like team-building, software functions, or generic product attributes.",
+   "pattern_a2": "The neuron fires on nouns describing physical properties or functional attributes of an object, often as part of a compound modifier or a specific descriptive phrase.",
+   "bn_2c": {
+    "n": 9,
+    "own_right": 6,
+    "own_p": 0.25391,
+    "own_margin": 4.69,
+    "oth_rights": [
+     6,
+     4,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 9,
+    "own_right": 4,
+    "own_p": 0.16573,
+    "own_margin": 1.509,
+    "oth_rights": [
+     5,
+     3,
+     2
+    ]
+   },
+   "written": {
+    "key": "L2-n14852p",
+    "own_holds": [
+     0.956,
+     0.949,
+     0.842
+    ],
+    "fire": [
+     {
+      "text": "The engineer checked the high-density foam for any signs of wear on the surface.",
+      "rel": 0.002
+     },
+     {
+      "text": "She bought a heavy-duty blender to crush the frozen fruit into a smooth puree.",
+      "rel": 0.006
+     },
+     {
+      "text": "The technician installed a water-resistant coating to protect the circuit board from moisture.",
+      "rel": 0.024
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The engineer checked the soft foam for any signs of wear on the surface.",
+      "rel": 0.003
+     },
+     {
+      "text": "She bought a large blender to crush the frozen fruit into a smooth puree.",
+      "rel": 0.006
+     },
+     {
+      "text": "The technician installed a clear coating to protect the circuit board from moisture.",
+      "rel": 0.003
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The team studied the complex structure of the mitochondria.",
+      "rel": 0.001
+     },
+     {
+      "text": "We traveled across the wide plains of Kazakhstan.",
+      "rel": 0.001
+     },
+     {
+      "text": "The engineer analyzed the output of the microprocessor.",
+      "rel": 0.004
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n14852p",
+    "own_ends": [
+     0.853,
+     0.846,
+     0.743
+    ],
+    "fire": [
+     {
+      "text": " rise due to high-cost infrastructure projects and maintenance needs. ",
+      "rel": 0.003
+     },
+     {
+      "text": " the installation, the efficiency of the hardware, and the overall capacity of the plant. ",
+      "rel": 0.007
+     },
+     {
+      "text": " patients with skin barrier dysfunction or other chronic health issues.",
+      "rel": 0.005
+     }
+    ],
+    "quiet": [
+     {
+      "text": " rise because they need more money for their budget. ",
+      "rel": 0.007
+     },
+     {
+      "text": " the installation, how well it works, and how much it can actually produce. ",
+      "rel": 0.009
+     },
+     {
+      "text": " patients who are very sick or have other health issues.",
+      "rel": 0.006
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " Anfield.",
+      "rel": 0.002
+     },
+     {
+      "text": " amino acid lysine, which is essential for the human body. ",
+      "rel": 0.008
+     },
+     {
+      "text": " clay-heavy soil, making it a versatile tool for garden preparation.",
+      "rel": 0.002
+     }
+    ]
+   }
+  },
+  "L2-n15282m": {
+   "pattern_a0": "The marked word-pieces are the final segments of proper nouns or technical terms (such as names, locations, or academic fields) that are immediately followed by a punctuation mark or a space.",
+   "pattern_a1": "The marked word-piece is the final part of a proper noun or a noun phrase acting as a modifier for a following noun (e.g., \"learning course\", \"Müller's lab\", \"County\"). It fires when the token is followed by a space and another word, but stays quiet when followed by punctuation or a line break.",
+   "pattern_a2": "The token is the final part of a proper noun or a specific technical noun acting as the head of a noun phrase.",
+   "bn_2c": {
+    "n": 8,
+    "own_right": 4,
+    "own_p": 0.63672,
+    "own_margin": 1.287,
+    "oth_rights": [
+     4,
+     5,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 8,
+    "own_right": 4,
+    "own_p": 0.11382,
+    "own_margin": 2.822,
+    "oth_rights": [
+     3,
+     4,
+     4
+    ]
+   },
+   "written": {
+    "key": "L2-n15282m",
+    "own_holds": [
+     0.818,
+     0.726,
+     0.5
+    ],
+    "fire": [
+     {
+      "text": "The team studied the complex structure of the mitochondria.",
+      "rel": 0.004
+     },
+     {
+      "text": "We traveled across the wide plains of Kazakhstan.",
+      "rel": 0.009
+     },
+     {
+      "text": "The engineer analyzed the output of the microprocessor.",
+      "rel": 0.004
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The team studied the complex structure of the cell.",
+      "rel": 0.004
+     },
+     {
+      "text": "We traveled across the wide plains of the land.",
+      "rel": 0.009
+     },
+     {
+      "text": "The engineer analyzed the output of the chip.",
+      "rel": 0.004
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The system logs are stored in the file named server_log_2023.txt for the admin.",
+      "rel": 0.006
+     },
+     {
+      "text": "Please refer to the study by Smith-Jones (2019) for the primary data set.",
+      "rel": 0.002
+     },
+     {
+      "text": "The developer updated the variable user_id_final to ensure the database syncs correctly.",
+      "rel": 0.01
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n15282m",
+    "own_ends": [
+     1.0,
+     0.934,
+     0.854
+    ],
+    "fire": [
+     {
+      "text": " Anfield.",
+      "rel": 0.0
+     },
+     {
+      "text": " amino acid lysine, which is essential for the human body. ",
+      "rel": 0.008
+     },
+     {
+      "text": " clay-heavy soil, making it a versatile tool for garden preparation.",
+      "rel": 0.005
+     }
+    ],
+    "quiet": [
+     {
+      "text": " the stadium.",
+      "rel": 0.0
+     },
+     {
+      "text": " amino acids, which are essential for the human body. ",
+      "rel": 0.01
+     },
+     {
+      "text": " hard ground, making it a versatile tool for garden preparation.",
+      "rel": 0.002
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " Institut-für-Biologie. pp. 12-15.",
+      "rel": 0.003
+     },
+     {
+      "text": " a project called the X-36, a tailless aircraft designed for high-maneuverability. ",
+      "rel": 0.058
+     },
+     {
+      "text": "letter.isEmpty() || letter.equals(\"null_value\")) { System.out.println(\"Invalid input\"); }",
+      "rel": 0.016
+     }
+    ]
+   }
+  },
+  "L2-n15754m": {
+   "pattern_a0": "The word-piece occurs as a separator (hyphen, underscore, apostrophe, or digit) within a technical identifier, license code, or proper noun, typically appearing as part of a compound term or a structured string of characters.",
+   "pattern_a1": "The token occurs as part of a proper noun, a technical variable name, or a citation/license identifier (e.g., Ba'ath, CA_FILE, CC BY SA 4.0). It does not fire when the token is used as a standalone number in a list or a quantity in a recipe.",
+   "pattern_a2": "The neuron fires on punctuation marks (hyphens, underscores, apostrophes, or digits) that function as internal delimiters within a compound name, technical variable, or citation reference.",
+   "bn_2c": {
+    "n": 8,
+    "own_right": 5,
+    "own_p": 0.36328,
+    "own_margin": 2.771,
+    "oth_rights": [
+     2,
+     2,
+     2
+    ]
+   },
+   "bn_4c": {
+    "n": 8,
+    "own_right": 5,
+    "own_p": 0.0273,
+    "own_margin": 1.967,
+    "oth_rights": [
+     1,
+     3,
+     3
+    ]
+   },
+   "written": {
+    "key": "L2-n15754m",
+    "own_holds": [
+     0.734,
+     0.769,
+     0.515
+    ],
+    "fire": [
+     {
+      "text": "The system logs are stored in the file named server_log_2023.txt for the admin.",
+      "rel": 0.005
+     },
+     {
+      "text": "Please refer to the study by Smith-Jones (2019) for the primary data set.",
+      "rel": 0.004
+     },
+     {
+      "text": "The developer updated the variable user_id_final to ensure the database syncs correctly.",
+      "rel": 0.004
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The system logs are stored in the file named server log 2023 txt for the admin.",
+      "rel": 0.005
+     },
+     {
+      "text": "Please refer to the study by Smith and Jones (2019) for the primary data set.",
+      "rel": 0.004
+     },
+     {
+      "text": "The developer updated the variable user id final to ensure the database syncs correctly.",
+      "rel": 0.002
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The first prize went to the young artist from the city.",
+      "rel": 0.001
+     },
+     {
+      "text": "She remembered her first car as a small red sedan.",
+      "rel": 0.001
+     },
+     {
+      "text": "The first step of the process is always the hardest.",
+      "rel": 0.002
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n15754m",
+    "own_ends": [
+     0.814,
+     0.759,
+     0.626
+    ],
+    "fire": [
+     {
+      "text": " Institut-für-Biologie. pp. 12-15.",
+      "rel": 0.005
+     },
+     {
+      "text": " a project called the X-36, a tailless aircraft designed for high-maneuverability. ",
+      "rel": 0.01
+     },
+     {
+      "text": "letter.isEmpty() || letter.equals(\"null_value\")) { System.out.println(\"Invalid input\"); }",
+      "rel": 0.007
+     }
+    ],
+    "quiet": [
+     {
+      "text": " Institut für Biologie. pp. twelve to fifteen.",
+      "rel": 0.003
+     },
+     {
+      "text": " a project called the X36, a tailless aircraft designed for high maneuverability. ",
+      "rel": 0.01
+     },
+     {
+      "text": "letter.isEmpty() || letter.equals(\"null\")) { System.out.println(\"Invalid input\"); }",
+      "rel": 0.007
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " PRIMARY KEY, first_name VARCHAR(50), last_name VARCHAR(50));",
+      "rel": 0.003
+     },
+     {
+      "text": "ahl's first chapter, which covers the basics of atomic structure and periodic trends.",
+      "rel": 0.01
+     },
+     {
+      "text": " the event, you can provide the first responder with all the necessary details.",
+      "rel": 0.004
+     }
+    ]
+   }
+  },
+  "L2-n17030m": {
+   "pattern_a0": "The word-piece following the word \"first\" when it is used as an ordinal adjective to denote the initial instance of a noun in a sequence or list.",
+   "pattern_a1": "The word immediately follows the adjective \"first\".",
+   "pattern_a2": "The neuron fires on nouns that are immediately preceded by the word \"first\".",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 10,
+    "own_p": 0.00098,
+    "own_margin": 12.098,
+    "oth_rights": [
+     9,
+     8,
+     9
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 8,
+    "own_p": 0.00042,
+    "own_margin": 10.204,
+    "oth_rights": [
+     2,
+     2,
+     3
+    ]
+   },
+   "written": {
+    "key": "L2-n17030m",
+    "own_holds": [
+     1.0,
+     0.994,
+     0.933
+    ],
+    "fire": [
+     {
+      "text": "The first prize went to the young artist from the city.",
+      "rel": 0.013
+     },
+     {
+      "text": "She remembered her first car as a small red sedan.",
+      "rel": 0.233
+     },
+     {
+      "text": "The first step of the process is always the hardest.",
+      "rel": 0.303
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The top prize went to the young artist from the city.",
+      "rel": 0.008
+     },
+     {
+      "text": "She remembered that car as a small red sedan.",
+      "rel": 0.002
+     },
+     {
+      "text": "The initial step of the process is always the hardest.",
+      "rel": 0.017
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The students in second grade are learning how to read and write simple sentences together.",
+      "rel": 0.012
+     },
+     {
+      "text": "She is currently in fifth grade and hopes to enter a competitive middle school next year.",
+      "rel": 0.007
+     },
+     {
+      "text": "My younger brother just started first grade and loves his new teacher and his colorful classroom.",
+      "rel": 0.007
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n17030m",
+    "own_ends": [
+     0.743,
+     0.612,
+     0.966
+    ],
+    "fire": [
+     {
+      "text": " PRIMARY KEY, first_name VARCHAR(50), last_name VARCHAR(50));",
+      "rel": 0.86
+     },
+     {
+      "text": "ahl's first chapter, which covers the basics of atomic structure and periodic trends.",
+      "rel": 0.005
+     },
+     {
+      "text": " the event, you can provide the first responder with all the necessary details.",
+      "rel": 0.782
+     }
+    ],
+    "quiet": [
+     {
+      "text": " PRIMARY KEY, name VARCHAR(50), last_name VARCHAR(50));",
+      "rel": 0.032
+     },
+     {
+      "text": "ahl's early chapter, which covers the basics of atomic structure and periodic trends.",
+      "rel": 0.006
+     },
+     {
+      "text": " the event, you can provide the emergency responder with all the necessary details.",
+      "rel": 0.0
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " for students in the tenth grade to better understand spatial relationships.",
+      "rel": 0.005
+     },
+     {
+      "text": "He first showed this talent back in fifth grade during a local tournament.",
+      "rel": 0.003
+     },
+     {
+      "text": " skyline. It is a favorite spot for those in the fifth grade.",
+      "rel": 0.012
+     }
+    ]
+   }
+  },
+  "L2-n17567p": {
+   "pattern_a0": "The word-piece \"grade\" when used as a noun to specify a particular year of schooling, typically following an ordinal number (e.g., \"fourth grade\") or a number-grade modifier.",
+   "pattern_a1": "The word \"grade\" when it follows a specific ordinal number (e.g., 4th, 6th, 8th, 12th) to denote a school year level.",
+   "pattern_a2": "The word \"grade\" when it follows an ordinal number or a specific grade level to denote a year of schooling.",
+   "bn_2c": {
+    "n": 8,
+    "own_right": 7,
+    "own_p": 0.03516,
+    "own_margin": 11.557,
+    "oth_rights": [
+     5,
+     3,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 8,
+    "own_right": 8,
+    "own_p": 2e-05,
+    "own_margin": 13.412,
+    "oth_rights": [
+     1,
+     3,
+     4
+    ]
+   },
+   "written": {
+    "key": "L2-n17567p",
+    "own_holds": [
+     0.844,
+     0.74,
+     0.698
+    ],
+    "fire": [
+     {
+      "text": "The students in second grade are learning how to read and write simple sentences together.",
+      "rel": 0.604
+     },
+     {
+      "text": "She is currently in fifth grade and hopes to enter a competitive middle school next year.",
+      "rel": 0.896
+     },
+     {
+      "text": "My younger brother just started first grade and loves his new teacher and his colorful classroom.",
+      "rel": 0.651
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The students in second place are learning how to read and write simple sentences together.",
+      "rel": 0.0
+     },
+     {
+      "text": "She is currently in fifth place and hopes to enter a competitive middle school next year.",
+      "rel": 0.007
+     },
+     {
+      "text": "My younger brother just started first year and loves his new teacher and his colorful classroom.",
+      "rel": 0.005
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "Please enter your full name here:",
+      "rel": 0.001
+     },
+     {
+      "text": "What is your current zip code?",
+      "rel": 0.002
+     },
+     {
+      "text": "Type your secret password below:",
+      "rel": 0.001
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n17567p",
+    "own_ends": [
+     0.828,
+     0.724,
+     0.698
+    ],
+    "fire": [
+     {
+      "text": " for students in the tenth grade to better understand spatial relationships.",
+      "rel": 0.885
+     },
+     {
+      "text": "He first showed this talent back in fifth grade during a local tournament.",
+      "rel": 0.828
+     },
+     {
+      "text": " skyline. It is a favorite spot for those in the fifth grade.",
+      "rel": 0.797
+     }
+    ],
+    "quiet": [
+     {
+      "text": " for students in the tenth year to better understand spatial relationships.",
+      "rel": 0.002
+     },
+     {
+      "text": "He first showed this talent back in fifth year during a local tournament.",
+      "rel": 0.016
+     },
+     {
+      "text": " skyline. It is a favorite spot for those in the fifth year.",
+      "rel": 0.001
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " role in the brain? ",
+      "rel": 0.002
+     },
+     {
+      "text": " the main points of this text? ",
+      "rel": 0.001
+     },
+     {
+      "text": " the way we learn in modern classrooms? ",
+      "rel": 0.0
+     }
+    ]
+   }
+  },
+  "L2-n17737p": {
+   "pattern_a0": "The token appearing at the end of a user's prompt or a line of text, specifically acting as a trailing delimiter or whitespace before a response or new section begins.",
+   "pattern_a1": "The neuron fires on punctuation or whitespace that immediately follows a user's question or a date range in a structured report, typically marking the transition to a response or a new section.",
+   "pattern_a2": "The neuron fires on punctuation or whitespace tokens that mark the end of a user input, a prompt, or a specific data entry field.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 0.01074,
+    "own_margin": 13.913,
+    "oth_rights": [
+     3,
+     3,
+     8
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 3e-05,
+    "own_margin": 12.419,
+    "oth_rights": [
+     5,
+     3,
+     8
+    ]
+   },
+   "written": {
+    "key": "L2-n17737p",
+    "own_holds": [
+     0.96,
+     0.757,
+     0.546
+    ],
+    "fire": [
+     {
+      "text": "Please enter your full name here:",
+      "rel": 0.001
+     },
+     {
+      "text": "What is your current zip code?",
+      "rel": 0.001
+     },
+     {
+      "text": "Type your secret password below:",
+      "rel": 0.009
+     }
+    ],
+    "quiet": [
+     {
+      "text": "Please enter your full name",
+      "rel": 0.0
+     },
+     {
+      "text": "What is your current zip code",
+      "rel": 0.001
+     },
+     {
+      "text": "Type your secret password below",
+      "rel": 0.009
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The Secretary General addressed the assembly regarding the new global climate treaty.",
+      "rel": 0.008
+     },
+     {
+      "text": "The Director of Finance approved the budget for the upcoming fiscal year.",
+      "rel": 0.0
+     },
+     {
+      "text": "The Attorney General filed a motion to dismiss the case this morning.",
+      "rel": 0.0
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n17737p",
+    "own_ends": [
+     0.725,
+     0.725,
+     0.691
+    ],
+    "fire": [
+     {
+      "text": " role in the brain? ",
+      "rel": 0.137
+     },
+     {
+      "text": " the main points of this text? ",
+      "rel": 0.037
+     },
+     {
+      "text": " the way we learn in modern classrooms? ",
+      "rel": 0.095
+     }
+    ],
+    "quiet": [
+     {
+      "text": " role in the brain and how they work. ",
+      "rel": 0.002
+     },
+     {
+      "text": " the main points of this text ",
+      "rel": 0.002
+     },
+     {
+      "text": " the way we learn in modern classrooms",
+      "rel": 0.0
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " University. He is also the Director of the Environmental Studies Department.",
+      "rel": 0.001
+     },
+     {
+      "text": " of the National Nuclear Security Administration for several years.",
+      "rel": 0.001
+     },
+     {
+      "text": " efforts led by the Director of the Global Plant Health Initiative. ",
+      "rel": 0.002
+     }
+    ]
+   }
+  },
+  "L2-n18071p": {
+   "pattern_a0": "The word-piece \"of\" (or other tokens) when it follows a professional title like \"director\" to introduce the specific department, organization, or field they oversee.",
+   "pattern_a1": "The word \"General\" when part of a formal organization's title (e.g., General Assembly), or the word \"of\" when it immediately follows a professional title (e.g., Director of), or \"emissions\" when referring to gas output.",
+   "pattern_a2": "The word \"General\" when part of a formal assembly or organization name, or the word \"of\" when it immediately follows a professional title (like \"Director\") to specify the department or organization.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 0.01074,
+    "own_margin": 14.222,
+    "oth_rights": [
+     4,
+     3,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 3e-05,
+    "own_margin": 14.16,
+    "oth_rights": [
+     6,
+     1,
+     1
+    ]
+   },
+   "written": {
+    "key": "L2-n18071p",
+    "own_holds": [
+     0.879,
+     0.889,
+     0.836
+    ],
+    "fire": [
+     {
+      "text": "The Secretary General addressed the assembly regarding the new global climate treaty.",
+      "rel": 0.031
+     },
+     {
+      "text": "The Director of Finance approved the budget for the upcoming fiscal year.",
+      "rel": 0.773
+     },
+     {
+      "text": "The Attorney General filed a motion to dismiss the case this morning.",
+      "rel": 0.066
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The senior leader addressed the assembly regarding the new global climate treaty.",
+      "rel": 0.041
+     },
+     {
+      "text": "The Finance Director approved the budget for the upcoming fiscal year.",
+      "rel": 0.246
+     },
+     {
+      "text": "The lead lawyer filed a motion to dismiss the case this morning.",
+      "rel": 0.064
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The teachings of Jesus Christ spread quickly through the ancient cities of the Roman Empire.",
+      "rel": 0.014
+     },
+     {
+      "text": "Many people traveled to visit the city of Paris during the warm summer months.",
+      "rel": 0.03
+     },
+     {
+      "text": "The brave warrior named Arthur led his knights into the dark forest to fight.",
+      "rel": 0.031
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n18071p",
+    "own_ends": [
+     0.908,
+     0.908,
+     0.855
+    ],
+    "fire": [
+     {
+      "text": " University. He is also the Director of the Environmental Studies Department.",
+      "rel": 0.918
+     },
+     {
+      "text": " of the National Nuclear Security Administration for several years.",
+      "rel": 0.053
+     },
+     {
+      "text": " efforts led by the Director of the Global Plant Health Initiative. ",
+      "rel": 0.763
+     }
+    ],
+    "quiet": [
+     {
+      "text": " University. He is also the Director for Environmental Studies.",
+      "rel": 0.592
+     },
+     {
+      "text": " in the National Nuclear Security Administration for several years.",
+      "rel": 0.045
+     },
+     {
+      "text": " efforts led by the Director overseeing the Global Plant Health Initiative. ",
+      "rel": 0.423
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " and the teachings of Jesus Christ, which provided a moral framework for the movement. ",
+      "rel": 0.008
+     },
+     {
+      "text": " Caesar was a man of great virtue and strength in his leadership.",
+      "rel": 0.002
+     },
+     {
+      "text": " He was a prince of Novgorod and a defender of the Russian land.",
+      "rel": 0.048
+     }
+    ]
+   }
+  },
+  "L2-n18571m": {
+   "pattern_a0": "The word-piece \"Christ\" when it follows \"Jesus\" in a religious or theological context.",
+   "pattern_a1": "The word \"Christ\" when preceded by \"Jesus\", or the word-piece \"ar\" when it is part of a proper noun (e.g., \"Destarac\", \"Assarhadun\").",
+   "pattern_a2": "The word-piece \"Christ\" when preceded by \"Jesus\", or the word-piece \"ar\" when it is part of a proper noun.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 0.01074,
+    "own_margin": 12.125,
+    "oth_rights": [
+     3,
+     9,
+     3
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 8,
+    "own_p": 0.00042,
+    "own_margin": 11.657,
+    "oth_rights": [
+     2,
+     8,
+     2
+    ]
+   },
+   "written": {
+    "key": "L2-n18571m",
+    "own_holds": [
+     1.0,
+     1.0,
+     0.949
+    ],
+    "fire": [
+     {
+      "text": "The teachings of Jesus Christ spread quickly through the ancient cities of the Roman Empire.",
+      "rel": 0.857
+     },
+     {
+      "text": "Many people traveled to visit the city of Paris during the warm summer months.",
+      "rel": 0.008
+     },
+     {
+      "text": "The brave warrior named Arthur led his knights into the dark forest to fight.",
+      "rel": 0.002
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The teachings of Jesus spread quickly through the ancient cities of the Roman Empire.",
+      "rel": 0.003
+     },
+     {
+      "text": "Many people traveled to visit the city of London during the warm summer months.",
+      "rel": 0.006
+     },
+     {
+      "text": "The brave warrior named Alan led his knights into the dark forest to fight.",
+      "rel": 0.002
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The old clock ticked slowly.\nIt sat on the wall.",
+      "rel": 0.02
+     },
+     {
+      "text": "She opened the heavy door.\nThe room was cold.",
+      "rel": 0.0
+     },
+     {
+      "text": "He read the long book.\nThe story ended.",
+      "rel": 0.001
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L2-n18571m",
+    "own_ends": [
+     0.995,
+     1.0,
+     0.949
+    ],
+    "fire": [
+     {
+      "text": " and the teachings of Jesus Christ, which provided a moral framework for the movement. ",
+      "rel": 0.944
+     },
+     {
+      "text": " Caesar was a man of great virtue and strength in his leadership.",
+      "rel": 0.006
+     },
+     {
+      "text": " He was a prince of Novgorod and a defender of the Russian land.",
+      "rel": 0.017
+     }
+    ],
+    "quiet": [
+     {
+      "text": " and the teachings of the prophets, which provided a moral framework for the movement. ",
+      "rel": 0.013
+     },
+     {
+      "text": " Louis was a man of great virtue and strength in his leadership.",
+      "rel": 0.002
+     },
+     {
+      "text": " He was a prince of Novgorod and a defender of the local land.",
+      "rel": 0.017
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " is a place where he shares his art.",
+      "rel": 0.005
+     },
+     {
+      "text": " source for larger predators.",
+      "rel": -0.0
+     },
+     {
+      "text": " handled by the same officials. ",
+      "rel": 0.004
+     }
+    ]
+   }
+  }
+ }
+}

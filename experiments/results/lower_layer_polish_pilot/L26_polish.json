@@ -1,0 +1,1813 @@
+{
+ "layer": 26,
+ "exploratory": true,
+ "registered": false,
+ "gates_nothing": true,
+ "n_faces": 24,
+ "ctx_before": 160,
+ "min_rel": 0.5,
+ "reused_pilot_faces": true,
+ "face_keys": [
+  "L26-n338m",
+  "L26-n1429p",
+  "L26-n2785p",
+  "L26-n4151m",
+  "L26-n5640m",
+  "L26-n5719p",
+  "L26-n6539p",
+  "L26-n6677m",
+  "L26-n6740m",
+  "L26-n6850p",
+  "L26-n10197m",
+  "L26-n10667m",
+  "L26-n11746m",
+  "L26-n13060m",
+  "L26-n13120p",
+  "L26-n13268m",
+  "L26-n14438m",
+  "L26-n15464p",
+  "L26-n16484p",
+  "L26-n16848p",
+  "L26-n19259p",
+  "L26-n19291p",
+  "L26-n19780m",
+  "L26-n21458m"
+ ],
+ "timings": {
+  "fit_neg_gpu_s": 20.56,
+  "auth_a0_s": 94.55,
+  "auth_a1_s": 75.54,
+  "test_quiet_gpu_s": 119.87,
+  "judge_a0_4c_s": 261.62,
+  "judge_a1_4c_s": 256.08,
+  "causal_s": 392.7,
+  "layer_total_s": 1221.8
+ },
+ "judge": {
+  "A0_ctx_4c": {
+   "n_choices": 4,
+   "items": 230,
+   "own_share": 0.4391,
+   "other_shares": [
+    0.3217,
+    0.2391,
+    0.2348
+   ],
+   "mean_other_share": 0.2652,
+   "own_minus_other": 0.1739,
+   "own_binom_p": 3.369e-10,
+   "wilcoxon_acc_p": 0.000186,
+   "own_median_mass": 0.9997,
+   "pooled_median_mass": 0.9722,
+   "faces_ge8": 23,
+   "p05_count": 7,
+   "p05_rate": 0.3043,
+   "q10_count": 7,
+   "q10_rate": 0.3043,
+   "q05_count": 4,
+   "q05_rate": 0.1739,
+   "other_p05_counts": [
+    2,
+    1,
+    1
+   ],
+   "other_p05_rate": 0.058,
+   "margin_auc": 0.8003,
+   "margin_mw_p": 5.743e-06,
+   "margin_fdp05_count": 8,
+   "margin_fdp05_rate": 0.3333,
+   "margin_fdp10_count": 12,
+   "margin_fdp10_rate": 0.5,
+   "same_token_item_frac": 0.887
+  },
+  "A0_ctx_4c_strict": {
+   "n_choices": 4,
+   "items": 204,
+   "own_share": 0.402,
+   "other_shares": [
+    0.3333,
+    0.2402,
+    0.25
+   ],
+   "mean_other_share": 0.2745,
+   "own_minus_other": 0.1275,
+   "own_binom_p": 1.332e-06,
+   "wilcoxon_acc_p": 0.003464,
+   "own_median_mass": 0.9997,
+   "pooled_median_mass": 0.9644,
+   "faces_ge8": 20,
+   "p05_count": 5,
+   "p05_rate": 0.25,
+   "q10_count": 5,
+   "q10_rate": 0.25,
+   "q05_count": 3,
+   "q05_rate": 0.15,
+   "other_p05_counts": [
+    2,
+    1,
+    1
+   ],
+   "other_p05_rate": 0.0667,
+   "margin_auc": 0.6834,
+   "margin_mw_p": 0.003703,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 6,
+   "margin_fdp10_rate": 0.25
+  },
+  "A0_ctx_4c_audit": {
+   "p0_emp": 0.2652,
+   "emp_q10_rate": 0.3043,
+   "emp_q05_rate": 0.1739,
+   "other_q10_counts": [
+    0,
+    0,
+    0
+   ],
+   "other_q05_counts": [
+    0,
+    0,
+    0
+   ],
+   "acc_fdp05_rate": 0.0,
+   "acc_fdp10_rate": 0.1739
+  },
+  "A1_clean_4c": {
+   "n_choices": 4,
+   "items": 230,
+   "own_share": 0.4304,
+   "other_shares": [
+    0.3087,
+    0.287,
+    0.2957
+   ],
+   "mean_other_share": 0.2971,
+   "own_minus_other": 0.1333,
+   "own_binom_p": 1.844e-09,
+   "wilcoxon_acc_p": 0.006776,
+   "own_median_mass": 0.9999,
+   "pooled_median_mass": 0.9994,
+   "faces_ge8": 23,
+   "p05_count": 7,
+   "p05_rate": 0.3043,
+   "q10_count": 6,
+   "q10_rate": 0.2609,
+   "q05_count": 5,
+   "q05_rate": 0.2174,
+   "other_p05_counts": [
+    0,
+    2,
+    2
+   ],
+   "other_p05_rate": 0.058,
+   "margin_auc": 0.651,
+   "margin_mw_p": 0.01376,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 6,
+   "margin_fdp10_rate": 0.25,
+   "same_token_item_frac": 0.887
+  },
+  "A1_clean_4c_strict": {
+   "n_choices": 4,
+   "items": 204,
+   "own_share": 0.4069,
+   "other_shares": [
+    0.3088,
+    0.3039,
+    0.299
+   ],
+   "mean_other_share": 0.3039,
+   "own_minus_other": 0.1029,
+   "own_binom_p": 6.413e-07,
+   "wilcoxon_acc_p": 0.01558,
+   "own_median_mass": 0.9999,
+   "pooled_median_mass": 0.9994,
+   "faces_ge8": 20,
+   "p05_count": 7,
+   "p05_rate": 0.35,
+   "q10_count": 5,
+   "q10_rate": 0.25,
+   "q05_count": 4,
+   "q05_rate": 0.2,
+   "other_p05_counts": [
+    1,
+    2,
+    2
+   ],
+   "other_p05_rate": 0.0833,
+   "margin_auc": 0.5752,
+   "margin_mw_p": 0.1366,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 5,
+   "margin_fdp10_rate": 0.2083
+  },
+  "A1_clean_4c_audit": {
+   "p0_emp": 0.2971,
+   "emp_q10_rate": 0.2174,
+   "emp_q05_rate": 0.2174,
+   "other_q10_counts": [
+    0,
+    0,
+    0
+   ],
+   "other_q05_counts": [
+    0,
+    0,
+    0
+   ],
+   "acc_fdp05_rate": 0.0,
+   "acc_fdp10_rate": 0.2174
+  }
+ },
+ "causality": {
+  "author_used": "A0",
+  "own_holds_ge_05_frac": 0.7917,
+  "own_holds_ge_minrel_frac": 0.7917,
+  "own_holds_mean": 0.5986,
+  "written_long": {
+   "faces": 24,
+   "fire_texts": 48,
+   "fire_rate": 0.0,
+   "quiet_texts": 48,
+   "quiet_fire_rate": 0.0,
+   "other_texts": 48,
+   "other_fire_rate": 0.0,
+   "clean_2of3_0quiet": 0,
+   "clean_2of3_0quiet_rate": 0.0,
+   "clean_1of3_0quiet": 0,
+   "clean_1of3_0quiet_rate": 0.0,
+   "mean_apart": 0.7188,
+   "paired_fire_gt_quiet_rate": 0.6667,
+   "mean_fire_rel": 0.1539,
+   "mean_quiet_rel": 0.0835,
+   "mean_other_rel": 0.0936,
+   "wilcoxon_fire_gt_quiet_p": 0.002915,
+   "lift_fdp05_vs_other_count": 0,
+   "lift_fdp05_vs_other_rate": 0.0,
+   "gen_meta": {
+    "n": 24,
+    "elapsed_s": 385.89,
+    "mean_gen_toks": 353.5,
+    "fallback_n": 0
+   },
+   "cond_4c_q10": {
+    "pass": {
+     "n": 7,
+     "fire_rate": 0.0,
+     "quiet_rate": 0.0,
+     "mean_fire": 0.1816,
+     "mean_quiet": 0.0389,
+     "pair_win": 0.8571
+    },
+    "fail": {
+     "n": 17,
+     "fire_rate": 0.0,
+     "quiet_rate": 0.0,
+     "mean_fire": 0.1424,
+     "mean_quiet": 0.1019,
+     "pair_win": 0.5882
+    }
+   }
+  }
+ },
+ "per_face": {
+  "L26-n338m": {
+   "pattern_a0": "The newline character [[⏎]] occurring at the end of a line of text.",
+   "pattern_a1_clean": "Newlines that function as structural delimiters in formatted lists, tables, or structured data blocks.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -2.514,
+    "oth_rights": [
+     3,
+     3,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -3.331,
+    "oth_rights": [
+     3,
+     3,
+     2
+    ]
+   },
+   "own_holds": [
+    0.658,
+    0.053,
+    0.675
+   ],
+   "causal": {
+    "key": "L26-n338m",
+    "fire": [
+     {
+      "text": "The grocery list was quite long today.\nI need to buy fresh organic milk.\nThen I must find some brown eggs.\nDon't forget the sourdough bread loaf.\nPick up a bag of gala apples.\nGrab a bunch of ripe bananas.\nFinally, get s",
+      "rel": 0.024
+     },
+     {
+      "text": "The recipe requires several key steps.\nFirst, preheat the oven to 350.\nGrease a round cake pan well.\nWhisk the flour and baking powder.\nSlowly stir in the melted butter.\nAdd two large eggs one by one.\nFold in the dark ch",
+      "rel": 0.022
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden retriever bounded across the lush green meadow with an enthusiasm that was truly infectious to everyone watching. He chased a bright red ball through the tall grass, barking joyfully as he leaped over a small ",
+      "rel": 0.073
+     },
+     {
+      "text": "Quantum physics explores the fundamental nature of energy and matter at the smallest possible scales of the universe. Scientists use complex mathematical equations to predict the behavior of subatomic particles like elec",
+      "rel": 0.091
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "def process_data(items):\n    results = []\n    for item in items:\n        if item not in results:\n            results.append(item)\n    return results\n\n# Log output:\n# [INFO] 2023-10-01 12:00:01: Scanning for duplicates...",
+      "rel": 0.114
+     },
+     {
+      "text": "void main() {\n    int x = 10;\n    printf(\"The current value is: %d\\n\", x);\n    \n    // Use SED to clean the log file\n    system(\"sed -i 's/ERROR/WARNING/g' system.log\");\n    \n    if (x > 0) {\n        return 0;\n    }\n}\n\n#",
+      "rel": 0.083
+     }
+    ]
+   }
+  },
+  "L26-n1429p": {
+   "pattern_a0": "Keywords or method calls (such as return, append, printf, duplicates, or SED) occurring within source code or technical logs.",
+   "pattern_a1_clean": "Tokens appearing within an indented block of source code, specifically within function bodies or loop structures.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 3.386,
+    "oth_rights": [
+     4,
+     1,
+     1
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 8,
+    "own_p": 0.00042,
+    "own_margin": 7.325,
+    "oth_rights": [
+     5,
+     1,
+     2
+    ]
+   },
+   "own_holds": [
+    0.965,
+    0.262,
+    0.55
+   ],
+   "causal": {
+    "key": "L26-n1429p",
+    "fire": [
+     {
+      "text": "def process_data(items):\n    results = []\n    for item in items:\n        if item not in results:\n            results.append(item)\n    return results\n\n# Log output:\n# [INFO] 2023-10-01 12:00:01: Scanning for duplicates...",
+      "rel": 0.139
+     },
+     {
+      "text": "void main() {\n    int x = 10;\n    printf(\"The current value is: %d\\n\", x);\n    \n    // Use SED to clean the log file\n    system(\"sed -i 's/ERROR/WARNING/g' system.log\");\n    \n    if (x > 0) {\n        return 0;\n    }\n}\n\n#",
+      "rel": 0.316
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden retriever bounded across the lush green meadow, chasing a bright red ball thrown by its owner. The afternoon sun cast long, warm shadows across the grass as a gentle breeze carried the scent of blooming jasmin",
+      "rel": 0.021
+     },
+     {
+      "text": "The ancient library smelled of old parchment and beeswax. Rows of towering mahogany shelves held thousands of leather-bound volumes, their spines cracked from centuries of careful study. A young scholar sat in the dim li",
+      "rel": 0.031
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The comprehensive list of available resources for the new project will include,\nthe primary documentation, the internal wiki, and the shared drive. It is essential to\ncoordinate the efforts of both,\nthe engineering team ",
+      "rel": 0.031
+     },
+     {
+      "text": "The requirements for the application process are designed to\nbe accessible to both,\ninternational students and local residents. The necessary documents of\nthe application include,\na valid passport, a certified transcript",
+      "rel": 0.048
+     }
+    ]
+   }
+  },
+  "L26-n2785p": {
+   "pattern_a0": "The neuron fires on various common function words and punctuation marks (including \"include\", \"of\", \"to\", \",\", and \"both\") when they appear at the end of a line or as the final token of a text segment.",
+   "pattern_a1_clean": "Tokens appearing at the end of a line or paragraph in a structured, multi-line format, such as a list, a set of instructions, or a bibliography.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -3.644,
+    "oth_rights": [
+     3,
+     1,
+     1
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -1.43,
+    "oth_rights": [
+     4,
+     2,
+     2
+    ]
+   },
+   "own_holds": [
+    1.013,
+    0.051,
+    0.788
+   ],
+   "causal": {
+    "key": "L26-n2785p",
+    "fire": [
+     {
+      "text": "The comprehensive list of available resources for the new project will include,\nthe primary documentation, the internal wiki, and the shared drive. It is essential to\ncoordinate the efforts of both,\nthe engineering team ",
+      "rel": 0.205
+     },
+     {
+      "text": "The requirements for the application process are designed to\nbe accessible to both,\ninternational students and local residents. The necessary documents of\nthe application include,\na valid passport, a certified transcript",
+      "rel": 0.186
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden retriever barked loudly at the mail carrier. Sunlight streamed through the open window while a small cat slept soundly on the rug. Outside, the wind rustled the autumn leaves across the driveway. A blue jay la",
+      "rel": 0.166
+     },
+     {
+      "text": "Deep space telescopes capture images of distant galaxies. These massive structures contain billions of stars and swirling clouds of gas. Astronomers study the light spectra to determine the age of the universe. Gravity b",
+      "rel": 0.032
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The chef carefully measured the ingredients for the cake. He added two cups of flour and a pinch of salt to the bowl. Then, he poured the milk, ensuring the volume reached one quart exactly. He checked the temperature of",
+      "rel": 0.236
+     },
+     {
+      "text": "The scientist recorded the data from the experiment. She noted the mass of the sample was ten grams and the length of the tube was five centimeters. The pressure of the gas reached two atmospheres within the chamber. She",
+      "rel": 0.301
+     }
+    ]
+   }
+  },
+  "L26-n4151m": {
+   "pattern_a0": "Common function words (of, their, the, to) or whitespace that immediately precede a noun or number describing a quantity, amount, or specific measurement.",
+   "pattern_a1_clean": "Tokens appearing in informative, factual, or instructional texts (such as encyclopedias, manuals, and textbooks) that describe quantities, properties, or historical facts.",
+   "bn_a0_4c": {
+    "n": 8,
+    "own_right": 3,
+    "own_p": 0.32146,
+    "own_margin": -1.036,
+    "oth_rights": [
+     4,
+     1,
+     3
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 8,
+    "own_right": 3,
+    "own_p": 0.32146,
+    "own_margin": -1.743,
+    "oth_rights": [
+     2,
+     5,
+     4
+    ]
+   },
+   "own_holds": [
+    0.028,
+    0.437,
+    0.001
+   ],
+   "causal": {
+    "key": "L26-n4151m",
+    "fire": [
+     {
+      "text": "The chef carefully measured the ingredients for the cake. He added two cups of flour and a pinch of salt to the bowl. Then, he poured the milk, ensuring the volume reached one quart exactly. He checked the temperature of",
+      "rel": 0.158
+     },
+     {
+      "text": "The scientist recorded the data from the experiment. She noted the mass of the sample was ten grams and the length of the tube was five centimeters. The pressure of the gas reached two atmospheres within the chamber. She",
+      "rel": 0.036
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The wind howled through the ancient trees while the moon hid behind thick clouds. Everything felt eerie and silent in the deep woods. A lone wolf cried out, echoing across the valley. Shadows danced upon the damp ground ",
+      "rel": 0.017
+     },
+     {
+      "text": "She loved how the colors blended together on the canvas. The brush strokes were bold and expressive, capturing a feeling of pure joy. Art allowed her to escape the mundane reality of daily life. She spent hours painting ",
+      "rel": 0.069
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The structural integrity of the bridge depends upon the distribution of the load across the primary suspension cables. Engineers must account for the oscillation of the deck during high winds to prevent catastrophic fail",
+      "rel": 0.019
+     },
+     {
+      "text": "The synthesis of the compound requires the addition of a catalyst to the aqueous solution under controlled temperatures. Researchers observed the precipitation of a white solid at the bottom of the flask after the reacti",
+      "rel": 0.054
+     }
+    ]
+   }
+  },
+  "L26-n5640m": {
+   "pattern_a0": "Common nouns or function words that serve as the head of a prepositional phrase or the object of a verb in a formal, descriptive, or technical context.",
+   "pattern_a1_clean": "Tokens that appear at the end of a sentence or paragraph, immediately preceding a newline character or the end of a text block.",
+   "bn_a0_4c": {
+    "n": 9,
+    "own_right": 3,
+    "own_p": 0.39932,
+    "own_margin": -1.932,
+    "oth_rights": [
+     3,
+     1,
+     0
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 9,
+    "own_right": 1,
+    "own_p": 0.92492,
+    "own_margin": -6.619,
+    "oth_rights": [
+     1,
+     1,
+     1
+    ]
+   },
+   "own_holds": [
+    0.983,
+    0.974,
+    0.176
+   ],
+   "causal": {
+    "key": "L26-n5640m",
+    "fire": [
+     {
+      "text": "The structural integrity of the bridge depends upon the distribution of the load across the primary suspension cables. Engineers must account for the oscillation of the deck during high winds to prevent catastrophic fail",
+      "rel": 0.042
+     },
+     {
+      "text": "The synthesis of the compound requires the addition of a catalyst to the aqueous solution under controlled temperatures. Researchers observed the precipitation of a white solid at the bottom of the flask after the reacti",
+      "rel": 0.058
+     }
+    ],
+    "quiet": [
+     {
+      "text": "I woke up late and felt totally groggy. My cat was meowing loudly for some food, so I stumbled into the kitchen. I burnt my toast and spilled some orange juice on my favorite shirt. It was just one of those mornings wher",
+      "rel": 0.034
+     },
+     {
+      "text": "Hey! Do you want to go to the movies tonight? I heard that new horror flick is actually pretty scary. We could grab some popcorn and maybe a soda before it starts. Let me know if you are free around seven. I can pick you",
+      "rel": 0.079
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The atmospheric disturbance known as a tropical cyclone is a rotating storm system characterized by a low-pressure center. Such a phenomenon is required to maintain specific sea-surface temperatures to sustain its intens",
+      "rel": 0.057
+     },
+     {
+      "text": "Quantum entanglement is a physical phenomenon that occurs when pairs of particles are generated in a way that their quantum states cannot be described independently. This state is required for the operation of quantum co",
+      "rel": 0.038
+     }
+    ]
+   }
+  },
+  "L26-n5719p": {
+   "pattern_a0": "The neuron fires on common functional words or punctuation (such as [[–]], [[way]], [[required]], [[concerned]], [[s]], [[disturbance]], and [[and]]) when they appear in formal, encyclopedic, or technical descriptions, particularly within Wikipedia-style summaries or scientific definitions.",
+   "pattern_a1_clean": "Tokens appearing in encyclopedic or informational summaries, particularly within definitions, descriptive lists, or factual overviews.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.01973,
+    "own_margin": 4.306,
+    "oth_rights": [
+     4,
+     4,
+     4
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.01973,
+    "own_margin": 5.216,
+    "oth_rights": [
+     4,
+     4,
+     5
+    ]
+   },
+   "own_holds": [
+    0.767,
+    0.767,
+    0.669
+   ],
+   "causal": {
+    "key": "L26-n5719p",
+    "fire": [
+     {
+      "text": "The atmospheric disturbance known as a tropical cyclone is a rotating storm system characterized by a low-pressure center. Such a phenomenon is required to maintain specific sea-surface temperatures to sustain its intens",
+      "rel": 0.211
+     },
+     {
+      "text": "Quantum entanglement is a physical phenomenon that occurs when pairs of particles are generated in a way that their quantum states cannot be described independently. This state is required for the operation of quantum co",
+      "rel": 0.368
+     }
+    ],
+    "quiet": [
+     {
+      "text": "I woke up early today and felt the cool breeze on my face. The coffee smelled wonderful, filling the small kitchen with a rich aroma that woke me up instantly. I spent the morning reading a novel about a lost city in the",
+      "rel": 0.028
+     },
+     {
+      "text": "Hey, do you want to go to the movies later tonight? I heard that new horror film is actually pretty scary, but I might be too frightened to watch it alone. Maybe we could grab some pizza first and then head over to the t",
+      "rel": 0.035
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "To maintain the integrity of the ancient frescoes, conservators must act to prevent moisture from seeping through the limestone walls. They implement strict climate controls to avoid the risk of mold growth, which could ",
+      "rel": 0.06
+     },
+     {
+      "text": "The engineering team worked tirelessly to avoid a catastrophic failure of the bridge supports during the storm. They installed reinforced bracing to prevent the structure from buckling under the extreme wind loads. To en",
+      "rel": 0.013
+     }
+    ]
+   }
+  },
+  "L26-n6539p": {
+   "pattern_a0": "Verbs or word-pieces that introduce a goal or a negative outcome to be managed, specifically when used in the context of preventing, avoiding, or ensuring against damage, risk, or deterioration.",
+   "pattern_a1_clean": "Verbs or modifiers used in the context of preventing, avoiding, or mitigating negative outcomes, damage, or risks.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 7.328,
+    "oth_rights": [
+     2,
+     2,
+     4
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 8.215,
+    "oth_rights": [
+     1,
+     3,
+     5
+    ]
+   },
+   "own_holds": [
+    0.525,
+    0.587,
+    0.226
+   ],
+   "causal": {
+    "key": "L26-n6539p",
+    "fire": [
+     {
+      "text": "To maintain the integrity of the ancient frescoes, conservators must act to prevent moisture from seeping through the limestone walls. They implement strict climate controls to avoid the risk of mold growth, which could ",
+      "rel": 0.166
+     },
+     {
+      "text": "The engineering team worked tirelessly to avoid a catastrophic failure of the bridge supports during the storm. They installed reinforced bracing to prevent the structure from buckling under the extreme wind loads. To en",
+      "rel": 0.122
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden retriever bounded through the tall grass, chasing a bright red ball thrown by its owner. It leaped with joy, feeling the warm summer breeze against its fur as it sprinted across the meadow. After retrieving th",
+      "rel": 0.023
+     },
+     {
+      "text": "Chef Julian carefully plated the seared scallops, drizzling a lemon-butter sauce around the edges of the white ceramic dish. He added a sprig of fresh parsley for color and a pinch of smoked paprika for a subtle heat. Th",
+      "rel": 0.04
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The research team spent months analyzing the volatile chemical reactions within the vacuum chamber. They encountered numerous setbacks with the sensor calibration and the cooling system. So, the final report emphasizes t",
+      "rel": 0.037
+     },
+     {
+      "text": "The city council debated the new zoning laws for several hours on Tuesday night. Many residents expressed concerns about the increase in high-rise developments and traffic congestion. Stay focused on the long-term goals,",
+      "rel": 0.033
+     }
+    ]
+   }
+  },
+  "L26-n6677m": {
+   "pattern_a0": "Common function words (such as \"So\", \"stay\", \"team\", \"From\", \"simplifies\", \"too\", \"was\", \"why\") that appear at the beginning of a sentence or clause to transition into a concluding thought, a summary, or a result.",
+   "pattern_a1_clean": "Tokens that introduce or conclude a summary, a concluding thought, or a transition to a final point in a reflective or instructional narrative.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": 0.807,
+    "oth_rights": [
+     4,
+     1,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -2.606,
+    "oth_rights": [
+     3,
+     4,
+     3
+    ]
+   },
+   "own_holds": [
+    0.884,
+    0.799,
+    0.741
+   ],
+   "causal": {
+    "key": "L26-n6677m",
+    "fire": [
+     {
+      "text": "The research team spent months analyzing the volatile chemical reactions within the vacuum chamber. They encountered numerous setbacks with the sensor calibration and the cooling system. So, the final report emphasizes t",
+      "rel": 0.167
+     },
+     {
+      "text": "The city council debated the new zoning laws for several hours on Tuesday night. Many residents expressed concerns about the increase in high-rise developments and traffic congestion. Stay focused on the long-term goals,",
+      "rel": 0.118
+     }
+    ],
+    "quiet": [
+     {
+      "text": "A small red fox leaped over the fallen log in the middle of the forest. The autumn leaves crunched under its paws as it searched for field mice. Cold wind blew through the pine needles. The sun dipped below the horizon, ",
+      "rel": 0.387
+     },
+     {
+      "text": "The ancient library contained thousands of leather-bound volumes on astronomy. Dust motes danced in the shafts of light filtering through the high windows. A scholar read a passage about the movement of Jupiter. He noted",
+      "rel": 0.145
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "Yes, I can certainly help you organize your upcoming trip to Tokyo. To start, we should look at the best neighborhoods for your hotel, such as Shinjuku or Shibuya, depending on whether you prefer nightlife or shopping. I",
+      "rel": 0.136
+     },
+     {
+      "text": "Of course, the primary difference between a solar eclipse and a lunar eclipse lies in the alignment of the celestial bodies. During a solar eclipse, the moon passes directly between the Earth and the sun, blocking the su",
+      "rel": 0.215
+     }
+    ]
+   }
+  },
+  "L26-n6740m": {
+   "pattern_a0": "The first word-piece of a model's response, typically an affirmative or introductory word like \"Yes,\" \"Sure,\" \"It,\" or \"Of,\" used to begin a helpful answer.",
+   "pattern_a1_clean": "Tokens that start a model's response, particularly those initiating a helpful, affirmative, or structured answer to a user's request.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.01973,
+    "own_margin": 3.618,
+    "oth_rights": [
+     1,
+     2,
+     4
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 6.607,
+    "oth_rights": [
+     5,
+     2,
+     3
+    ]
+   },
+   "own_holds": [
+    0.971,
+    0.777,
+    0.762
+   ],
+   "causal": {
+    "key": "L26-n6740m",
+    "fire": [
+     {
+      "text": "Yes, I can certainly help you organize your upcoming trip to Tokyo. To start, we should look at the best neighborhoods for your hotel, such as Shinjuku or Shibuya, depending on whether you prefer nightlife or shopping. I",
+      "rel": 0.097
+     },
+     {
+      "text": "Of course, the primary difference between a solar eclipse and a lunar eclipse lies in the alignment of the celestial bodies. During a solar eclipse, the moon passes directly between the Earth and the sun, blocking the su",
+      "rel": 0.066
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The old oak tree stood silently at the edge of the cliff, its gnarled branches reaching toward the gray sky. A cold wind whipped through the valley, carrying the scent of salt and damp earth. Below, the crashing waves er",
+      "rel": 0.026
+     },
+     {
+      "text": "Deep within the archives of the royal library, the scholar discovered a leather-bound journal from the fourteenth century. The ink had faded to a pale brown, but the calligraphy remained elegant and precise. Each page de",
+      "rel": 0.046
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The ancient oak tree, which stood at the edge of the cliff, can withstand the fiercest winter storms. Its gnarled branches, reaching toward the gray sky, to capture the fading light, create a haunting silhouette. The hea",
+      "rel": 0.05
+     },
+     {
+      "text": "A seasoned diplomat, known for his tact, can navigate the most complex political waters. The secret treaty, signed in the dead of night, to ensure a lasting peace, remains hidden from the public. This particular strategy",
+      "rel": 0.027
+     }
+    ]
+   }
+  },
+  "L26-n6850p": {
+   "pattern_a0": "The word-pieces [[to]], [[can]], [[-]], [[the]], [[other]], or [[that]] when they function as the start of a predicate or a modifying phrase following a descriptive subject or noun phrase.",
+   "pattern_a1_clean": "Tokens appearing in instructional, explanatory, or descriptive lists and guides, particularly within numbered or bulleted sections.",
+   "bn_a0_4c": {
+    "n": 9,
+    "own_right": 3,
+    "own_p": 0.39932,
+    "own_margin": -1.4,
+    "oth_rights": [
+     2,
+     1,
+     5
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 9,
+    "own_right": 5,
+    "own_p": 0.04893,
+    "own_margin": 0.925,
+    "oth_rights": [
+     1,
+     5,
+     6
+    ]
+   },
+   "own_holds": [
+    0.001,
+    0.032,
+    -0.011
+   ],
+   "causal": {
+    "key": "L26-n6850p",
+    "fire": [
+     {
+      "text": "The ancient oak tree, which stood at the edge of the cliff, can withstand the fiercest winter storms. Its gnarled branches, reaching toward the gray sky, to capture the fading light, create a haunting silhouette. The hea",
+      "rel": 0.013
+     },
+     {
+      "text": "A seasoned diplomat, known for his tact, can navigate the most complex political waters. The secret treaty, signed in the dead of night, to ensure a lasting peace, remains hidden from the public. This particular strategy",
+      "rel": 0.014
+     }
+    ],
+    "quiet": [
+     {
+      "text": "Birds fly south during winter. They migrate in large flocks across the ocean. Warm weather attracts many species to tropical islands. Sunlight provides energy for the plants. Rain falls softly on the green grass. Small i",
+      "rel": 0.008
+     },
+     {
+      "text": "Mathematics involves numbers and logic. Equations solve problems quickly. Geometry studies shapes and angles. Algebra uses variables for unknown values. Calculus examines rates of change. Statistics analyze data sets. Lo",
+      "rel": 0.006
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The inventory list includes several items:\nA heavy-duty crate, which is for\nThe shipping department, and a\nSmall plastic bin, which is for\nThe storage room, and a\nLarge metal rack, which is for\nThe loading dock, and a\nWo",
+      "rel": 0.048
+     },
+     {
+      "text": "Please review the following requirements:\nThe user must be over,\nThe age of eighteen, and\nThe account must be in,\nThe active state, and\nThe payment must be made\nIn the currency of,\nThe local region, and\nThe shipping addr",
+      "rel": 0.161
+     }
+    ]
+   }
+  },
+  "L26-n10197m": {
+   "pattern_a0": "The marked word-pieces are common function words or short tokens appearing at the end of a line or as the final word of a sentence/phrase in a list or structured text.",
+   "pattern_a1_clean": "Tokens appearing immediately after a newline character or a carriage return.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -0.643,
+    "oth_rights": [
+     6,
+     0,
+     3
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.07813,
+    "own_margin": 1.816,
+    "oth_rights": [
+     3,
+     1,
+     1
+    ]
+   },
+   "own_holds": [
+    0.991,
+    0.93,
+    0.665
+   ],
+   "causal": {
+    "key": "L26-n10197m",
+    "fire": [
+     {
+      "text": "The inventory list includes several items:\nA heavy-duty crate, which is for\nThe shipping department, and a\nSmall plastic bin, which is for\nThe storage room, and a\nLarge metal rack, which is for\nThe loading dock, and a\nWo",
+      "rel": 0.142
+     },
+     {
+      "text": "Please review the following requirements:\nThe user must be over,\nThe age of eighteen, and\nThe account must be in,\nThe active state, and\nThe payment must be made\nIn the currency of,\nThe local region, and\nThe shipping addr",
+      "rel": 0.208
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden retriever bounded across the lush green meadow with an enthusiasm that was truly infectious. Its long ears flapped wildly in the wind while it chased a bright red ball thrown by its owner. Every leap was fille",
+      "rel": 0.277
+     },
+     {
+      "text": "Quantum physics explores the fundamental nature of matter and energy on an incredibly small scale. Scientists study how subatomic particles behave in ways that often defy classical intuition. Entanglement allows two part",
+      "rel": 0.051
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "Color palettes are essential for creating a cohesive visual identity in modern graphic design. By selecting a primary hue and complementary accents, designers can evoke specific emotions in their audience. The balance be",
+      "rel": 0.036
+     },
+     {
+      "text": "Layout principles dictate how information is organized on a printed page or a digital screen. Proper use of white space prevents the reader from feeling overwhelmed by too much data at once. By establishing a clear visua",
+      "rel": 0.054
+     }
+    ]
+   }
+  },
+  "L26-n10667m": {
+   "pattern_a0": "The neuron fires on various word-pieces (including \"Color\", \"s\", \"1\", \"ples\", \"the\", \"layout\") when they appear as the first word or token of a new paragraph or a distinct section of text.",
+   "pattern_a1_clean": "Tokens appearing immediately before a digit or a proper noun that begins a specific title, name, or numerical identifier.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": 0.961,
+    "oth_rights": [
+     2,
+     4,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -3.925,
+    "oth_rights": [
+     2,
+     3,
+     3
+    ]
+   },
+   "own_holds": [
+    0.011,
+    -0.097,
+    -0.008
+   ],
+   "causal": {
+    "key": "L26-n10667m",
+    "fire": [
+     {
+      "text": "Color palettes are essential for creating a cohesive visual identity in modern graphic design. By selecting a primary hue and complementary accents, designers can evoke specific emotions in their audience. The balance be",
+      "rel": 0.029
+     },
+     {
+      "text": "Layout principles dictate how information is organized on a printed page or a digital screen. Proper use of white space prevents the reader from feeling overwhelmed by too much data at once. By establishing a clear visua",
+      "rel": 0.016
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The mountain air felt crisp and cold as the hikers ascended the steep trail. Every step required a deep breath, and the sound of crunching gravel echoed through the silent valley. They watched a golden eagle soar high ab",
+      "rel": 0.017
+     },
+     {
+      "text": "Cooking a perfect risotto requires patience and a steady hand with the wooden spoon. You must add the warm broth one ladle at a time, stirring constantly to release the starches from the rice. A splash of white wine adds",
+      "rel": 0.052
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The crowd erupted in a deafening roar as the striker hit the ball! It soared through the air with incredible precision. The goalkeeper dove desperately to the left, but he was far too slow! The stadium shook with the she",
+      "rel": 0.023
+     },
+     {
+      "text": "You simply cannot believe the view from the summit of the mountain! The clouds drifted lazily beneath the jagged peaks. The air felt crisp and biting against my skin! I stood there in total silence for several minutes. I",
+      "rel": 0.038
+     }
+    ]
+   }
+  },
+  "L26-n11746m": {
+   "pattern_a0": "The exclamation mark [[!]] acting as a sentence-final punctuation mark that concludes a complete thought or statement before a new sentence begins.",
+   "pattern_a1_clean": "Exclamation points that end a sentence in a formal or instructional tone, typically preceding a new sentence starting with a capitalized word.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.07813,
+    "own_margin": -0.239,
+    "oth_rights": [
+     4,
+     2,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 1,
+    "own_p": 0.94369,
+    "own_margin": -6.203,
+    "oth_rights": [
+     4,
+     3,
+     2
+    ]
+   },
+   "own_holds": [
+    0.921,
+    0.73,
+    0.688
+   ],
+   "causal": {
+    "key": "L26-n11746m",
+    "fire": [
+     {
+      "text": "The crowd erupted in a deafening roar as the striker hit the ball! It soared through the air with incredible precision. The goalkeeper dove desperately to the left, but he was far too slow! The stadium shook with the she",
+      "rel": 0.209
+     },
+     {
+      "text": "You simply cannot believe the view from the summit of the mountain! The clouds drifted lazily beneath the jagged peaks. The air felt crisp and biting against my skin! I stood there in total silence for several minutes. I",
+      "rel": 0.351
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The old library smelled of parchment and dust. Rows of leather-bound books lined the mahogany shelves, stretching up toward the vaulted ceiling. A single lamp cast a soft glow over the reading table. The silence was heav",
+      "rel": 0.015
+     },
+     {
+      "text": "The river flowed steadily toward the distant ocean. Small fish darted between the smooth stones on the riverbed. Willow trees leaned over the water, their long branches brushing the surface. A gentle breeze carried the s",
+      "rel": 0.016
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The ancient oak tree stands tall above the valley. Its gnarled branches reach toward the gray sky. A sudden wind blows through the leaves, and the heavy rain falls upon the soil. The small birds seek shelter in the hollo",
+      "rel": 0.02
+     },
+     {
+      "text": "The silver airplane glides smoothly over the ocean. The pilot checks the instruments carefully. A bright light flashes on the dashboard, and the crew prepares for landing. The passengers wait in silence. The landing gear",
+      "rel": 0.014
+     }
+    ]
+   }
+  },
+  "L26-n13060m": {
+   "pattern_a0": "The marked word-pieces are common verbs or function words that serve as the main predicate or start a new clause immediately following a noun phrase acting as the subject.",
+   "pattern_a1_clean": "The neuron fires on common verbs and function words that introduce the main predicate or a key descriptive clause at the start of a new sentence or paragraph.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.07813,
+    "own_margin": 1.704,
+    "oth_rights": [
+     5,
+     2,
+     4
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": 0.584,
+    "oth_rights": [
+     5,
+     4,
+     3
+    ]
+   },
+   "own_holds": [
+    0.832,
+    0.504,
+    0.783
+   ],
+   "causal": {
+    "key": "L26-n13060m",
+    "fire": [
+     {
+      "text": "The ancient oak tree stands tall above the valley. Its gnarled branches reach toward the gray sky. A sudden wind blows through the leaves, and the heavy rain falls upon the soil. The small birds seek shelter in the hollo",
+      "rel": 0.19
+     },
+     {
+      "text": "The silver airplane glides smoothly over the ocean. The pilot checks the instruments carefully. A bright light flashes on the dashboard, and the crew prepares for landing. The passengers wait in silence. The landing gear",
+      "rel": 0.102
+     }
+    ],
+    "quiet": [
+     {
+      "text": "Deep blue oceans and vast sandy deserts. Golden sunlight on a warm summer afternoon. Quiet moments of reflection during a long walk. Soft whispers of wind through a field of wildflowers. Bright red apples and sweet green",
+      "rel": 0.174
+     },
+     {
+      "text": "Cold winter nights and frozen lakes. Heavy wool blankets and warm flickering fireplaces. A small wooden cottage in the middle of a snowy mountain range. Dark velvet curtains and polished mahogany furniture. Rare gemstone",
+      "rel": 0.11
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The talented architect presented a bold vision for the new city center. He faced a difficult task, but his light touch with the materials made the space feel open. The exciting project promised a fun atmosphere for visit",
+      "rel": 0.059
+     },
+     {
+      "text": "A bold strategy is often required to solve a difficult problem in business. The talented team worked through a short week to deliver a crucial report to the investors. They found the process exciting and fun, despite the",
+      "rel": 0.16
+     }
+    ]
+   }
+  },
+  "L26-n13120p": {
+   "pattern_a0": "Adjectives that describe a positive or challenging quality (e.g., [[talented]], [[bold]], [[difficult]], [[light]], [[fun]], [[exciting]], [[short]], [[crucial]]) when they function as a modifier immediately preceding a noun.",
+   "pattern_a1_clean": "Adjectives used as descriptive modifiers in a positive or evaluative sense, particularly when describing creative works, artistic qualities, or experiential attributes.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": 0.612,
+    "oth_rights": [
+     1,
+     2,
+     1
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.07813,
+    "own_margin": 0.58,
+    "oth_rights": [
+     1,
+     1,
+     1
+    ]
+   },
+   "own_holds": [
+    0.929,
+    0.929,
+    0.835
+   ],
+   "causal": {
+    "key": "L26-n13120p",
+    "fire": [
+     {
+      "text": "The talented architect presented a bold vision for the new city center. He faced a difficult task, but his light touch with the materials made the space feel open. The exciting project promised a fun atmosphere for visit",
+      "rel": 0.284
+     },
+     {
+      "text": "A bold strategy is often required to solve a difficult problem in business. The talented team worked through a short week to deliver a crucial report to the investors. They found the process exciting and fun, despite the",
+      "rel": 0.42
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The rain fell steadily across the gray pavement. Water flowed into the drains while the wind blew through the empty streets. A dog barked in the distance, echoing against the brick walls of the alley. Everything felt sti",
+      "rel": 0.312
+     },
+     {
+      "text": "He walked toward the river and sat on the grass. The water moved slowly past the rocks. He watched the birds fly high in the sky. A leaf fell from the tree and landed on his shoe. He stood up and walked back to the house",
+      "rel": 0.034
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The architect considered the modern glass facade, but he chose stone instead. He wondered if the budget would allow for a marble foyer, or perhaps a limestone one? The blueprints required a specific type of sealant, and.",
+      "rel": 0.044
+     },
+     {
+      "text": "The chef reached for the salt, but he grabbed the sugar instead. Was the sauce too acidic, or was it just a? He tasted the reduction slowly, and. He wondered if the guests would notice the lack of cream, if. The kitchen ",
+      "rel": 0.043
+     }
+    ]
+   }
+  },
+  "L26-n13268m": {
+   "pattern_a0": "Common function words (including [[instead]], [[?]], [[,]], [[if]], [[a]], and [[and]]) that appear at the end of a sentence or clause, immediately preceding a line break or a transition to a new thought.",
+   "pattern_a1_clean": "Common function words (conjunctions, prepositions, or punctuation) that introduce or precede a clause providing a qualifying, contrasting, or explanatory detail in an advice-oriented or instructional text.",
+   "bn_a0_4c": {
+    "n": 9,
+    "own_right": 0,
+    "own_p": 1.0,
+    "own_margin": -3.504,
+    "oth_rights": [
+     2,
+     3,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 9,
+    "own_right": 3,
+    "own_p": 0.39932,
+    "own_margin": -2.703,
+    "oth_rights": [
+     1,
+     3,
+     2
+    ]
+   },
+   "own_holds": [
+    0.871,
+    0.823,
+    0.664
+   ],
+   "causal": {
+    "key": "L26-n13268m",
+    "fire": [
+     {
+      "text": "The architect considered the modern glass facade, but he chose stone instead. He wondered if the budget would allow for a marble foyer, or perhaps a limestone one? The blueprints required a specific type of sealant, and.",
+      "rel": 0.06
+     },
+     {
+      "text": "The chef reached for the salt, but he grabbed the sugar instead. Was the sauce too acidic, or was it just a? He tasted the reduction slowly, and. He wondered if the guests would notice the lack of cream, if. The kitchen ",
+      "rel": 0.046
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The mountain air felt crisp and cold against his skin. He walked slowly up the winding trail toward the summit. Every step required significant effort because the incline was steep. He watched a golden eagle soar high ab",
+      "rel": 0.042
+     },
+     {
+      "text": "The old library smelled of parchment and ancient dust. Rows of leather-bound books lined the mahogany shelves from floor to ceiling. A young student sat in the corner reading a heavy tome about medieval history. She took",
+      "rel": 0.048
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The intricate network of the human brain operates like a sprawling metropolis at midnight. Electrical impulses surge through the axons just as traffic flows through neon-lit arteries, carrying vital information to distan",
+      "rel": 0.046
+     },
+     {
+      "text": "Learning a new language is often like navigating a dense fog without a map. At first, the grammar rules feel just as elusive as a ghost in a mirror, slipping away the moment you think you have grasped them. However, with",
+      "rel": 0.052
+     }
+    ]
+   }
+  },
+  "L26-n14438m": {
+   "pattern_a0": "The marked word-piece occurs as the object of a comparison using \"like\" or \"just as,\" typically when drawing an analogy between two different concepts.",
+   "pattern_a1_clean": "Common nouns used as the object of a comparison, typically following \"like\" or \"as.\"",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 8,
+    "own_p": 0.00042,
+    "own_margin": 9.878,
+    "oth_rights": [
+     4,
+     2,
+     0
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 8,
+    "own_p": 0.00042,
+    "own_margin": 7.38,
+    "oth_rights": [
+     3,
+     3,
+     1
+    ]
+   },
+   "own_holds": [
+    0.772,
+    0.665,
+    0.796
+   ],
+   "causal": {
+    "key": "L26-n14438m",
+    "fire": [
+     {
+      "text": "The intricate network of the human brain operates like a sprawling metropolis at midnight. Electrical impulses surge through the axons just as traffic flows through neon-lit arteries, carrying vital information to distan",
+      "rel": 0.054
+     },
+     {
+      "text": "Learning a new language is often like navigating a dense fog without a map. At first, the grammar rules feel just as elusive as a ghost in a mirror, slipping away the moment you think you have grasped them. However, with",
+      "rel": 0.096
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The old library smelled of vanilla and decaying parchment. Heavy oak tables occupied the center of the room, while towering shelves reached toward the vaulted ceiling. A young student sat in the corner, scribbling notes ",
+      "rel": 0.017
+     },
+     {
+      "text": "The chef prepared the signature dish with meticulous care. He chopped the carrots into perfect cubes and sautéed them in brown butter over medium heat. After adding the deglazed wine, he simmered the sauce until it reach",
+      "rel": 0.026
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The chef prepared a complex feast for the guests. And he ensured every detail was perfect. The appetizers were served first. A small platter of olives sat in the center. The main course followed shortly after. And it fea",
+      "rel": 0.018
+     },
+     {
+      "text": "The project requirements were listed clearly. And the team began working immediately. The first phase involved research. A detailed report was drafted by Friday. The second phase focused on design. And the architects cre",
+      "rel": 0.026
+     }
+    ]
+   }
+  },
+  "L26-n15464p": {
+   "pattern_a0": "The word-pieces \"and\", \"the\", or \"a\" when they function as the first word of a new sentence or list item following a line break or a period.",
+   "pattern_a1_clean": "Common function words (and, the, a) that immediately precede a noun or noun phrase introducing a specific name, title, or categorized list item.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -0.834,
+    "oth_rights": [
+     2,
+     5,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -4.115,
+    "oth_rights": [
+     3,
+     4,
+     3
+    ]
+   },
+   "own_holds": [
+    0.62,
+    0.712,
+    0.568
+   ],
+   "causal": {
+    "key": "L26-n15464p",
+    "fire": [
+     {
+      "text": "The chef prepared a complex feast for the guests. And he ensured every detail was perfect. The appetizers were served first. A small platter of olives sat in the center. The main course followed shortly after. And it fea",
+      "rel": 0.031
+     },
+     {
+      "text": "The project requirements were listed clearly. And the team began working immediately. The first phase involved research. A detailed report was drafted by Friday. The second phase focused on design. And the architects cre",
+      "rel": 0.06
+     }
+    ],
+    "quiet": [
+     {
+      "text": "Bright stars twinkled across the midnight sky. Cold winds blew through the silent valley. Heavy snow fell slowly upon the frozen ground. Small animals hid inside deep burrows. Moonlight illuminated the jagged peaks of th",
+      "rel": 0.041
+     },
+     {
+      "text": "Modern technology changes rapidly every single year. New devices emerge from innovative labs. Software updates improve existing systems. Fast processors handle complex calculations. Digital networks connect people across",
+      "rel": 0.063
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The modern kitchen is filled with specialized tools designed for efficiency. A high-speed blender makes smoothies, while a cast-iron skillet sears steaks perfectly. For baking, a silicone mat prevents sticking, and a dig",
+      "rel": 0.065
+     },
+     {
+      "text": "The computer architecture consists of several critical modules working in tandem. The central processing unit handles logic, while the random access memory stores temporary data. For long-term storage, a solid-state driv",
+      "rel": 0.051
+     }
+    ]
+   }
+  },
+  "L26-n16484p": {
+   "pattern_a0": "The marked word-pieces occur as the first word of a noun phrase describing a specific type, category, or component of a larger system (e.g., \"creative writing,\" \"hook-and-loop,\" \"stew meat\").",
+   "pattern_a1_clean": "Tokens appearing within structured, instructional, or list-based content, such as bulleted examples, numbered guides, recipes, or technical documentation.",
+   "bn_a0_4c": {
+    "n": 6,
+    "own_right": 3,
+    "own_p": 0.16943,
+    "own_margin": 3.874,
+    "oth_rights": [
+     1,
+     2,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 6,
+    "own_right": 2,
+    "own_p": 0.46606,
+    "own_margin": -6.4,
+    "oth_rights": [
+     0,
+     1,
+     2
+    ]
+   },
+   "own_holds": [
+    -0.295,
+    0.636,
+    0.919
+   ],
+   "causal": {
+    "key": "L26-n16484p",
+    "fire": [
+     {
+      "text": "The modern kitchen is filled with specialized tools designed for efficiency. A high-speed blender makes smoothies, while a cast-iron skillet sears steaks perfectly. For baking, a silicone mat prevents sticking, and a dig",
+      "rel": 0.151
+     },
+     {
+      "text": "The computer architecture consists of several critical modules working in tandem. The central processing unit handles logic, while the random access memory stores temporary data. For long-term storage, a solid-state driv",
+      "rel": 0.209
+     }
+    ],
+    "quiet": [
+     {
+      "text": "He walked slowly through the park during the autumn afternoon. The wind blew softly, and he felt a sense of peace. He wondered if he should go home or stay a bit longer. Everything seemed quiet and still around him. He w",
+      "rel": 0.147
+     },
+     {
+      "text": "She decided that she would travel to Italy next summer. She wanted to see the old ruins and eat some pasta. Her friend had gone there last year and loved every single moment of the trip. She started saving money every mo",
+      "rel": 0.119
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "For more information regarding our updated privacy policies, please refer to the documentation linked below. You can find the full text at /legal/terms-of-service or visit our help center at help.company.com/faq. For fur",
+      "rel": 0.364
+     },
+     {
+      "text": "References: [1] Smith, J. (2021). \"Climate Trends,\" Journal of Ecology, Vol 12, pp 45-50. [2] Doe, R. (2019). \"Oceanic Shifts,\" Marine Science Quarterly, Issue 4. For additional citations, please see the bibliography sec",
+      "rel": 0.388
+     }
+    ]
+   }
+  },
+  "L26-n16848p": {
+   "pattern_a0": "The marked word-pieces occur as part of navigational links, citations, or administrative metadata at the end of a webpage or document section.",
+   "pattern_a1_clean": "Tokens appearing in website navigation menus, footer links, or resource lists (e.g., \"Related Articles,\" \"Request Transcription,\" \"Cite This Page\").",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.01973,
+    "own_margin": 3.286,
+    "oth_rights": [
+     5,
+     3,
+     1
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.07813,
+    "own_margin": 1.673,
+    "oth_rights": [
+     4,
+     2,
+     4
+    ]
+   },
+   "own_holds": [
+    0.695,
+    0.753,
+    0.735
+   ],
+   "causal": {
+    "key": "L26-n16848p",
+    "fire": [
+     {
+      "text": "For more information regarding our updated privacy policies, please refer to the documentation linked below. You can find the full text at /legal/terms-of-service or visit our help center at help.company.com/faq. For fur",
+      "rel": 0.331
+     },
+     {
+      "text": "References: [1] Smith, J. (2021). \"Climate Trends,\" Journal of Ecology, Vol 12, pp 45-50. [2] Doe, R. (2019). \"Oceanic Shifts,\" Marine Science Quarterly, Issue 4. For additional citations, please see the bibliography sec",
+      "rel": 0.393
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden retriever bounded across the lush green meadow, chasing a bright red ball thrown by its owner. The afternoon sun cast long shadows across the grass as the dog barked with pure excitement. Every leap was filled",
+      "rel": 0.022
+     },
+     {
+      "text": "Cooking a perfect risotto requires patience and a steady hand. First, sauté the finely diced shallots in melted butter until they become translucent and fragrant. Slowly add the warm vegetable broth one ladle at a time, ",
+      "rel": 0.026
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The biological classification of the specimen follows a strict hierarchy: Kingdom: Animalia; Phylum: Chordata; Class: Mammalia; Order: Primates; Family: Hominidae. Each level serves as a categorical descriptor to narrow ",
+      "rel": 0.049
+     },
+     {
+      "text": "The project timeline is divided into several key phases: Phase 1: Discovery; Phase 2: Design; Phase 3: Development; Phase 4: Deployment. This sequential list allows the team to track progress across a specific date range",
+      "rel": 0.179
+     }
+    ]
+   }
+  },
+  "L26-n19259p": {
+   "pattern_a0": "The marked word-piece occurs when it is part of a list, a range, or a classification system, specifically as a label, a separator, or a categorical descriptor.",
+   "pattern_a1_clean": "Tokens appearing within structured lists, categorized options, or technical data specifications (such as ranges, percentages, and code dictionaries).",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 5.114,
+    "oth_rights": [
+     6,
+     6,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 6.112,
+    "oth_rights": [
+     5,
+     4,
+     3
+    ]
+   },
+   "own_holds": [
+    0.947,
+    0.805,
+    0.817
+   ],
+   "causal": {
+    "key": "L26-n19259p",
+    "fire": [
+     {
+      "text": "The biological classification of the specimen follows a strict hierarchy: Kingdom: Animalia; Phylum: Chordata; Class: Mammalia; Order: Primates; Family: Hominidae. Each level serves as a categorical descriptor to narrow ",
+      "rel": 0.11
+     },
+     {
+      "text": "The project timeline is divided into several key phases: Phase 1: Discovery; Phase 2: Design; Phase 3: Development; Phase 4: Deployment. This sequential list allows the team to track progress across a specific date range",
+      "rel": 0.074
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden sun dipped slowly below the horizon, casting a warm orange glow across the quiet meadow. A gentle breeze whispered through the tall grass, carrying the scent of wild jasmine and damp earth. Nearby, a small str",
+      "rel": 0.126
+     },
+     {
+      "text": "She wondered if the old letter hidden in the attic held the secrets her grandmother had always hinted at during those long summer afternoons. The paper was yellowed and brittle, smelling faintly of cedar and ancient dust",
+      "rel": 0.077
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "To assemble the unit, follow these steps: 1. Connect the A-1 cable to the main port; 2. Secure the bracket with a 5mm screw; 3. Attach the W-series shield to the outer casing. Ensure that the alignment is correct before ",
+      "rel": 0.07
+     },
+     {
+      "text": "Ingredients for the cake: 2 cups of flour, 1 cup of sugar, 1/2 cup of butter, and 3 large eggs. Instructions: Preheat the oven to 350 degrees. Mix the dry ingredients in a bowl. Add the butter to the mixture and stir slo",
+      "rel": 0.133
+     }
+    ]
+   }
+  },
+  "L26-n19291p": {
+   "pattern_a0": "The neuron fires on various short, common word-pieces (such as [[-]], [[to]], [[the]], [[W]], [[,]], [[ ]], and [[a]]) when they appear as part of a structured list, a technical manual, a recipe, or a formatted data entry.",
+   "pattern_a1_clean": "Tokens appearing within structured, list-like, or instructional formats, such as bulleted lists, numbered steps, technical manuals, or code blocks.",
+   "bn_a0_4c": {
+    "n": 9,
+    "own_right": 4,
+    "own_p": 0.16573,
+    "own_margin": -2.851,
+    "oth_rights": [
+     2,
+     3,
+     3
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 9,
+    "own_right": 3,
+    "own_p": 0.39932,
+    "own_margin": -1.114,
+    "oth_rights": [
+     4,
+     0,
+     5
+    ]
+   },
+   "own_holds": [
+    0.033,
+    0.972,
+    0.15
+   ],
+   "causal": {
+    "key": "L26-n19291p",
+    "fire": [
+     {
+      "text": "To assemble the unit, follow these steps: 1. Connect the A-1 cable to the main port; 2. Secure the bracket with a 5mm screw; 3. Attach the W-series shield to the outer casing. Ensure that the alignment is correct before ",
+      "rel": 0.348
+     },
+     {
+      "text": "Ingredients for the cake: 2 cups of flour, 1 cup of sugar, 1/2 cup of butter, and 3 large eggs. Instructions: Preheat the oven to 350 degrees. Mix the dry ingredients in a bowl. Add the butter to the mixture and stir slo",
+      "rel": 0.458
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The golden sun dipped below the horizon, casting long, purple shadows across the silent meadow. A gentle breeze carried the scent of blooming jasmine through the open window, where a young poet sat pondering the mysterie",
+      "rel": 0.294
+     },
+     {
+      "text": "Deep within the emerald forest, a solitary wolf howled at the silver moon. The sound echoed through the towering pines, waking the sleeping owls and startling the deer. Nature possessed a raw, untamed beauty that defied ",
+      "rel": 0.355
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The storm raged across the valley for hours. When the wind died down, Sarah stepped outside to survey the damage. She noticed a fallen oak tree blocking the driveway. While the neighbors watched in silence, Marcus grabbe",
+      "rel": 0.252
+     },
+     {
+      "text": "The mystery deepened as the detective entered the room. Who had left the window open? Julian looked at the muddy footprints on the carpet. Although the alarm had not sounded, someone had clearly broken in. He knelt down ",
+      "rel": 0.226
+     }
+    ]
+   }
+  },
+  "L26-n19780m": {
+   "pattern_a0": "The word-piece marks the start of a subject (pronoun or proper noun) that is the agent of a verb in a main clause, often following a comma, a question word, or a sentence break.",
+   "pattern_a1_clean": "Personal pronouns or proper names acting as the subject of a verb phrase, specifically when they immediately precede a verb or auxiliary verb.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -5.122,
+    "oth_rights": [
+     1,
+     2,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -2.632,
+    "oth_rights": [
+     2,
+     2,
+     4
+    ]
+   },
+   "own_holds": [
+    0.322,
+    0.131,
+    0.698
+   ],
+   "causal": {
+    "key": "L26-n19780m",
+    "fire": [
+     {
+      "text": "The storm raged across the valley for hours. When the wind died down, Sarah stepped outside to survey the damage. She noticed a fallen oak tree blocking the driveway. While the neighbors watched in silence, Marcus grabbe",
+      "rel": 0.212
+     },
+     {
+      "text": "The mystery deepened as the detective entered the room. Who had left the window open? Julian looked at the muddy footprints on the carpet. Although the alarm had not sounded, someone had clearly broken in. He knelt down ",
+      "rel": 0.092
+     }
+    ],
+    "quiet": [
+     {
+      "text": "Deep within the ancient forest, sunlight filtered through the dense canopy in shimmering golden streaks. Moss covered the damp stones of a forgotten stream, while the air smelled of pine and wet earth. Every breath felt ",
+      "rel": 0.025
+     },
+     {
+      "text": "The recipe calls for two cups of sifted flour and a pinch of sea salt. Slowly whisk in the chilled butter until the mixture resembles coarse crumbs. Then, fold in the fresh blueberries with a rubber spatula. Bake the bat",
+      "rel": 0.069
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The ancient library was a sanctuary of silence, filled with towering shelves of leather-bound books; the air smelled of vanilla and old parchment. Every corner held a secret, hidden within the yellowed pages of forgotten",
+      "rel": 0.051
+     },
+     {
+      "text": "The storm rolled across the coastline with a terrifying intensity; the wind howled through the jagged cliffs. Rain lashed against the windowpanes in rhythmic bursts; the glass rattled violently. In the distance, the ligh",
+      "rel": 0.053
+     }
+    ]
+   }
+  },
+  "L26-n21458m": {
+   "pattern_a0": "The marked word-piece occurs as the final word of a descriptive phrase or clause, specifically when it is immediately followed by a punctuation mark (such as a semicolon, hyphen, or period) or a line break.",
+   "pattern_a1_clean": "Tokens that are the final word of a phrase or clause immediately preceding a punctuation mark (such as a semicolon, comma, or hyphen) or a line break.",
+   "bn_a0_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -2.87,
+    "oth_rights": [
+     3,
+     2,
+     2
+    ]
+   },
+   "bn_a1_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -3.975,
+    "oth_rights": [
+     5,
+     5,
+     1
+    ]
+   },
+   "own_holds": [
+    1.015,
+    0.683,
+    0.836
+   ],
+   "causal": {
+    "key": "L26-n21458m",
+    "fire": [
+     {
+      "text": "The ancient library was a sanctuary of silence, filled with towering shelves of leather-bound books; the air smelled of vanilla and old parchment. Every corner held a secret, hidden within the yellowed pages of forgotten",
+      "rel": 0.044
+     },
+     {
+      "text": "The storm rolled across the coastline with a terrifying intensity; the wind howled through the jagged cliffs. Rain lashed against the windowpanes in rhythmic bursts; the glass rattled violently. In the distance, the ligh",
+      "rel": 0.137
+     }
+    ],
+    "quiet": [
+     {
+      "text": "A small cat sat on the wooden fence while watching a butterfly flutter nearby. It leaped forward with a sudden burst of energy but missed the target completely. The sun warmed the garden as flowers bloomed in vibrant sha",
+      "rel": 0.053
+     },
+     {
+      "text": "Cooking a perfect omelet requires a few simple ingredients and a hot pan. First, whisk the eggs with a pinch of salt until they are fluffy. Pour the mixture into melted butter and let it set for a minute. Gently fold the",
+      "rel": 0.043
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The grocery list was quite long today.\nI need to buy fresh organic milk.\nThen I must find some brown eggs.\nDon't forget the sourdough bread loaf.\nPick up a bag of gala apples.\nGrab a bunch of ripe bananas.\nFinally, get s",
+      "rel": 0.04
+     },
+     {
+      "text": "The recipe requires several key steps.\nFirst, preheat the oven to 350.\nGrease a round cake pan well.\nWhisk the flour and baking powder.\nSlowly stir in the melted butter.\nAdd two large eggs one by one.\nFold in the dark ch",
+      "rel": 0.057
+     }
+    ]
+   }
+  }
+ }
+}

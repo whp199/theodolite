@@ -1,0 +1,3385 @@
+{
+ "layer": 29,
+ "exploratory": true,
+ "registered": false,
+ "gates_nothing": true,
+ "n_faces": 24,
+ "ctx_before": 112,
+ "drop_k": 12,
+ "face_keys": [
+  "L29-n816p",
+  "L29-n1086p",
+  "L29-n2036p",
+  "L29-n2406p",
+  "L29-n3828p",
+  "L29-n3841p",
+  "L29-n5731p",
+  "L29-n7256m",
+  "L29-n8805p",
+  "L29-n11100p",
+  "L29-n11363m",
+  "L29-n12304m",
+  "L29-n13663m",
+  "L29-n13851m",
+  "L29-n14391m",
+  "L29-n14425p",
+  "L29-n14660p",
+  "L29-n15579m",
+  "L29-n16069p",
+  "L29-n16280m",
+  "L29-n18595p",
+  "L29-n19753m",
+  "L29-n20074p",
+  "L29-n21074m"
+ ],
+ "fit_negs_found": 109,
+ "timings": {
+  "fit_neg_gpu_s": 17.44,
+  "auth_a0_s": 47.43,
+  "auth_a1_s": 61.27,
+  "auth_a2_s": 130.16,
+  "test_quiet_gpu_s": 89.63,
+  "judge_a0_60_s": 115.66,
+  "judge_a0_ctx_s": 63.36,
+  "judge_a1_s": 60.21,
+  "judge_a2_2c_s": 114.31,
+  "judge_a2_4c_s": 177.28,
+  "written_s": 104.67,
+  "behind_3ctx_s": 123.63,
+  "layer_total_s": 1155.08
+ },
+ "auth_meta": {
+  "A0": {
+   "n": 24,
+   "elapsed_s": 47.43,
+   "mean_gen_toks": 37.3,
+   "fallback_n": 0
+  },
+  "A1": {
+   "n": 24,
+   "elapsed_s": 61.27,
+   "mean_gen_toks": 30.8,
+   "fallback_n": 0
+  },
+  "A2": {
+   "n": 24,
+   "elapsed_s": 130.16,
+   "mean_gen_toks": 76.6,
+   "fallback_n": 0,
+   "clean_parse_n": 24
+  }
+ },
+ "judge": {
+  "A0_60_2c": {
+   "n_choices": 2,
+   "items": 231,
+   "own_share": 0.5671,
+   "other_shares": [
+    0.5108,
+    0.4978,
+    0.5108
+   ],
+   "mean_other_share": 0.5065,
+   "own_minus_other": 0.0606,
+   "own_binom_p": 0.02408,
+   "wilcoxon_acc_p": 0.08761,
+   "own_median_mass": 0.9998,
+   "pooled_median_mass": 0.996,
+   "faces_ge8": 24,
+   "p05_count": 2,
+   "p05_rate": 0.0833,
+   "q10_count": 0,
+   "q10_rate": 0.0,
+   "q05_count": 0,
+   "q05_rate": 0.0,
+   "other_p05_counts": [
+    0,
+    0,
+    1
+   ],
+   "other_p05_rate": 0.0139,
+   "margin_auc": 0.6169,
+   "margin_mw_p": 0.0441,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 6,
+   "margin_fdp10_rate": 0.25
+  },
+  "A0_ctx_2c": {
+   "n_choices": 2,
+   "items": 231,
+   "own_share": 0.5931,
+   "other_shares": [
+    0.5195
+   ],
+   "mean_other_share": 0.5195,
+   "own_minus_other": 0.0736,
+   "own_binom_p": 0.002802,
+   "wilcoxon_acc_p": 0.08316,
+   "own_median_mass": 0.9998,
+   "pooled_median_mass": 0.9987,
+   "faces_ge8": 24,
+   "p05_count": 2,
+   "p05_rate": 0.0833,
+   "q10_count": 0,
+   "q10_rate": 0.0,
+   "q05_count": 0,
+   "q05_rate": 0.0,
+   "other_p05_counts": [
+    1
+   ],
+   "other_p05_rate": 0.0417,
+   "margin_auc": 0.6337,
+   "margin_mw_p": 0.05735,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 0,
+   "margin_fdp10_rate": 0.0
+  },
+  "A1_ctx_2c": {
+   "n_choices": 2,
+   "items": 231,
+   "own_share": 0.5801,
+   "other_shares": [
+    0.5065
+   ],
+   "mean_other_share": 0.5065,
+   "own_minus_other": 0.0736,
+   "own_binom_p": 0.008832,
+   "wilcoxon_acc_p": 0.0719,
+   "own_median_mass": 0.9999,
+   "pooled_median_mass": 0.9998,
+   "faces_ge8": 24,
+   "p05_count": 2,
+   "p05_rate": 0.0833,
+   "q10_count": 0,
+   "q10_rate": 0.0,
+   "q05_count": 0,
+   "q05_rate": 0.0,
+   "other_p05_counts": [
+    0
+   ],
+   "other_p05_rate": 0.0,
+   "margin_auc": 0.6476,
+   "margin_mw_p": 0.04072,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 0,
+   "margin_fdp10_rate": 0.0
+  },
+  "A2_ctx_2c": {
+   "n_choices": 2,
+   "items": 231,
+   "own_share": 0.5714,
+   "other_shares": [
+    0.5325,
+    0.5325,
+    0.5152
+   ],
+   "mean_other_share": 0.5267,
+   "own_minus_other": 0.0447,
+   "own_binom_p": 0.01751,
+   "wilcoxon_acc_p": 0.157,
+   "own_median_mass": 0.9999,
+   "pooled_median_mass": 0.9997,
+   "faces_ge8": 24,
+   "p05_count": 2,
+   "p05_rate": 0.0833,
+   "q10_count": 0,
+   "q10_rate": 0.0,
+   "q05_count": 0,
+   "q05_rate": 0.0,
+   "other_p05_counts": [
+    1,
+    1,
+    0
+   ],
+   "other_p05_rate": 0.0278,
+   "margin_auc": 0.614,
+   "margin_mw_p": 0.04819,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 4,
+   "margin_fdp10_rate": 0.1667
+  },
+  "A2_ctx_4c": {
+   "n_choices": 4,
+   "items": 231,
+   "own_share": 0.381,
+   "other_shares": [
+    0.2771,
+    0.29,
+    0.2511
+   ],
+   "mean_other_share": 0.2727,
+   "own_minus_other": 0.1082,
+   "own_binom_p": 7.505e-06,
+   "wilcoxon_acc_p": 0.05634,
+   "own_median_mass": 0.9997,
+   "pooled_median_mass": 0.9992,
+   "faces_ge8": 24,
+   "p05_count": 7,
+   "p05_rate": 0.2917,
+   "q10_count": 7,
+   "q10_rate": 0.2917,
+   "q05_count": 7,
+   "q05_rate": 0.2917,
+   "other_p05_counts": [
+    1,
+    1,
+    1
+   ],
+   "other_p05_rate": 0.0417,
+   "margin_auc": 0.6042,
+   "margin_mw_p": 0.06441,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 5,
+   "margin_fdp10_rate": 0.2083,
+   "same_token_item_frac": 0.9048
+  },
+  "A2_ctx_4c_strict": {
+   "n_choices": 4,
+   "items": 209,
+   "own_share": 0.3636,
+   "other_shares": [
+    0.2823,
+    0.2727,
+    0.244
+   ],
+   "mean_other_share": 0.2663,
+   "own_minus_other": 0.0973,
+   "own_binom_p": 0.0001736,
+   "wilcoxon_acc_p": 0.06675,
+   "own_median_mass": 0.9996,
+   "pooled_median_mass": 0.9989,
+   "faces_ge8": 21,
+   "p05_count": 6,
+   "p05_rate": 0.2857,
+   "q10_count": 5,
+   "q10_rate": 0.2381,
+   "q05_count": 5,
+   "q05_rate": 0.2381,
+   "other_p05_counts": [
+    2,
+    1,
+    3
+   ],
+   "other_p05_rate": 0.0952,
+   "margin_auc": 0.5932,
+   "margin_mw_p": 0.08723,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 5,
+   "margin_fdp10_rate": 0.2083
+  }
+ },
+ "causality": {
+  "written_standalone": {
+   "faces": 24,
+   "fire_texts": 72,
+   "fire_rate": 0.0139,
+   "quiet_texts": 72,
+   "quiet_fire_rate": 0.0,
+   "other_texts": 72,
+   "other_fire_rate": 0.0,
+   "clean_2of3_0quiet": 0,
+   "clean_2of3_0quiet_rate": 0.0,
+   "clean_1of3_0quiet": 1,
+   "clean_1of3_0quiet_rate": 0.0417,
+   "mean_apart": 0.5,
+   "paired_fire_gt_quiet_rate": 0.4028,
+   "mean_fire_rel": 0.0899,
+   "mean_quiet_rel": 0.0872,
+   "mean_other_rel": 0.0567,
+   "wilcoxon_fire_gt_quiet_p": 0.7669,
+   "lift_fdp05_vs_other_count": 0,
+   "lift_fdp05_vs_other_rate": 0.0,
+   "own_holds_ge_05_frac": 0.75,
+   "gen_meta": {
+    "n": 24,
+    "elapsed_s": 97.53,
+    "mean_gen_toks": 119.8,
+    "fallback_n": 0
+   }
+  },
+  "behind_3ctx": {
+   "faces": 24,
+   "fire_texts": 72,
+   "fire_rate": 0.0972,
+   "quiet_texts": 72,
+   "quiet_fire_rate": 0.0556,
+   "other_texts": 72,
+   "other_fire_rate": 0.0278,
+   "clean_2of3_0quiet": 2,
+   "clean_2of3_0quiet_rate": 0.0833,
+   "clean_1of3_0quiet": 3,
+   "clean_1of3_0quiet_rate": 0.125,
+   "mean_apart": 0.5857,
+   "paired_fire_gt_quiet_rate": 0.5,
+   "mean_fire_rel": 0.2178,
+   "mean_quiet_rel": 0.1643,
+   "mean_other_rel": 0.1203,
+   "wilcoxon_fire_gt_quiet_p": 0.002915,
+   "lift_fdp05_vs_other_count": 0,
+   "lift_fdp05_vs_other_rate": 0.0,
+   "own_end_ge_05_frac": 1.0,
+   "gen_meta": {
+    "n": 72,
+    "elapsed_s": 96.67,
+    "mean_gen_toks": 40.1,
+    "fallback_n": 0
+   }
+  }
+ },
+ "per_face_a2": {
+  "L29-n816p": {
+   "pattern_a0": "The word-piece appearing as the head of a noun phrase that functions as a specific entity or variable name, such as a class name in code or a proper noun in a formal title.",
+   "pattern_a1": "The marked word-piece is the final word of a noun phrase that is immediately followed by a space and a word starting with a lowercase letter (excluding punctuation).",
+   "pattern_a2": "The token is used as a formal noun within a technical, academic, or structured professional context (e.g., programming identifiers, publication titles, or biological terms).",
+   "bn_2c": {
+    "n": 8,
+    "own_right": 3,
+    "own_p": 0.85547,
+    "own_margin": 3.205,
+    "oth_rights": [
+     5,
+     4,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 8,
+    "own_right": 7,
+    "own_p": 0.00038,
+    "own_margin": 7.539,
+    "oth_rights": [
+     2,
+     3,
+     2
+    ]
+   },
+   "written": {
+    "key": "L29-n816p",
+    "own_holds": [
+     0.763,
+     0.634,
+     0.689
+    ],
+    "fire": [
+     {
+      "text": "The Java method accepts a String as the primary input parameter for the function.",
+      "rel": 0.073
+     },
+     {
+      "text": "In this C# implementation, the String class provides essential methods for text manipulation.",
+      "rel": 0.12
+     },
+     {
+      "text": "The API documentation specifies that the return type must be a UTF-8 String.",
+      "rel": 0.069
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The Java method accepts a word as the primary input parameter for the function.",
+      "rel": 0.117
+     },
+     {
+      "text": "In this C# implementation, the text class provides essential methods for text manipulation.",
+      "rel": 0.337
+     },
+     {
+      "text": "The API documentation specifies that the return type must be a UTF-8 sequence.",
+      "rel": 0.07
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The new model is faster than the old one, making it a better choice for most people.",
+      "rel": 0.063
+     },
+     {
+      "text": "Many people believe that this specific race is the most challenging event of the entire year.",
+      "rel": 0.004
+     },
+     {
+      "text": "She is taller than her brother, which helps her stand out among the crowd of people.",
+      "rel": 0.065
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n816p",
+    "own_ends": [
+     0.763,
+     0.634,
+     0.689
+    ],
+    "fire": [
+     {
+      "text": " for the endangered northern spotted owl in fragmented forest habitats.",
+      "rel": 0.067
+     },
+     {
+      "text": "uchaqueues, published in the Journal of Wildlife Management, exploring stress levels in primates.",
+      "rel": 0.35
+     },
+     {
+      "text": "The World Bank's latest report on poverty trends further supports these findings.",
+      "rel": 0.092
+     }
+    ],
+    "quiet": [
+     {
+      "text": " that these birds eat when their preferred prey is unavailable.",
+      "rel": 0.08
+     },
+     {
+      "text": "monkeys, which were observed in the wild to see how they reacted to stress.",
+      "rel": 0.084
+     },
+     {
+      "text": "Some people think that the numbers might be wrong in these reports.",
+      "rel": 0.023
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " rather than those who prefer to buy from a professional breeder.",
+      "rel": 0.059
+     },
+     {
+      "text": ", the people of Germany found themselves divided by a new political border.",
+      "rel": 0.024
+     },
+     {
+      "text": " dignities, showing that modern systems are different than the traditional ones used previously. ",
+      "rel": 0.031
+     }
+    ]
+   }
+  },
+  "L29-n1086p": {
+   "pattern_a0": "The word-pieces \"by\", \">\", \"than\", \"People\", \".\", or \"race\" when they appear as part of a comparison or a classification of a group, often within technical, statistical, or logical contexts.",
+   "pattern_a1": "The token occurs immediately before a word starting with a lowercase letter (e.g., \"by its\", \"than in\", \"> second\"), excluding cases where it is followed by a capitalized proper noun or a symbol.",
+   "pattern_a2": "The neuron fires on words used to express comparison (e.g., \"than\", \">\", \"by\" in \"more than\") or words identifying groups of people (e.g., \"People\", \"race\").",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.17188,
+    "own_margin": 1.953,
+    "oth_rights": [
+     6,
+     4,
+     6
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -2.164,
+    "oth_rights": [
+     4,
+     4,
+     3
+    ]
+   },
+   "written": {
+    "key": "L29-n1086p",
+    "own_holds": [
+     0.645,
+     0.408,
+     0.682
+    ],
+    "fire": [
+     {
+      "text": "The new model is faster than the old one, making it a better choice for most people.",
+      "rel": 0.017
+     },
+     {
+      "text": "Many people believe that this specific race is the most challenging event of the entire year.",
+      "rel": 0.069
+     },
+     {
+      "text": "She is taller than her brother, which helps her stand out among the crowd of people.",
+      "rel": 0.069
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The new model is fast and efficient, making it a good choice for the user.",
+      "rel": 0.035
+     },
+     {
+      "text": "Many believe that this specific event is the most challenging part of the entire year.",
+      "rel": 0.044
+     },
+     {
+      "text": "She is tall and athletic, which helps her stand out among the large crowd.",
+      "rel": 0.033
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The sun rose high.\nThe birds sang.",
+      "rel": 0.032
+     },
+     {
+      "text": "Please buy milk.\nAlso get bread.",
+      "rel": 0.016
+     },
+     {
+      "text": "Open the door.\nStep inside now.",
+      "rel": 0.092
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n1086p",
+    "own_ends": [
+     0.505,
+     0.773,
+     0.863
+    ],
+    "fire": [
+     {
+      "text": " rather than those who prefer to buy from a professional breeder.",
+      "rel": 0.094
+     },
+     {
+      "text": ", the people of Germany found themselves divided by a new political border.",
+      "rel": 0.165
+     },
+     {
+      "text": " dignities, showing that modern systems are different than the traditional ones used previously. ",
+      "rel": 0.396
+     }
+    ],
+    "quiet": [
+     {
+      "text": " while some prefer to buy from a professional breeder.",
+      "rel": 0.127
+     },
+     {
+      "text": ", the city of Germany found itself divided under a new political border.",
+      "rel": 0.093
+     },
+     {
+      "text": " dignities, showing that modern systems are distinct from the traditional ones used previously. ",
+      "rel": 0.391
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " drizzle of tahini dressing.\n11. Quinoa salad: Mix quinoa with corn and black beans.",
+      "rel": 0.178
+     },
+     {
+      "text": " you to create something beautiful!\nEnjoy your crafting! ",
+      "rel": 0.194
+     },
+     {
+      "text": " sedentary behavior.\nMoreover, staying active improves mental clarity.",
+      "rel": 0.25
+     }
+    ]
+   }
+  },
+  "L29-n2036p": {
+   "pattern_a0": "The newline character [[⏎]] occurring at the end of a line of text.",
+   "pattern_a1": "The newline character occurring at the end of a line of text.",
+   "pattern_a2": "The neuron fires on the newline character [[⏎]] when it occurs in specific structural or contextual positions within the text.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.94531,
+    "own_margin": -4.789,
+    "oth_rights": [
+     4,
+     3,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -3.338,
+    "oth_rights": [
+     2,
+     3,
+     2
+    ]
+   },
+   "written": {
+    "key": "L29-n2036p",
+    "own_holds": [
+     0.531,
+     0.605,
+     0.005
+    ],
+    "fire": [
+     {
+      "text": "The sun rose high.\nThe birds sang.",
+      "rel": 0.08
+     },
+     {
+      "text": "Please buy milk.\nAlso get bread.",
+      "rel": 0.064
+     },
+     {
+      "text": "Open the door.\nStep inside now.",
+      "rel": 0.018
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The sun rose high and the birds sang.",
+      "rel": 0.077
+     },
+     {
+      "text": "Please buy milk and also get bread.",
+      "rel": 0.091
+     },
+     {
+      "text": "Open the door and step inside now.",
+      "rel": 0.037
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The sun set slowly. The sky turned red.",
+      "rel": -0.005
+     },
+     {
+      "text": "He walked home, and he slept.",
+      "rel": -0.068
+     },
+     {
+      "text": "She opened the door. It was open.",
+      "rel": 0.112
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n2036p",
+    "own_ends": [
+     1.007,
+     0.966,
+     0.854
+    ],
+    "fire": [
+     {
+      "text": " drizzle of tahini dressing.\n11. Quinoa salad: Mix quinoa with corn and black beans.",
+      "rel": 0.762
+     },
+     {
+      "text": " you to create something beautiful!\nEnjoy your crafting! ",
+      "rel": 0.122
+     },
+     {
+      "text": " sedentary behavior.\nMoreover, staying active improves mental clarity.",
+      "rel": 0.119
+     }
+    ],
+    "quiet": [
+     {
+      "text": " drizzle of tahini dressing, making it a perfect and healthy meal for any day.",
+      "rel": 0.762
+     },
+     {
+      "text": " you to create something beautiful and enjoy your crafting! ",
+      "rel": 0.122
+     },
+     {
+      "text": " sedentary behavior and improve your overall mental clarity.",
+      "rel": 0.304
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " was significantly associated with fGC levels.",
+      "rel": 0.294
+     },
+     {
+      "text": " are enough.*** ",
+      "rel": 0.151
+     },
+     {
+      "text": "6, as the risk was deemed low.",
+      "rel": 0.306
+     }
+    ]
+   }
+  },
+  "L29-n2406p": {
+   "pattern_a0": "The word-piece marking the end of a clause or sentence, specifically when it occurs as a punctuation mark or a common functional word (like \"it\", \"where\", \"here\") that concludes a thought before a break or transition.",
+   "pattern_a1": "The marked token occurs at the end of a sentence or a distinct structural segment, immediately preceding a newline character or a punctuation mark that terminates the current thought.",
+   "pattern_a2": "The token occurs at the end of a sentence, a clause, or a line of text.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.37695,
+    "own_margin": -0.385,
+    "oth_rights": [
+     4,
+     6,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 0,
+    "own_p": 1.0,
+    "own_margin": -7.055,
+    "oth_rights": [
+     2,
+     0,
+     1
+    ]
+   },
+   "written": {
+    "key": "L29-n2406p",
+    "own_holds": [
+     1.01,
+     0.773,
+     0.807
+    ],
+    "fire": [
+     {
+      "text": "The sun set slowly. The sky turned red.",
+      "rel": 0.063
+     },
+     {
+      "text": "He walked home, and he slept.",
+      "rel": 0.051
+     },
+     {
+      "text": "She opened the door. It was open.",
+      "rel": 0.056
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The sun set slowly while the sky turned.",
+      "rel": 0.033
+     },
+     {
+      "text": "He walked home and slept soundly.",
+      "rel": 0.079
+     },
+     {
+      "text": "She opened the door that was open.",
+      "rel": 0.011
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The cat sat on the mat.\n\nThe dog barked loudly at the mailman.",
+      "rel": 0.148
+     },
+     {
+      "text": "It was raining.\n\nSuddenly, the sun broke through the clouds.",
+      "rel": 0.061
+     },
+     {
+      "text": "She loved reading.\n\nBooks provided an escape from her daily routine.",
+      "rel": 0.048
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n2406p",
+    "own_ends": [
+     0.558,
+     0.563,
+     0.841
+    ],
+    "fire": [
+     {
+      "text": " was significantly associated with fGC levels.",
+      "rel": 0.029
+     },
+     {
+      "text": " are enough.*** ",
+      "rel": 0.001
+     },
+     {
+      "text": "6, as the risk was deemed low.",
+      "rel": 0.205
+     }
+    ],
+    "quiet": [
+     {
+      "text": " was significantly associated with fGC levels, which suggests a trend.",
+      "rel": 0.029
+     },
+     {
+      "text": " are enough to change your life. ",
+      "rel": 0.071
+     },
+     {
+      "text": "6 because the risk was low, but they monitored it.",
+      "rel": 0.173
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "\nNow, honey, don't start this again. We're doing the best we can.",
+      "rel": 0.391
+     },
+     {
+      "text": " vouchers at the local store.\n\nRedeem your points for a discount.",
+      "rel": 0.077
+     },
+     {
+      "text": " can host your work.\n\nBehance is a great option for visual artists. ",
+      "rel": 0.05
+     }
+    ]
+   }
+  },
+  "L29-n3828p": {
+   "pattern_a0": "Common function words (was, his, on, of, and) or nouns (artwork) appearing at the start of a new sentence or paragraph, or immediately following a line break.",
+   "pattern_a1": "The token occurs immediately after a double newline (paragraph break) or at the start of a new sentence following a double newline.",
+   "pattern_a2": "The word occurs as the first or second token of a new paragraph (following a double newline).",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.62305,
+    "own_margin": 2.626,
+    "oth_rights": [
+     6,
+     6,
+     8
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.07813,
+    "own_margin": 0.542,
+    "oth_rights": [
+     2,
+     3,
+     5
+    ]
+   },
+   "written": {
+    "key": "L29-n3828p",
+    "own_holds": [
+     0.956,
+     0.873,
+     0.92
+    ],
+    "fire": [
+     {
+      "text": "The cat sat on the mat.\n\nThe dog barked loudly at the mailman.",
+      "rel": 0.026
+     },
+     {
+      "text": "It was raining.\n\nSuddenly, the sun broke through the clouds.",
+      "rel": 0.033
+     },
+     {
+      "text": "She loved reading.\n\nBooks provided an escape from her daily routine.",
+      "rel": 0.051
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The cat sat on the mat. The dog barked loudly at the mailman.",
+      "rel": 0.026
+     },
+     {
+      "text": "It was raining. Suddenly, the sun broke through the clouds.",
+      "rel": 0.042
+     },
+     {
+      "text": "She loved reading. Books provided an escape from her daily routine.",
+      "rel": 0.047
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The sun rose. It was warm.",
+      "rel": 0.013
+     },
+     {
+      "text": "Birds sing. They fly high.",
+      "rel": 0.018
+     },
+     {
+      "text": "Rain fell. Water filled pools.",
+      "rel": 0.014
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n3828p",
+    "own_ends": [
+     0.669,
+     0.884,
+     0.801
+    ],
+    "fire": [
+     {
+      "text": "\nNow, honey, don't start this again. We're doing the best we can.",
+      "rel": 0.211
+     },
+     {
+      "text": " vouchers at the local store.\n\nRedeem your points for a discount.",
+      "rel": 0.021
+     },
+     {
+      "text": " can host your work.\n\nBehance is a great option for visual artists. ",
+      "rel": 0.371
+     }
+    ],
+    "quiet": [
+     {
+      "text": " Now, honey, don't start this again. We're doing the best we can.",
+      "rel": 0.174
+     },
+     {
+      "text": " vouchers at the local store.\n\nYou can use your points for a discount.",
+      "rel": 0.023
+     },
+     {
+      "text": " can host your work, such as Behance, which is great for visual artists. ",
+      "rel": 0.388
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "Next, you can use f-strings to embed variables directly into your text.",
+      "rel": 0.426
+     },
+     {
+      "text": " This perspective allows for a more open-minded approach to scientific discovery. ",
+      "rel": 0.217
+     },
+     {
+      "text": " most people believed that rubies were actually red spinels. ",
+      "rel": 0.123
+     }
+    ]
+   }
+  },
+  "L29-n3841p": {
+   "pattern_a0": "The neuron fires on various short, common word-pieces (such as \"J\", \"of\", \"images\", \"acks\", \"in\", \"Can\", or \".\") when they appear at the very beginning of a new sentence or a new line of text.",
+   "pattern_a1": "The token immediately precedes a word starting with a capital letter (e.g., \"JBI\", \"Business\", \"Can\") or the word \"were\".",
+   "pattern_a2": "The first word of a new sentence or a new paragraph.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.62305,
+    "own_margin": 0.216,
+    "oth_rights": [
+     3,
+     5,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -1.144,
+    "oth_rights": [
+     2,
+     3,
+     1
+    ]
+   },
+   "written": {
+    "key": "L29-n3841p",
+    "own_holds": [
+     0.422,
+     0.534,
+     -0.365
+    ],
+    "fire": [
+     {
+      "text": "The sun rose. It was warm.",
+      "rel": 0.233
+     },
+     {
+      "text": "Birds sing. They fly high.",
+      "rel": 0.233
+     },
+     {
+      "text": "Rain fell. Water filled pools.",
+      "rel": 0.24
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The sun rose and was warm.",
+      "rel": 0.24
+     },
+     {
+      "text": "Birds sing and fly high.",
+      "rel": 0.297
+     },
+     {
+      "text": "Rain fell and water filled pools.",
+      "rel": 0.168
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The city felt deeply quiet as the rain fell on the empty streets.",
+      "rel": 0.24
+     },
+     {
+      "text": "The report noted it was a failure of the current system.",
+      "rel": 0.259
+     },
+     {
+      "text": "The sudden economic shift caused a ripple effect across the entire region.",
+      "rel": 0.24
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n3841p",
+    "own_ends": [
+     0.793,
+     0.69,
+     0.563
+    ],
+    "fire": [
+     {
+      "text": "Next, you can use f-strings to embed variables directly into your text.",
+      "rel": 0.138
+     },
+     {
+      "text": " This perspective allows for a more open-minded approach to scientific discovery. ",
+      "rel": 0.058
+     },
+     {
+      "text": " most people believed that rubies were actually red spinels. ",
+      "rel": 0.123
+     }
+    ],
+    "quiet": [
+     {
+      "text": "and you can use f-strings to embed variables directly into your text.",
+      "rel": 0.043
+     },
+     {
+      "text": " and this perspective allows for a more open-minded approach to scientific discovery. ",
+      "rel": 0.083
+     },
+     {
+      "text": " and most people believed that rubies were actually red spinels. ",
+      "rel": 0.13
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " the Army, where it was his duty to oversee munitions storage.",
+      "rel": 0.054
+     },
+     {
+      "text": " it was a dominant performance that solidified their lead in the division. ",
+      "rel": 0.173
+     },
+     {
+      "text": " increase traffic, which is economic in nature and helps the site grow quickly. ",
+      "rel": 0.029
+     }
+    ]
+   }
+  },
+  "L29-n5731p": {
+   "pattern_a0": "The word-pieces [[described]], [[“]], [[letting]], [[,]], or [[Despite]] when they function as the start of a phrase or clause that introduces a qualifying detail, a quote, or a contrasting point.",
+   "pattern_a1": "The token occurs immediately before a word starting with 'd', 'e', or 'i' (such as \"deep\", \"economic\", \"it\").",
+   "pattern_a2": "The neuron fires on words that immediately precede a descriptive adjective or a clause beginning with \"it\", \"economic\", or \"deeply\".",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.82812,
+    "own_margin": 0.089,
+    "oth_rights": [
+     9,
+     5,
+     6
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -3.132,
+    "oth_rights": [
+     3,
+     3,
+     2
+    ]
+   },
+   "written": {
+    "key": "L29-n5731p",
+    "own_holds": [
+     0.763,
+     0.584,
+     0.735
+    ],
+    "fire": [
+     {
+      "text": "The city felt deeply quiet as the rain fell on the empty streets.",
+      "rel": 0.045
+     },
+     {
+      "text": "The report noted it was a failure of the current system.",
+      "rel": 0.102
+     },
+     {
+      "text": "The sudden economic shift caused a ripple effect across the entire region.",
+      "rel": 0.026
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The city felt quiet as the rain fell on the empty streets.",
+      "rel": 0.046
+     },
+     {
+      "text": "The report noted that the current system was a failure.",
+      "rel": 0.016
+     },
+     {
+      "text": "The sudden shift caused a ripple effect across the entire region.",
+      "rel": 0.04
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "He walked to the old house and looked at it with fear.",
+      "rel": 0.067
+     },
+     {
+      "text": "She put the key in the lock and stepped inside the room.",
+      "rel": 0.03
+     },
+     {
+      "text": "It was a cold night, so they ran for the small cabin.",
+      "rel": 0.033
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n5731p",
+    "own_ends": [
+     0.551,
+     0.833,
+     0.763
+    ],
+    "fire": [
+     {
+      "text": " the Army, where it was his duty to oversee munitions storage.",
+      "rel": 0.116
+     },
+     {
+      "text": " it was a dominant performance that solidified their lead in the division. ",
+      "rel": 0.038
+     },
+     {
+      "text": " increase traffic, which is economic in nature and helps the site grow quickly. ",
+      "rel": 0.343
+     }
+    ],
+    "quiet": [
+     {
+      "text": " the Army, where he oversaw munitions storage during the war.",
+      "rel": 0.116
+     },
+     {
+      "text": " the team performed well and solidified their lead in the division. ",
+      "rel": 0.094
+     },
+     {
+      "text": " increase traffic, which is helpful in nature and helps the site grow quickly. ",
+      "rel": 0.246
+     }
+    ],
+    "other_fire": [
+     {
+      "text": ". It is a shared journey that we take together every single day.",
+      "rel": 0.061
+     },
+     {
+      "text": " improve them for the people you love. ",
+      "rel": 0.068
+     },
+     {
+      "text": " improvement in your grades and a better grasp of the material.",
+      "rel": 0.034
+     }
+    ]
+   }
+  },
+  "L29-n7256m": {
+   "pattern_a0": "Common English function words (to, me, on, into, I, in) or whitespace that appear as the start of a new clause or a transition into a descriptive phrase within a first-person narrative or biographical account.",
+   "pattern_a1": "The token immediately precedes a verb or a number that begins a new clause or a descriptive phrase, typically in a first-person or narrative context.",
+   "pattern_a2": "The neuron fires on common short function words (pronouns and prepositions) when they appear within a narrative or storytelling prose style.",
+   "bn_2c": {
+    "n": 9,
+    "own_right": 5,
+    "own_p": 0.5,
+    "own_margin": 1.234,
+    "oth_rights": [
+     6,
+     5,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 9,
+    "own_right": 1,
+    "own_p": 0.92492,
+    "own_margin": -7.94,
+    "oth_rights": [
+     1,
+     1,
+     2
+    ]
+   },
+   "written": {
+    "key": "L29-n7256m",
+    "own_holds": [
+     0.646,
+     0.862,
+     0.912
+    ],
+    "fire": [
+     {
+      "text": "He walked to the old house and looked at it with fear.",
+      "rel": 0.239
+     },
+     {
+      "text": "She put the key in the lock and stepped inside the room.",
+      "rel": 0.242
+     },
+     {
+      "text": "It was a cold night, so they ran for the small cabin.",
+      "rel": 0.06
+     }
+    ],
+    "quiet": [
+     {
+      "text": "Walk toward old houses. Look carefully. Fear exists.",
+      "rel": 0.06
+     },
+     {
+      "text": "Insert keys. Open locks. Enter rooms.",
+      "rel": 0.048
+     },
+     {
+      "text": "Cold nights occur. Run toward small cabins.",
+      "rel": 0.13
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "Ingredients:\n- 2 cups flour\n- 1 tsp salt",
+      "rel": 0.048
+     },
+     {
+      "text": "Add these items:\n- 3 large eggs\n- 1 cup milk",
+      "rel": 0.111
+     },
+     {
+      "text": "Required supplies:\n- 500g butter\n- 2 tbsp sugar",
+      "rel": 0.049
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n7256m",
+    "own_ends": [
+     0.95,
+     0.796,
+     0.691
+    ],
+    "fire": [
+     {
+      "text": ". It is a shared journey that we take together every single day.",
+      "rel": 0.622
+     },
+     {
+      "text": " improve them for the people you love. ",
+      "rel": 0.262
+     },
+     {
+      "text": " improvement in your grades and a better grasp of the material.",
+      "rel": 0.431
+     }
+    ],
+    "quiet": [
+     {
+      "text": ". Shared journeys happen daily.",
+      "rel": 0.066
+     },
+     {
+      "text": " improve recipes. ",
+      "rel": 0.052
+     },
+     {
+      "text": " academic improvement and better material grasp.",
+      "rel": 0.178
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " Status • Management Plan • Conservation Efforts • Monitoring Programs • Future Goals",
+      "rel": 0.127
+     },
+     {
+      "text": " San Francisco Museum of Modern Art, CA ",
+      "rel": 0.403
+     },
+     {
+      "text": " 3. Hummus and carrots: Fresh carrot sticks paired with creamy hummus for a healthy dip.",
+      "rel": 0.158
+     }
+    ]
+   }
+  },
+  "L29-n8805p": {
+   "pattern_a0": "The marked word-pieces appear as the first word or a key ingredient in a list of food items or recipe ingredients.",
+   "pattern_a1": "The neuron fires on tokens that introduce or list a specific food item or ingredient within a recipe's ingredient list or dish title.",
+   "pattern_a2": "The neuron fires on tokens that introduce a new item or ingredient in a structured recipe list, often appearing at the start of a line or as a header.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.37695,
+    "own_margin": 4.864,
+    "oth_rights": [
+     7,
+     6,
+     6
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 3.083,
+    "oth_rights": [
+     4,
+     3,
+     2
+    ]
+   },
+   "written": {
+    "key": "L29-n8805p",
+    "own_holds": [
+     0.647,
+     0.635,
+     0.603
+    ],
+    "fire": [
+     {
+      "text": "Ingredients:\n- 2 cups flour\n- 1 tsp salt",
+      "rel": 0.103
+     },
+     {
+      "text": "Add these items:\n- 3 large eggs\n- 1 cup milk",
+      "rel": 0.123
+     },
+     {
+      "text": "Required supplies:\n- 500g butter\n- 2 tbsp sugar",
+      "rel": 0.048
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The flour and salt are already mixed in the bowl.",
+      "rel": 0.1
+     },
+     {
+      "text": "Mix the eggs and milk together until smooth.",
+      "rel": 0.018
+     },
+     {
+      "text": "Combine the butter and sugar in a small pan.",
+      "rel": 0.129
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The cat sat on the mat.***",
+      "rel": -0.0
+     },
+     {
+      "text": "He bought apples, pears, and grapes.***",
+      "rel": 0.017
+     },
+     {
+      "text": "Since it rained, the game ended.***",
+      "rel": 0.047
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n8805p",
+    "own_ends": [
+     0.635,
+     0.563,
+     0.595
+    ],
+    "fire": [
+     {
+      "text": " Status • Management Plan • Conservation Efforts • Monitoring Programs • Future Goals",
+      "rel": 0.212
+     },
+     {
+      "text": " San Francisco Museum of Modern Art, CA ",
+      "rel": 0.05
+     },
+     {
+      "text": " 3. Hummus and carrots: Fresh carrot sticks paired with creamy hummus for a healthy dip.",
+      "rel": 0.296
+     }
+    ],
+    "quiet": [
+     {
+      "text": " and ongoing research regarding the population dynamics of these specific river mussels",
+      "rel": 0.143
+     },
+     {
+      "text": " and other exhibitions in California ",
+      "rel": 0.119
+     },
+     {
+      "text": " 3. These are great because they are healthy and provide a nice crunch for guests.",
+      "rel": 0.067
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " destroy them.",
+      "rel": -0.011
+     },
+     {
+      "text": " in the network. ",
+      "rel": 0.078
+     },
+     {
+      "text": " wind. It was a sensation of pure freedom.",
+      "rel": 0.027
+     }
+    ]
+   }
+  },
+  "L29-n11100p": {
+   "pattern_a0": "Common function words or adjectives appearing at the end of a phrase or clause, often immediately preceding a punctuation mark or a line break.",
+   "pattern_a1": "The token occurs at the end of a sentence or a list item, immediately preceding a newline character or a punctuation mark that terminates the phrase.",
+   "pattern_a2": "The token is the final word of a sentence, list item, or clause, immediately preceding a punctuation mark or a line break.",
+   "bn_2c": {
+    "n": 9,
+    "own_right": 5,
+    "own_p": 0.5,
+    "own_margin": -0.303,
+    "oth_rights": [
+     6,
+     3,
+     6
+    ]
+   },
+   "bn_4c": {
+    "n": 9,
+    "own_right": 2,
+    "own_p": 0.69966,
+    "own_margin": -0.8,
+    "oth_rights": [
+     6,
+     1,
+     5
+    ]
+   },
+   "written": {
+    "key": "L29-n11100p",
+    "own_holds": [
+     0.913,
+     0.799,
+     0.839
+    ],
+    "fire": [
+     {
+      "text": "The cat sat on the mat.***",
+      "rel": 0.025
+     },
+     {
+      "text": "He bought apples, pears, and grapes.***",
+      "rel": 0.048
+     },
+     {
+      "text": "Since it rained, the game ended.***",
+      "rel": 0.032
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The cat sat on the mat now",
+      "rel": 0.025
+     },
+     {
+      "text": "He bought apples, pears, and grapes today",
+      "rel": 0.045
+     },
+     {
+      "text": "Since it rained the game ended soon",
+      "rel": 0.002
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The rain fell. Then, the wind rose.***",
+      "rel": 0.046
+     },
+     {
+      "text": "He spoke softly, however, the message was clear.***",
+      "rel": 0.168
+     },
+     {
+      "text": "The plan failed. Consequently, we started over.***",
+      "rel": 0.013
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n11100p",
+    "own_ends": [
+     0.913,
+     0.899,
+     0.842
+    ],
+    "fire": [
+     {
+      "text": " destroy them.",
+      "rel": 0.014
+     },
+     {
+      "text": " in the network. ",
+      "rel": 0.008
+     },
+     {
+      "text": " wind. It was a sensation of pure freedom.",
+      "rel": 0.384
+     }
+    ],
+    "quiet": [
+     {
+      "text": " destroy them now.",
+      "rel": 0.014
+     },
+     {
+      "text": " in the network and they are valuable. ",
+      "rel": 0.078
+     },
+     {
+      "text": " wind rushing past him as he soared.",
+      "rel": 0.151
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " is the one who creates the problem in the first place. ",
+      "rel": 0.063
+     },
+     {
+      "text": " feeding behavior influenced fGCs, we compared the two models using AIC. ",
+      "rel": 0.048
+     },
+     {
+      "text": "\\nFurthermore, these sensory inputs help students anchor new vocabulary in a meaningful context.",
+      "rel": 0.084
+     }
+    ]
+   }
+  },
+  "L29-n11363m": {
+   "pattern_a0": "The neuron fires on common functional words or fragments (next, 7, unaccount, ,, this, in, your, [space]) that immediately precede a new conceptual unit, such as a new paragraph, a list item, a new sentence, or a specific descriptive noun.",
+   "pattern_a1": "The neuron fires on common function words (next, this, in, ,, 7) when they appear at the start of a new sentence or paragraph following a line break or a period.",
+   "pattern_a2": "The neuron fires on tokens that start a new sentence or a new conceptual point, often following a line break, a comma, or a specific qualifying phrase.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.62305,
+    "own_margin": 1.564,
+    "oth_rights": [
+     4,
+     8,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -0.363,
+    "oth_rights": [
+     3,
+     3,
+     1
+    ]
+   },
+   "written": {
+    "key": "L29-n11363m",
+    "own_holds": [
+     0.502,
+     0.725,
+     0.664
+    ],
+    "fire": [
+     {
+      "text": "The rain fell. Then, the wind rose.***",
+      "rel": 0.041
+     },
+     {
+      "text": "He spoke softly, however, the message was clear.***",
+      "rel": 0.008
+     },
+     {
+      "text": "The plan failed. Consequently, we started over.***",
+      "rel": 0.041
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The rain fell and the wind rose.***",
+      "rel": 0.039
+     },
+     {
+      "text": "He spoke softly but the message was clear.***",
+      "rel": 0.008
+     },
+     {
+      "text": "The plan failed so we started over.***",
+      "rel": 0.153
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The cat sat.\nIt purred loudly.",
+      "rel": 0.039
+     },
+     {
+      "text": "Rain fell fast.\nWater filled the street.",
+      "rel": 0.043
+     },
+     {
+      "text": "Sun rose high.\nBirds sang a song.",
+      "rel": 0.081
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n11363m",
+    "own_ends": [
+     1.005,
+     0.635,
+     0.566
+    ],
+    "fire": [
+     {
+      "text": " is the one who creates the problem in the first place. ",
+      "rel": 0.313
+     },
+     {
+      "text": " feeding behavior influenced fGCs, we compared the two models using AIC. ",
+      "rel": 0.18
+     },
+     {
+      "text": "\\nFurthermore, these sensory inputs help students anchor new vocabulary in a meaningful context.",
+      "rel": 0.181
+     }
+    ],
+    "quiet": [
+     {
+      "text": " who creates the problem in the first place. ",
+      "rel": 0.186
+     },
+     {
+      "text": " feeding behavior influenced fGCs, we compared the two models using AIC. ",
+      "rel": 0.18
+     },
+     {
+      "text": " and these sensory inputs help students anchor new vocabulary in a meaningful context.",
+      "rel": 0.211
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " thousand barrels per day, according to the latest government data.",
+      "rel": 0.259
+     },
+     {
+      "text": "\nthat prayer is the only way to truly connect with God. ",
+      "rel": 0.049
+     },
+     {
+      "text": "\n// This is a test of the neuron's firing rule.",
+      "rel": 0.003
+     }
+    ]
+   }
+  },
+  "L29-n12304m": {
+   "pattern_a0": "Common function words (we, 0, has, to, came, of, comma) appearing at the start of a new sentence or immediately following a sentence-breaking newline.",
+   "pattern_a1": "The token immediately follows a newline character or a paragraph break.",
+   "pattern_a2": "The token immediately follows a newline character or the start of a new paragraph.",
+   "bn_2c": {
+    "n": 9,
+    "own_right": 5,
+    "own_p": 0.5,
+    "own_margin": 1.407,
+    "oth_rights": [
+     7,
+     3,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 9,
+    "own_right": 1,
+    "own_p": 0.92492,
+    "own_margin": -6.197,
+    "oth_rights": [
+     1,
+     1,
+     2
+    ]
+   },
+   "written": {
+    "key": "L29-n12304m",
+    "own_holds": [
+     0.986,
+     0.495,
+     0.436
+    ],
+    "fire": [
+     {
+      "text": "The cat sat.\nIt purred loudly.",
+      "rel": 0.028
+     },
+     {
+      "text": "Rain fell fast.\nWater filled the street.",
+      "rel": 0.061
+     },
+     {
+      "text": "Sun rose high.\nBirds sang a song.",
+      "rel": 0.07
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The cat sat and it purred loudly.",
+      "rel": 0.036
+     },
+     {
+      "text": "Rain fell fast, water filled the street.",
+      "rel": 0.012
+     },
+     {
+      "text": "Sun rose high while birds sang a song.",
+      "rel": 0.079
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The quick Brown fox jumps over 7 lazy dogs in the park.",
+      "rel": 0.076
+     },
+     {
+      "text": "Alice went to Paris during June to see the Eiffel Tower.",
+      "rel": 0.067
+     },
+     {
+      "text": "He read 5 books while visiting New York City last winter.",
+      "rel": 0.009
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n12304m",
+    "own_ends": [
+     0.986,
+     0.873,
+     0.764
+    ],
+    "fire": [
+     {
+      "text": " thousand barrels per day, according to the latest government data.",
+      "rel": 0.316
+     },
+     {
+      "text": "\nthat prayer is the only way to truly connect with God. ",
+      "rel": 0.185
+     },
+     {
+      "text": "\n// This is a test of the neuron's firing rule.",
+      "rel": 0.25
+     }
+    ],
+    "quiet": [
+     {
+      "text": " thousand barrels per day, according to the latest government data.",
+      "rel": 0.318
+     },
+     {
+      "text": " that prayer is the only way to truly connect with God. ",
+      "rel": 0.21
+     },
+     {
+      "text": "as, the Director of the research center of near-earth objects NASA.",
+      "rel": 0.175
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "CV) were 12.3% for the first set of samples.",
+      "rel": 0.341
+     },
+     {
+      "text": " to reach a younger demographic through innovative storytelling and visual media.",
+      "rel": 0.311
+     },
+     {
+      "text": " address that looks suspicious, such as Gmail or Yahoo, be cautious.",
+      "rel": 0.074
+     }
+    ]
+   }
+  },
+  "L29-n13663m": {
+   "pattern_a0": "The marked word-pieces are single characters or short words that function as delimiters or separators within structured data, lists, or citations, such as quotation marks, numbers in ranges, slashes, or specific terminology in academic affiliations.",
+   "pattern_a1": "The token immediately precedes a word starting with a capital letter or a digit.",
+   "pattern_a2": "The neuron fires on tokens that are immediately followed by a space and a character that starts a new word or number, specifically a capital letter or a digit.",
+   "bn_2c": {
+    "n": 9,
+    "own_right": 1,
+    "own_p": 0.99805,
+    "own_margin": -3.113,
+    "oth_rights": [
+     3,
+     4,
+     6
+    ]
+   },
+   "bn_4c": {
+    "n": 9,
+    "own_right": 2,
+    "own_p": 0.69966,
+    "own_margin": -3.754,
+    "oth_rights": [
+     2,
+     2,
+     1
+    ]
+   },
+   "written": {
+    "key": "L29-n13663m",
+    "own_holds": [
+     1.0,
+     0.753,
+     0.725
+    ],
+    "fire": [
+     {
+      "text": "The quick Brown fox jumps over 7 lazy dogs in the park.",
+      "rel": 0.037
+     },
+     {
+      "text": "Alice went to Paris during June to see the Eiffel Tower.",
+      "rel": 0.07
+     },
+     {
+      "text": "He read 5 books while visiting New York City last winter.",
+      "rel": 0.018
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The quick brown fox jumps over seven lazy dogs in the park.",
+      "rel": 0.026
+     },
+     {
+      "text": "Alice went to paris during june to see the eiffel tower.",
+      "rel": 0.089
+     },
+     {
+      "text": "He read five books while visiting new york city last winter.",
+      "rel": 0.028
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The dog, eating, waited for the treat to fall from the table.",
+      "rel": 0.086
+     },
+     {
+      "text": "He had, however, forgotten to lock the front door before leaving.",
+      "rel": 0.072
+     },
+     {
+      "text": "She walked down, slowly, toward the edge of the quiet river.",
+      "rel": 0.073
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n13663m",
+    "own_ends": [
+     0.613,
+     0.701,
+     0.53
+    ],
+    "fire": [
+     {
+      "text": "CV) were 12.3% for the first set of samples.",
+      "rel": 0.082
+     },
+     {
+      "text": " to reach a younger demographic through innovative storytelling and visual media.",
+      "rel": 0.009
+     },
+     {
+      "text": " address that looks suspicious, such as Gmail or Yahoo, be cautious.",
+      "rel": 0.068
+     }
+    ],
+    "quiet": [
+     {
+      "text": "cv) were 12.3% for the first set of samples.",
+      "rel": 0.075
+     },
+     {
+      "text": " to reach a younger demographic through innovative storytelling and visual media.",
+      "rel": 0.008
+     },
+     {
+      "text": " address that looks suspicious, such as a generic one, be cautious.",
+      "rel": 0.032
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " games with, but the screen is just too large for comfort.",
+      "rel": 0.049
+     },
+     {
+      "text": " with, specifically, the way the immune system reacts to various viral infections.",
+      "rel": 0.066
+     },
+     {
+      "text": " with, for a moment, the way these patterns emerge in nature. ",
+      "rel": 0.062
+     }
+    ]
+   }
+  },
+  "L29-n13851m": {
+   "pattern_a0": "Common function words (such as 'much', 'has', 'd', 'eating', 'down', 'with', 'desire', 'would') that immediately precede a possessive or personal pronoun like 'your' or 'his'.",
+   "pattern_a1": "The token is followed by a word that begins with a consonant (e.g., \"much, much\", \"has been\", \"eating your\", \"down your\", \"with deep\"), whereas it stays quiet when followed by a word beginning with a vowel or a soft consonant sound (e.g., \"much easier\", \"has been shown\", \"d like to know\").",
+   "pattern_a2": "The neuron fires on common short words (much, has, 'd, eating, down, with) when they are followed by a comma or a specific word-piece that initiates a new phrase or modifier.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.37695,
+    "own_margin": 1.153,
+    "oth_rights": [
+     5,
+     2,
+     3
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 1,
+    "own_p": 0.94369,
+    "own_margin": -5.622,
+    "oth_rights": [
+     2,
+     4,
+     2
+    ]
+   },
+   "written": {
+    "key": "L29-n13851m",
+    "own_holds": [
+     1.007,
+     0.914,
+     0.778
+    ],
+    "fire": [
+     {
+      "text": "The dog, eating, waited for the treat to fall from the table.",
+      "rel": 0.023
+     },
+     {
+      "text": "He had, however, forgotten to lock the front door before leaving.",
+      "rel": 0.071
+     },
+     {
+      "text": "She walked down, slowly, toward the edge of the quiet river.",
+      "rel": 0.105
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The dog was eating a treat that fell from the table.",
+      "rel": 0.02
+     },
+     {
+      "text": "He had forgotten to lock the front door before leaving.",
+      "rel": 0.071
+     },
+     {
+      "text": "She walked down toward the edge of the quiet river.",
+      "rel": 0.029
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The sun set slowly over the horizon.\nIt was a beautiful evening.",
+      "rel": 0.022
+     },
+     {
+      "text": "Please remember to buy some fresh milk.\nThe store closes at nine.",
+      "rel": 0.016
+     },
+     {
+      "text": "The cat slept soundly on the rug.\nIt purred in its sleep.",
+      "rel": 0.033
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n13851m",
+    "own_ends": [
+     0.603,
+     0.987,
+     0.868
+    ],
+    "fire": [
+     {
+      "text": " games with, but the screen is just too large for comfort.",
+      "rel": 0.189
+     },
+     {
+      "text": " with, specifically, the way the immune system reacts to various viral infections.",
+      "rel": 0.028
+     },
+     {
+      "text": " with, for a moment, the way these patterns emerge in nature. ",
+      "rel": 0.08
+     }
+    ],
+    "quiet": [
+     {
+      "text": " games and the screen is just too large for comfort.",
+      "rel": 0.019
+     },
+     {
+      "text": " way the immune system reacts to various viral infections in the body.",
+      "rel": 0.044
+     },
+     {
+      "text": " the way these patterns emerge in nature for a moment. ",
+      "rel": 0.082
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " = 12), we treated ‘other’ as a single category.\n",
+      "rel": 0.032
+     },
+     {
+      "text": " -Hoon. (2010). \"The Art of War\". Seoul: Academic Press.\n",
+      "rel": 0.022
+     },
+     {
+      "text": " Nova Award requirements here.\nCheck out the guide.",
+      "rel": 0.147
+     }
+    ]
+   }
+  },
+  "L29-n14391m": {
+   "pattern_a0": "Common function words (such as punctuation, prepositions, or determiners) that appear at the end of a sentence or a clause, often immediately preceding a line break or a transition to a new topic.",
+   "pattern_a1": "The token occurs at the end of a sentence or phrase immediately preceding a double newline (⏎⏎) or a transition to a new list item/question.",
+   "pattern_a2": "The neuron fires on tokens that occur at the end of a line or paragraph, immediately preceding a newline character.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.82812,
+    "own_margin": -0.627,
+    "oth_rights": [
+     4,
+     6,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -4.81,
+    "oth_rights": [
+     3,
+     4,
+     1
+    ]
+   },
+   "written": {
+    "key": "L29-n14391m",
+    "own_holds": [
+     0.818,
+     0.782,
+     0.893
+    ],
+    "fire": [
+     {
+      "text": "The sun set slowly over the horizon.\nIt was a beautiful evening.",
+      "rel": 0.052
+     },
+     {
+      "text": "Please remember to buy some fresh milk.\nThe store closes at nine.",
+      "rel": 0.088
+     },
+     {
+      "text": "The cat slept soundly on the rug.\nIt purred in its sleep.",
+      "rel": 0.061
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The sun set slowly over the horizon and it was a beautiful evening.",
+      "rel": 0.054
+     },
+     {
+      "text": "Please remember to buy some fresh milk because the store closes at nine.",
+      "rel": 0.088
+     },
+     {
+      "text": "The cat slept soundly on the rug while it purred in its sleep.",
+      "rel": 0.144
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The old king sat on his throne and he wept for the lost city.",
+      "rel": 0.054
+     },
+     {
+      "text": "She was a brave knight who fought the dragon in a dark cave.",
+      "rel": 0.047
+     },
+     {
+      "text": "It was a cold night when the mysterious stranger arrived at the inn.",
+      "rel": 0.056
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n14391m",
+    "own_ends": [
+     0.813,
+     0.796,
+     0.76
+    ],
+    "fire": [
+     {
+      "text": " = 12), we treated ‘other’ as a single category.\n",
+      "rel": 0.596
+     },
+     {
+      "text": " -Hoon. (2010). \"The Art of War\". Seoul: Academic Press.\n",
+      "rel": 0.173
+     },
+     {
+      "text": " Nova Award requirements here.\nCheck out the guide.",
+      "rel": 0.367
+     }
+    ],
+    "quiet": [
+     {
+      "text": " = 12), we treated ‘other’ as a single category and analyzed the data.",
+      "rel": 0.596
+     },
+     {
+      "text": " -Hoon (2010) wrote \"The Art of War\" for Academic Press.",
+      "rel": 0.137
+     },
+     {
+      "text": " Nova Award requirements here and check out the guide.",
+      "rel": 0.367
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " watching his every move, waiting for the perfect moment to strike again.",
+      "rel": 0.017
+     },
+     {
+      "text": " abilities, and she knew that it was the only way to save them.",
+      "rel": 0.163
+     },
+     {
+      "text": " impressed. She was a woman who knew her own mind and heart. ",
+      "rel": 0.074
+     }
+    ]
+   }
+  },
+  "L29-n14425p": {
+   "pattern_a0": "Common function words (an, The, -, was, it) appearing in the context of fantasy or dramatic storytelling, specifically when introducing characters, plot developments, or antagonistic forces.",
+   "pattern_a1": "Common function words (an, the, was, it) or a hyphen in the context of a narrative story, particularly those involving fantasy, drama, or character-driven plot descriptions.",
+   "pattern_a2": "The neuron fires on common function words (articles, pronouns, copulas) when they appear within a narrative or fictional storytelling context.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 8,
+    "own_p": 0.05469,
+    "own_margin": 8.87,
+    "oth_rights": [
+     4,
+     6,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 6.79,
+    "oth_rights": [
+     2,
+     3,
+     2
+    ]
+   },
+   "written": {
+    "key": "L29-n14425p",
+    "own_holds": [
+     0.938,
+     0.814,
+     0.741
+    ],
+    "fire": [
+     {
+      "text": "The old king sat on his throne and he wept for the lost city.",
+      "rel": 0.016
+     },
+     {
+      "text": "She was a brave knight who fought the dragon in a dark cave.",
+      "rel": 0.129
+     },
+     {
+      "text": "It was a cold night when the mysterious stranger arrived at the inn.",
+      "rel": 0.013
+     }
+    ],
+    "quiet": [
+     {
+      "text": "Kings usually sit on thrones. Many weep for lost cities in history books.",
+      "rel": 0.017
+     },
+     {
+      "text": "Brave knights fight dragons. Dark caves provide shelter for many wild animals.",
+      "rel": 0.022
+     },
+     {
+      "text": "Cold nights occur often. Mysterious strangers arrive at inns during winter months.",
+      "rel": 0.018
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The cat sat on the mat.",
+      "rel": 0.021
+     },
+     {
+      "text": "He bought apples, pears, and plums.",
+      "rel": 0.025
+     },
+     {
+      "text": "Since it rained, we stayed inside.",
+      "rel": 0.024
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n14425p",
+    "own_ends": [
+     0.741,
+     0.931,
+     0.81
+    ],
+    "fire": [
+     {
+      "text": " watching his every move, waiting for the perfect moment to strike again.",
+      "rel": 0.113
+     },
+     {
+      "text": " abilities, and she knew that it was the only way to save them.",
+      "rel": 0.721
+     },
+     {
+      "text": " impressed. She was a woman who knew her own mind and heart. ",
+      "rel": 0.624
+     }
+    ],
+    "quiet": [
+     {
+      "text": " watching every move, waiting for perfect moments to strike again.",
+      "rel": 0.017
+     },
+     {
+      "text": " abilities, knowing such power might save everyone.",
+      "rel": 0.4
+     },
+     {
+      "text": " impressed. Such independence defined her character throughout the entire novel. ",
+      "rel": 0.123
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " of how many total units were actually shipped.",
+      "rel": 0.114
+     },
+     {
+      "text": "...\".",
+      "rel": 0.123
+     },
+     {
+      "text": " happy to explain how a HashSet works. ",
+      "rel": 0.6
+     }
+    ]
+   }
+  },
+  "L29-n14660p": {
+   "pattern_a0": "Common function words or short nouns appearing in the final sentence or concluding explanatory paragraph of a technical tutorial, code example, or documentation section.",
+   "pattern_a1": "The token occurs at the end of a sentence or a distinct clause, often immediately preceding a newline or a punctuation mark.",
+   "pattern_a2": "The token is the final word of a sentence, a clause, or a distinct list item.",
+   "bn_2c": {
+    "n": 9,
+    "own_right": 5,
+    "own_p": 0.5,
+    "own_margin": 1.763,
+    "oth_rights": [
+     4,
+     6,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 9,
+    "own_right": 1,
+    "own_p": 0.92492,
+    "own_margin": -7.35,
+    "oth_rights": [
+     1,
+     4,
+     3
+    ]
+   },
+   "written": {
+    "key": "L29-n14660p",
+    "own_holds": [
+     0.47,
+     0.909,
+     0.664
+    ],
+    "fire": [
+     {
+      "text": "The cat sat on the mat.",
+      "rel": 0.048
+     },
+     {
+      "text": "He bought apples, pears, and plums.",
+      "rel": 0.031
+     },
+     {
+      "text": "Since it rained, we stayed inside.",
+      "rel": 0.086
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The cat sat on the mat today.",
+      "rel": 0.048
+     },
+     {
+      "text": "He bought apples, pears, and plums now.",
+      "rel": 0.031
+     },
+     {
+      "text": "Since it rained, we stayed inside here.",
+      "rel": 0.085
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "Eating a balanced diet with lean protein helps your muscles recover after a hard workout.",
+      "rel": 0.057
+     },
+     {
+      "text": "Consistent strength training and proper hydration are essential for maintaining long-term cardiovascular health.",
+      "rel": 0.114
+     },
+     {
+      "text": "Adding more leafy greens to your daily nutrition plan can significantly improve your overall wellness.",
+      "rel": 0.072
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n14660p",
+    "own_ends": [
+     0.976,
+     0.909,
+     0.73
+    ],
+    "fire": [
+     {
+      "text": " of how many total units were actually shipped.",
+      "rel": 0.029
+     },
+     {
+      "text": "...\".",
+      "rel": -0.024
+     },
+     {
+      "text": " happy to explain how a HashSet works. ",
+      "rel": 0.326
+     }
+    ],
+    "quiet": [
+     {
+      "text": " of how many total units were actually shipped, though we know more.",
+      "rel": 0.062
+     },
+     {
+      "text": "...\". Then it prints the results.",
+      "rel": 0.008
+     },
+     {
+      "text": " happy to explain how a HashSet works, as well as its benefits. ",
+      "rel": 0.326
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " fitness equipment in the background. Join our training camp today! ",
+      "rel": 0.079
+     },
+     {
+      "text": ". Focus on your nutrition to support muscle recovery and overall fitness goals.",
+      "rel": 0.045
+     },
+     {
+      "text": " training schedule would affect their family time and his overall physical health. ",
+      "rel": 0.049
+     }
+    ]
+   }
+  },
+  "L29-n15579m": {
+   "pattern_a0": "The word-pieces \"3\", \"whole\", \"protein\", \"Strength\", \"’\", and \"your\" when they appear as part of a list, recipe, or structured fitness and nutrition guide.",
+   "pattern_a1": "The neuron fires on words that are part of a list, recipe, or instructional guide specifically focused on health, fitness, and nutrition.",
+   "pattern_a2": "The token appears within the context of health, fitness, nutrition, or physical training.",
+   "bn_2c": {
+    "n": 8,
+    "own_right": 7,
+    "own_p": 0.03516,
+    "own_margin": 10.914,
+    "oth_rights": [
+     5,
+     7,
+     3
+    ]
+   },
+   "bn_4c": {
+    "n": 8,
+    "own_right": 6,
+    "own_p": 0.00423,
+    "own_margin": 8.913,
+    "oth_rights": [
+     3,
+     5,
+     1
+    ]
+   },
+   "written": {
+    "key": "L29-n15579m",
+    "own_holds": [
+     0.964,
+     0.964,
+     0.455
+    ],
+    "fire": [
+     {
+      "text": "Eating a balanced diet with lean protein helps your muscles recover after a hard workout.",
+      "rel": 0.615
+     },
+     {
+      "text": "Consistent strength training and proper hydration are essential for maintaining long-term cardiovascular health.",
+      "rel": 0.382
+     },
+     {
+      "text": "Adding more leafy greens to your daily nutrition plan can significantly improve your overall wellness.",
+      "rel": 0.192
+     }
+    ],
+    "quiet": [
+     {
+      "text": "Reading a balanced book with a clear plot helps your mind relax after a long day.",
+      "rel": 0.074
+     },
+     {
+      "text": "Consistent home organizing and proper lighting are essential for maintaining a tidy living space.",
+      "rel": 0.006
+     },
+     {
+      "text": "Adding more colorful art to your daily living room plan can significantly improve your home decor.",
+      "rel": 0.019
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The apple fell from the tree.",
+      "rel": 0.008
+     },
+     {
+      "text": "Name: John Doe. Address: 123 Main St.",
+      "rel": 0.01
+     },
+     {
+      "text": "The rain poured down on the roof.",
+      "rel": 0.012
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n15579m",
+    "own_ends": [
+     0.973,
+     0.828,
+     0.9
+    ],
+    "fire": [
+     {
+      "text": " fitness equipment in the background. Join our training camp today! ",
+      "rel": 0.579
+     },
+     {
+      "text": ". Focus on your nutrition to support muscle recovery and overall fitness goals.",
+      "rel": 0.887
+     },
+     {
+      "text": " training schedule would affect their family time and his overall physical health. ",
+      "rel": 0.264
+     }
+    ],
+    "quiet": [
+     {
+      "text": " office furniture in the background. Join our consulting group today! ",
+      "rel": 0.19
+     },
+     {
+      "text": ". Focus on your hobbies to support mental relaxation and overall leisure goals.",
+      "rel": 0.482
+     },
+     {
+      "text": " hobby would affect their family time and his overall social life. ",
+      "rel": 0.378
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "-555-0123, Email: jjones@earth.oregonstate.edu, Phone: 541-555-0123, Office: 101",
+      "rel": 0.538
+     },
+     {
+      "text": " 100 cents per dollar over the next few years.",
+      "rel": 0.007
+     },
+     {
+      "text": " with others and understand their feelings during the crisis.",
+      "rel": 0.031
+     }
+    ]
+   }
+  },
+  "L29-n16069p": {
+   "pattern_a0": "The word-piece appearing as the first word of a new line or sentence, specifically when it introduces a field, a question, or a descriptive label in a structured or list-like format.",
+   "pattern_a1": "The token appears as the first word of a sentence or a list item that begins a question or a descriptive field (e.g., \"How are...\", \"lastname@...\", \"state does not...\"). It fires when the token initiates a new structural unit or data field, rather than appearing mid-phrase.",
+   "pattern_a2": "The word is the grammatical subject of a clause or a key field in a structured data format (e.g., email addresses, form labels, or list headers).",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.62305,
+    "own_margin": 0.384,
+    "oth_rights": [
+     3,
+     2,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -1.311,
+    "oth_rights": [
+     3,
+     2,
+     3
+    ]
+   },
+   "written": {
+    "key": "L29-n16069p",
+    "own_holds": [
+     0.543,
+     0.301,
+     0.34
+    ],
+    "fire": [
+     {
+      "text": "The apple fell from the tree.",
+      "rel": 0.014
+     },
+     {
+      "text": "Name: John Doe. Address: 123 Main St.",
+      "rel": 0.046
+     },
+     {
+      "text": "The rain poured down on the roof.",
+      "rel": 0.033
+     }
+    ],
+    "quiet": [
+     {
+      "text": "I saw the apple fall.",
+      "rel": 0.081
+     },
+     {
+      "text": "John Doe lives at 123 Main St.",
+      "rel": 0.041
+     },
+     {
+      "text": "It rained hard on the roof.",
+      "rel": 0.068
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "| Name | Age |\n| John | 25 |\n| Jane | 30 |",
+      "rel": 0.066
+     },
+     {
+      "text": "Item: Apple\nPrice: $1.00\nStock: 50",
+      "rel": 0.074
+     },
+     {
+      "text": "1. Red\n2. Blue\n3. Green",
+      "rel": 0.08
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n16069p",
+    "own_ends": [
+     0.802,
+     0.645,
+     0.614
+    ],
+    "fire": [
+     {
+      "text": "-555-0123, Email: jjones@earth.oregonstate.edu, Phone: 541-555-0123, Office: 101",
+      "rel": 0.118
+     },
+     {
+      "text": " 100 cents per dollar over the next few years.",
+      "rel": 0.092
+     },
+     {
+      "text": " with others and understand their feelings during the crisis.",
+      "rel": 0.039
+     }
+    ],
+    "quiet": [
+     {
+      "text": "and her team of researchers worked together to analyze the data.",
+      "rel": 0.082
+     },
+     {
+      "text": " a higher rate over the next few years.",
+      "rel": 0.096
+     },
+     {
+      "text": " deeply with others and understand their feelings during the crisis.",
+      "rel": 0.054
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "), Lincoln Cathedral (year-round services)",
+      "rel": 0.174
+     },
+     {
+      "text": " Arts, San Francisco, CA ",
+      "rel": 0.027
+     },
+     {
+      "text": " - 7:30 p.m.: “The Great Wall,” China, 2015. A historical epic about ancient defense.",
+      "rel": 0.104
+     }
+    ]
+   }
+  },
+  "L29-n16280m": {
+   "pattern_a0": "The marked word-piece appearing as the first element of a list item, a table cell, or a structured data field.",
+   "pattern_a1": "The token appears as a distinct entry or value within a structured list, table, or menu, often separated by delimiters like pipes, parentheses, or bullet points.",
+   "pattern_a2": "The token appears as a distinct entry or cell value within a structured list, table, or formatted data layout.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 8,
+    "own_p": 0.05469,
+    "own_margin": 8.267,
+    "oth_rights": [
+     6,
+     6,
+     3
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 6.11,
+    "oth_rights": [
+     2,
+     4,
+     3
+    ]
+   },
+   "written": {
+    "key": "L29-n16280m",
+    "own_holds": [
+     0.264,
+     1.006,
+     -0.045
+    ],
+    "fire": [
+     {
+      "text": "| Name | Age |\n| John | 25 |\n| Jane | 30 |",
+      "rel": 0.284
+     },
+     {
+      "text": "Item: Apple\nPrice: $1.00\nStock: 50",
+      "rel": 0.072
+     },
+     {
+      "text": "1. Red\n2. Blue\n3. Green",
+      "rel": 0.123
+     }
+    ],
+    "quiet": [
+     {
+      "text": "John is twenty-five and Jane is thirty years old.",
+      "rel": 0.12
+     },
+     {
+      "text": "An apple costs one dollar and there are fifty in stock.",
+      "rel": 0.081
+     },
+     {
+      "text": "The colors are red, blue, and green.",
+      "rel": 0.377
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "According to Smith (2021), the empirical data suggests a significant correlation between the two variables studied.",
+      "rel": 0.087
+     },
+     {
+      "text": "Please refer to the attached instructional manual for the standardized procedure regarding laboratory safety protocols.",
+      "rel": 0.043
+     },
+     {
+      "text": "The theoretical framework established in previous literature provides a basis for the current hypothesis being tested.",
+      "rel": 0.13
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n16280m",
+    "own_ends": [
+     0.512,
+     1.006,
+     0.865
+    ],
+    "fire": [
+     {
+      "text": "), Lincoln Cathedral (year-round services)",
+      "rel": 0.027
+     },
+     {
+      "text": " Arts, San Francisco, CA ",
+      "rel": 0.007
+     },
+     {
+      "text": " - 7:30 p.m.: “The Great Wall,” China, 2015. A historical epic about ancient defense.",
+      "rel": 0.127
+     }
+    ],
+    "quiet": [
+     {
+      "text": "), and the city also hosts various other events throughout the year",
+      "rel": 0.04
+     },
+     {
+      "text": " Arts was located in San Francisco, CA ",
+      "rel": 0.044
+     },
+     {
+      "text": " Then at 7:30 p.m., the film “The Great Wall” from China, 2015, began.",
+      "rel": 0.089
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " both focus on the alignment of individual skills with professional goals. ",
+      "rel": 0.064
+     },
+     {
+      "text": " (2005) Journal of Sports Sciences, 23(11): 1121-1130.",
+      "rel": 0.057
+     },
+     {
+      "text": " According to the archival records, this shift occurred during the 1980s. ",
+      "rel": 0.066
+     }
+    ]
+   }
+  },
+  "L29-n18595p": {
+   "pattern_a0": "The word-piece is a common word or abbreviation (who, helps, Journal, I, Tam, APA) appearing at the start of a new sentence or a new line of text.",
+   "pattern_a1": "The token appears at the very end of a paragraph or a distinct block of text.",
+   "pattern_a2": "The token appears within the context of academic writing, formal citations, or professional instructional guidance.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.37695,
+    "own_margin": -1.051,
+    "oth_rights": [
+     7,
+     8,
+     7
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -2.409,
+    "oth_rights": [
+     5,
+     5,
+     4
+    ]
+   },
+   "written": {
+    "key": "L29-n18595p",
+    "own_holds": [
+     0.397,
+     0.766,
+     0.187
+    ],
+    "fire": [
+     {
+      "text": "According to Smith (2021), the empirical data suggests a significant correlation between the two variables studied.",
+      "rel": 0.049
+     },
+     {
+      "text": "Please refer to the attached instructional manual for the standardized procedure regarding laboratory safety protocols.",
+      "rel": 0.043
+     },
+     {
+      "text": "The theoretical framework established in previous literature provides a basis for the current hypothesis being tested.",
+      "rel": 0.082
+     }
+    ],
+    "quiet": [
+     {
+      "text": "Smith said that the data looks like there is a big link between the two things.",
+      "rel": 0.103
+     },
+     {
+      "text": "Check out the guide I sent you to see how to stay safe in the lab.",
+      "rel": 0.181
+     },
+     {
+      "text": "Old ideas from other books give us a reason to guess what might happen here.",
+      "rel": 0.326
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The depth of the ocean is truly immense and mysterious.",
+      "rel": 0.082
+     },
+     {
+      "text": "Some of the students decided to study in the library.",
+      "rel": 0.094
+     },
+     {
+      "text": "Most of the city was destroyed during the great fire.",
+      "rel": 0.062
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n18595p",
+    "own_ends": [
+     0.517,
+     0.515,
+     0.941
+    ],
+    "fire": [
+     {
+      "text": " both focus on the alignment of individual skills with professional goals. ",
+      "rel": 0.046
+     },
+     {
+      "text": " (2005) Journal of Sports Sciences, 23(11): 1121-1130.",
+      "rel": 0.153
+     },
+     {
+      "text": " According to the archival records, this shift occurred during the 1980s. ",
+      "rel": 0.167
+     }
+    ],
+    "quiet": [
+     {
+      "text": " they both help people find a job that they like. ",
+      "rel": 0.009
+     },
+     {
+      "text": " This research highlights the importance of proper form for all players.",
+      "rel": 0.037
+     },
+     {
+      "text": " This shift happened during the 1980s, as the climate changed. ",
+      "rel": 0.016
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " of New York, specializing in gourmet pasta making for large groups.",
+      "rel": -0.004
+     },
+     {
+      "text": " and share some of your thoughts on this topic.",
+      "rel": 0.087
+     },
+     {
+      "text": " a lot of these factors are critical for long-term growth.",
+      "rel": 0.04
+     }
+    ]
+   }
+  },
+  "L29-n19753m": {
+   "pattern_a0": "Common function words (whole, also, other, t, that, all) that serve as modifiers or connectors within descriptive, technical, or geopolitical explanations.",
+   "pattern_a1": "The marked word is followed by the word \"of\", \"benefit\", \"parts\", \"usually\", or \"performs\".",
+   "pattern_a2": "The token is followed by the word \"of\" or acts as a determiner/quantifier immediately preceding a verb or a prepositional phrase describing a scope or property.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.17188,
+    "own_margin": 1.045,
+    "oth_rights": [
+     6,
+     5,
+     3
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 1,
+    "own_p": 0.94369,
+    "own_margin": -3.157,
+    "oth_rights": [
+     4,
+     1,
+     0
+    ]
+   },
+   "written": {
+    "key": "L29-n19753m",
+    "own_holds": [
+     0.693,
+     0.63,
+     0.782
+    ],
+    "fire": [
+     {
+      "text": "The depth of the ocean is truly immense and mysterious.",
+      "rel": 0.043
+     },
+     {
+      "text": "Some of the students decided to study in the library.",
+      "rel": 0.043
+     },
+     {
+      "text": "Most of the city was destroyed during the great fire.",
+      "rel": 0.06
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The deep ocean is truly immense and mysterious.",
+      "rel": 0.028
+     },
+     {
+      "text": "Several students decided to study in the library.",
+      "rel": 0.023
+     },
+     {
+      "text": "Much city area was destroyed during the great fire.",
+      "rel": 0.228
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The Golden State Warriors played a thrilling game last night in San Francisco.",
+      "rel": 0.014
+     },
+     {
+      "text": "Serena Williams dominated the court during her legendary career in professional tennis.",
+      "rel": 0.012
+     },
+     {
+      "text": "Many fans traveled to Paris to watch the events of the Olympic Games.",
+      "rel": 0.04
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n19753m",
+    "own_ends": [
+     0.506,
+     0.794,
+     0.727
+    ],
+    "fire": [
+     {
+      "text": " of New York, specializing in gourmet pasta making for large groups.",
+      "rel": 0.296
+     },
+     {
+      "text": " and share some of your thoughts on this topic.",
+      "rel": 0.014
+     },
+     {
+      "text": " a lot of these factors are critical for long-term growth.",
+      "rel": 0.027
+     }
+    ],
+    "quiet": [
+     {
+      "text": " in New York, specializing in gourmet pasta making for large groups.",
+      "rel": 0.192
+     },
+     {
+      "text": " and share your thoughts on this topic.",
+      "rel": 0.022
+     },
+     {
+      "text": " these factors are critical for long-term growth.",
+      "rel": 0.064
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " FC matches, or do they find it motivating to play there?",
+      "rel": 0.075
+     },
+     {
+      "text": " million from the March Madness tournament, which is a massive annual event.",
+      "rel": 0.018
+     },
+     {
+      "text": " Team Outings: Organize a trip to see the New York Yankees play a game.",
+      "rel": 0.028
+     }
+    ]
+   }
+  },
+  "L29-n20074p": {
+   "pattern_a0": "Words related to professional sports, specifically football (soccer), including team names, player roles, and league designations.",
+   "pattern_a1": "The token occurs within the context of professional sports teams, athletes, or organized athletic competitions.",
+   "pattern_a2": "The token is part of a proper noun or a specific reference to a professional sports team, athlete, or organized athletic competition.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 0.01074,
+    "own_margin": 8.155,
+    "oth_rights": [
+     5,
+     6,
+     6
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 7.287,
+    "oth_rights": [
+     2,
+     3,
+     5
+    ]
+   },
+   "written": {
+    "key": "L29-n20074p",
+    "own_holds": [
+     0.968,
+     0.917,
+     0.866
+    ],
+    "fire": [
+     {
+      "text": "The Golden State Warriors played a thrilling game last night in San Francisco.",
+      "rel": 0.17
+     },
+     {
+      "text": "Serena Williams dominated the court during her legendary career in professional tennis.",
+      "rel": 0.073
+     },
+     {
+      "text": "Many fans traveled to Paris to watch the events of the Olympic Games.",
+      "rel": 0.149
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The local basketball team played a thrilling game last night in the city.",
+      "rel": 0.311
+     },
+     {
+      "text": "A skilled athlete dominated the court during her long career in amateur tennis.",
+      "rel": 0.124
+     },
+     {
+      "text": "Many fans traveled to France to watch the events of the summer festival.",
+      "rel": 0.149
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "user⏎Hello, how are you doing today?",
+      "rel": 0.016
+     },
+     {
+      "text": "model⏎I am doing well, thank you!",
+      "rel": 0.002
+     },
+     {
+      "text": "user⏎Can you help me write a poem?",
+      "rel": 0.026
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n20074p",
+    "own_ends": [
+     0.564,
+     0.847,
+     0.764
+    ],
+    "fire": [
+     {
+      "text": " FC matches, or do they find it motivating to play there?",
+      "rel": 0.341
+     },
+     {
+      "text": " million from the March Madness tournament, which is a massive annual event.",
+      "rel": 0.481
+     },
+     {
+      "text": " Team Outings: Organize a trip to see the New York Yankees play a game.",
+      "rel": 0.232
+     }
+    ],
+    "quiet": [
+     {
+      "text": " games, or do they find it motivating to play there?",
+      "rel": 0.33
+     },
+     {
+      "text": " million from the spring games, which is a massive annual event.",
+      "rel": 0.586
+     },
+     {
+      "text": " Team Outings: Organize a trip to see a local play at the theater.",
+      "rel": 0.036
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "user⏎ What are the benefits of these machines for small-scale farmers in Tripura?",
+      "rel": 0.277
+     },
+     {
+      "text": " one is most effective for a small business starting today? ",
+      "rel": 0.026
+     },
+     {
+      "text": " me with an example of how to structure this report? ",
+      "rel": 0.053
+     }
+    ]
+   }
+  },
+  "L29-n21074m": {
+   "pattern_a0": "Punctuation marks or common introductory words (like \"Yes\", \"In\", \"The\") that appear at the very beginning of a turn or immediately following a turn-boundary marker.",
+   "pattern_a1": "The first token of a new turn or response, specifically when it is a punctuation mark or a common introductory word (e.g., \"Yes\", \"In\", \"The\").",
+   "pattern_a2": "The token immediately follows a turn-boundary marker (user⏎ or model⏎) at the start of a new message.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.17188,
+    "own_margin": 3.93,
+    "oth_rights": [
+     4,
+     7,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 3.804,
+    "oth_rights": [
+     3,
+     2,
+     5
+    ]
+   },
+   "written": {
+    "key": "L29-n21074m",
+    "own_holds": [
+     0.061,
+     0.484,
+     -0.192
+    ],
+    "fire": [
+     {
+      "text": "user⏎Hello, how are you doing today?",
+      "rel": 0.011
+     },
+     {
+      "text": "model⏎I am doing well, thank you!",
+      "rel": 0.196
+     },
+     {
+      "text": "user⏎Can you help me write a poem?",
+      "rel": 0.036
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The user said hello, how are you doing today?",
+      "rel": 0.045
+     },
+     {
+      "text": "The model replied I am doing well, thank you!",
+      "rel": 0.184
+     },
+     {
+      "text": "The user asked if you can help write a poem.",
+      "rel": 0.166
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The Java method accepts a String as the primary input parameter for the function.",
+      "rel": 0.024
+     },
+     {
+      "text": "In this C# implementation, the String class provides essential methods for text manipulation.",
+      "rel": 0.043
+     },
+     {
+      "text": "The API documentation specifies that the return type must be a UTF-8 String.",
+      "rel": 0.04
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L29-n21074m",
+    "own_ends": [
+     0.769,
+     0.714,
+     0.94
+    ],
+    "fire": [
+     {
+      "text": "user⏎ What are the benefits of these machines for small-scale farmers in Tripura?",
+      "rel": 0.093
+     },
+     {
+      "text": " one is most effective for a small business starting today? ",
+      "rel": 0.42
+     },
+     {
+      "text": " me with an example of how to structure this report? ",
+      "rel": 0.365
+     }
+    ],
+    "quiet": [
+     {
+      "text": "vesters to improve their overall productivity and reduce the time spent on harvesting.",
+      "rel": 0.02
+     },
+     {
+      "text": " these definitions are most effective for a small business starting today? ",
+      "rel": 0.382
+     },
+     {
+      "text": " some guidance on how to structure this report? ",
+      "rel": 0.684
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " for the endangered northern spotted owl in fragmented forest habitats.",
+      "rel": 0.048
+     },
+     {
+      "text": "uchaqueues, published in the Journal of Wildlife Management, exploring stress levels in primates.",
+      "rel": 0.02
+     },
+     {
+      "text": "The World Bank's latest report on poverty trends further supports these findings.",
+      "rel": 0.282
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,3385 @@
+{
+ "layer": 26,
+ "exploratory": true,
+ "registered": false,
+ "gates_nothing": true,
+ "n_faces": 24,
+ "ctx_before": 112,
+ "drop_k": 12,
+ "face_keys": [
+  "L26-n338m",
+  "L26-n1429p",
+  "L26-n2785p",
+  "L26-n4151m",
+  "L26-n5640m",
+  "L26-n5719p",
+  "L26-n6539p",
+  "L26-n6677m",
+  "L26-n6740m",
+  "L26-n6850p",
+  "L26-n10197m",
+  "L26-n10667m",
+  "L26-n11746m",
+  "L26-n13060m",
+  "L26-n13120p",
+  "L26-n13268m",
+  "L26-n14438m",
+  "L26-n15464p",
+  "L26-n16484p",
+  "L26-n16848p",
+  "L26-n19259p",
+  "L26-n19291p",
+  "L26-n19780m",
+  "L26-n21458m"
+ ],
+ "fit_negs_found": 108,
+ "timings": {
+  "fit_neg_gpu_s": 20.63,
+  "auth_a0_s": 51.89,
+  "auth_a1_s": 82.75,
+  "auth_a2_s": 191.75,
+  "test_quiet_gpu_s": 117.13,
+  "judge_a0_60_s": 120.49,
+  "judge_a0_ctx_s": 72.5,
+  "judge_a1_s": 72.4,
+  "judge_a2_2c_s": 138.71,
+  "judge_a2_4c_s": 222.72,
+  "written_s": 87.05,
+  "behind_3ctx_s": 109.7,
+  "layer_total_s": 1349.88
+ },
+ "auth_meta": {
+  "A0": {
+   "n": 24,
+   "elapsed_s": 51.89,
+   "mean_gen_toks": 34.8,
+   "fallback_n": 0
+  },
+  "A1": {
+   "n": 24,
+   "elapsed_s": 82.75,
+   "mean_gen_toks": 34.2,
+   "fallback_n": 0
+  },
+  "A2": {
+   "n": 24,
+   "elapsed_s": 191.75,
+   "mean_gen_toks": 78.7,
+   "fallback_n": 0,
+   "clean_parse_n": 24
+  }
+ },
+ "judge": {
+  "A0_60_2c": {
+   "n_choices": 2,
+   "items": 235,
+   "own_share": 0.6809,
+   "other_shares": [
+    0.5149,
+    0.4723,
+    0.4723
+   ],
+   "mean_other_share": 0.4865,
+   "own_minus_other": 0.1943,
+   "own_binom_p": 1.523e-08,
+   "wilcoxon_acc_p": 4.774e-05,
+   "own_median_mass": 0.9999,
+   "pooled_median_mass": 0.9995,
+   "faces_ge8": 24,
+   "p05_count": 2,
+   "p05_rate": 0.0833,
+   "q10_count": 0,
+   "q10_rate": 0.0,
+   "q05_count": 0,
+   "q05_rate": 0.0,
+   "other_p05_counts": [
+    1,
+    0,
+    2
+   ],
+   "other_p05_rate": 0.0417,
+   "margin_auc": 0.8519,
+   "margin_mw_p": 1.372e-07,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 14,
+   "margin_fdp10_rate": 0.5833
+  },
+  "A0_ctx_2c": {
+   "n_choices": 2,
+   "items": 235,
+   "own_share": 0.6511,
+   "other_shares": [
+    0.5064
+   ],
+   "mean_other_share": 0.5064,
+   "own_minus_other": 0.1447,
+   "own_binom_p": 2.117e-06,
+   "wilcoxon_acc_p": 0.003859,
+   "own_median_mass": 0.9999,
+   "pooled_median_mass": 0.9997,
+   "faces_ge8": 24,
+   "p05_count": 2,
+   "p05_rate": 0.0833,
+   "q10_count": 0,
+   "q10_rate": 0.0,
+   "q05_count": 0,
+   "q05_rate": 0.0,
+   "other_p05_counts": [
+    0
+   ],
+   "other_p05_rate": 0.0,
+   "margin_auc": 0.783,
+   "margin_mw_p": 0.000403,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 0,
+   "margin_fdp10_rate": 0.0
+  },
+  "A1_ctx_2c": {
+   "n_choices": 2,
+   "items": 235,
+   "own_share": 0.6298,
+   "other_shares": [
+    0.4681
+   ],
+   "mean_other_share": 0.4681,
+   "own_minus_other": 0.1617,
+   "own_binom_p": 4.172e-05,
+   "wilcoxon_acc_p": 0.0003646,
+   "own_median_mass": 0.9999,
+   "pooled_median_mass": 0.9998,
+   "faces_ge8": 24,
+   "p05_count": 2,
+   "p05_rate": 0.0833,
+   "q10_count": 0,
+   "q10_rate": 0.0,
+   "q05_count": 0,
+   "q05_rate": 0.0,
+   "other_p05_counts": [
+    0
+   ],
+   "other_p05_rate": 0.0,
+   "margin_auc": 0.8038,
+   "margin_mw_p": 0.0001603,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 0,
+   "margin_fdp10_rate": 0.0
+  },
+  "A2_ctx_2c": {
+   "n_choices": 2,
+   "items": 235,
+   "own_share": 0.6255,
+   "other_shares": [
+    0.5021,
+    0.4936,
+    0.4766
+   ],
+   "mean_other_share": 0.4908,
+   "own_minus_other": 0.1348,
+   "own_binom_p": 7.183e-05,
+   "wilcoxon_acc_p": 0.004249,
+   "own_median_mass": 0.9999,
+   "pooled_median_mass": 0.9996,
+   "faces_ge8": 24,
+   "p05_count": 3,
+   "p05_rate": 0.125,
+   "q10_count": 0,
+   "q10_rate": 0.0,
+   "q05_count": 0,
+   "q05_rate": 0.0,
+   "other_p05_counts": [
+    0,
+    0,
+    0
+   ],
+   "other_p05_rate": 0.0,
+   "margin_auc": 0.7593,
+   "margin_mw_p": 7.642e-05,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 7,
+   "margin_fdp10_rate": 0.2917
+  },
+  "A2_ctx_4c": {
+   "n_choices": 4,
+   "items": 234,
+   "own_share": 0.4402,
+   "other_shares": [
+    0.2991,
+    0.265,
+    0.2308
+   ],
+   "mean_other_share": 0.265,
+   "own_minus_other": 0.1752,
+   "own_binom_p": 1.929e-10,
+   "wilcoxon_acc_p": 0.0005331,
+   "own_median_mass": 0.9996,
+   "pooled_median_mass": 0.9972,
+   "faces_ge8": 24,
+   "p05_count": 9,
+   "p05_rate": 0.375,
+   "q10_count": 8,
+   "q10_rate": 0.3333,
+   "q05_count": 4,
+   "q05_rate": 0.1667,
+   "other_p05_counts": [
+    1,
+    1,
+    0
+   ],
+   "other_p05_rate": 0.0278,
+   "margin_auc": 0.7691,
+   "margin_mw_p": 4.243e-05,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 7,
+   "margin_fdp10_rate": 0.2917,
+   "same_token_item_frac": 0.8718
+  },
+  "A2_ctx_4c_strict": {
+   "n_choices": 4,
+   "items": 204,
+   "own_share": 0.402,
+   "other_shares": [
+    0.2941,
+    0.2745,
+    0.2451
+   ],
+   "mean_other_share": 0.2712,
+   "own_minus_other": 0.1307,
+   "own_binom_p": 1.332e-06,
+   "wilcoxon_acc_p": 0.00822,
+   "own_median_mass": 0.9996,
+   "pooled_median_mass": 0.9968,
+   "faces_ge8": 20,
+   "p05_count": 7,
+   "p05_rate": 0.35,
+   "q10_count": 6,
+   "q10_rate": 0.3,
+   "q05_count": 2,
+   "q05_rate": 0.1,
+   "other_p05_counts": [
+    2,
+    1,
+    0
+   ],
+   "other_p05_rate": 0.05,
+   "margin_auc": 0.6516,
+   "margin_mw_p": 0.01346,
+   "margin_fdp05_count": 0,
+   "margin_fdp05_rate": 0.0,
+   "margin_fdp10_count": 4,
+   "margin_fdp10_rate": 0.1667
+  }
+ },
+ "causality": {
+  "written_standalone": {
+   "faces": 24,
+   "fire_texts": 72,
+   "fire_rate": 0.0139,
+   "quiet_texts": 72,
+   "quiet_fire_rate": 0.0278,
+   "other_texts": 72,
+   "other_fire_rate": 0.0139,
+   "clean_2of3_0quiet": 0,
+   "clean_2of3_0quiet_rate": 0.0,
+   "clean_1of3_0quiet": 0,
+   "clean_1of3_0quiet_rate": 0.0,
+   "mean_apart": 0.5232,
+   "paired_fire_gt_quiet_rate": 0.3472,
+   "mean_fire_rel": 0.0783,
+   "mean_quiet_rel": 0.0759,
+   "mean_other_rel": 0.0503,
+   "wilcoxon_fire_gt_quiet_p": 0.6368,
+   "lift_fdp05_vs_other_count": 0,
+   "lift_fdp05_vs_other_rate": 0.0,
+   "own_holds_ge_05_frac": 0.625,
+   "gen_meta": {
+    "n": 24,
+    "elapsed_s": 80.72,
+    "mean_gen_toks": 121.1,
+    "fallback_n": 0
+   }
+  },
+  "behind_3ctx": {
+   "faces": 24,
+   "fire_texts": 72,
+   "fire_rate": 0.0972,
+   "quiet_texts": 72,
+   "quiet_fire_rate": 0.0417,
+   "other_texts": 72,
+   "other_fire_rate": 0.0278,
+   "clean_2of3_0quiet": 0,
+   "clean_2of3_0quiet_rate": 0.0,
+   "clean_1of3_0quiet": 4,
+   "clean_1of3_0quiet_rate": 0.1667,
+   "mean_apart": 0.6575,
+   "paired_fire_gt_quiet_rate": 0.625,
+   "mean_fire_rel": 0.228,
+   "mean_quiet_rel": 0.1408,
+   "mean_other_rel": 0.0852,
+   "wilcoxon_fire_gt_quiet_p": 0.001415,
+   "lift_fdp05_vs_other_count": 0,
+   "lift_fdp05_vs_other_rate": 0.0,
+   "own_end_ge_05_frac": 1.0,
+   "gen_meta": {
+    "n": 72,
+    "elapsed_s": 82.68,
+    "mean_gen_toks": 42.0,
+    "fallback_n": 0
+   }
+  }
+ },
+ "per_face_a2": {
+  "L26-n338m": {
+   "pattern_a0": "The newline character [[⏎]] occurring at the end of a line of text.",
+   "pattern_a1": "The newline character occurring at the end of a line of text.",
+   "pattern_a2": "The newline character marking the end of a line or the start of a new paragraph/list item.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.98926,
+    "own_margin": -6.582,
+    "oth_rights": [
+     4,
+     3,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -1.2,
+    "oth_rights": [
+     3,
+     3,
+     3
+    ]
+   },
+   "written": {
+    "key": "L26-n338m",
+    "own_holds": [
+     0.683,
+     0.052,
+     0.038
+    ],
+    "fire": [
+     {
+      "text": "The sun rose high.\nThe birds sang.",
+      "rel": -0.001
+     },
+     {
+      "text": "Buy some fresh milk.\nBuy some eggs.",
+      "rel": 0.004
+     },
+     {
+      "text": "First, open the door.\nSecond, enter slowly.",
+      "rel": 0.028
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The sun rose high and the birds sang.",
+      "rel": 0.029
+     },
+     {
+      "text": "Buy some fresh milk and some eggs.",
+      "rel": 0.004
+     },
+     {
+      "text": "First open the door and second enter slowly.",
+      "rel": 0.028
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "if (x > 0) {\n    return x;\n}",
+      "rel": 0.053
+     },
+     {
+      "text": "for (i in list) {\n    append(i);\n}",
+      "rel": 0.01
+     },
+     {
+      "text": "while (true) {\n    printf(\"Hello\");\n}",
+      "rel": 0.003
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n338m",
+    "own_ends": [
+     0.901,
+     0.893,
+     0.753
+    ],
+    "fire": [
+     {
+      "text": "BC.\nThe findings suggest a complex social structure.",
+      "rel": 0.002
+     },
+     {
+      "text": "\nYes, several studies have since explored these bacteria in maize and wheat.",
+      "rel": 0.077
+     },
+     {
+      "text": " decided to speak first.\n\"Hi, I'm Elise,\" she said softly. ",
+      "rel": 0.233
+     }
+    ],
+    "quiet": [
+     {
+      "text": "BC, which suggests a complex social structure.",
+      "rel": 0.003
+     },
+     {
+      "text": " Yes, several studies have since explored these bacteria in maize and wheat.",
+      "rel": 0.045
+     },
+     {
+      "text": " decided to speak first and said, \"Hi, I'm Elise,\" very softly. ",
+      "rel": 0.085
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "fibonacciList[0]);\n} else {\n  console.log(fibonacciList);\n}",
+      "rel": 0.142
+     },
+     {
+      "text": " .add(word.toLowerCase());\n                        }\n                    }\n                }\n            }",
+      "rel": 0.221
+     },
+     {
+      "text": " $file\\\"? (y/n) \" response\n        if [ \"$response\" = \"y\" ]; then\n            mv \"$file\" \"$destDir\" ",
+      "rel": 0.79
+     }
+    ]
+   }
+  },
+  "L26-n1429p": {
+   "pattern_a0": "Keywords or function calls related to programming operations (such as return, append, printf, duplicates, or SED) occurring within source code.",
+   "pattern_a1": "The token appears within a block of source code that is preceded by one or more newline characters (⏎).",
+   "pattern_a2": "The neuron fires on common programming keywords or identifiers (like return, append, printf) when they appear within indented blocks of code, such as inside loops, conditionals, or callbacks.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 8,
+    "own_p": 0.05469,
+    "own_margin": 8.492,
+    "oth_rights": [
+     7,
+     5,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 3e-05,
+    "own_margin": 8.323,
+    "oth_rights": [
+     5,
+     2,
+     2
+    ]
+   },
+   "written": {
+    "key": "L26-n1429p",
+    "own_holds": [
+     0.942,
+     0.008,
+     0.45
+    ],
+    "fire": [
+     {
+      "text": "if (x > 0) {\n    return x;\n}",
+      "rel": 0.033
+     },
+     {
+      "text": "for (i in list) {\n    append(i);\n}",
+      "rel": 0.079
+     },
+     {
+      "text": "while (true) {\n    printf(\"Hello\");\n}",
+      "rel": 0.216
+     }
+    ],
+    "quiet": [
+     {
+      "text": "if (x > 0) {\n    x = 1;\n}",
+      "rel": 0.442
+     },
+     {
+      "text": "for (i in list) {\n    i = 0;\n}",
+      "rel": 0.125
+     },
+     {
+      "text": "while (true) {\n    x = 0;\n}",
+      "rel": 0.121
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The cat sat on the mat.\nIt was very soft.",
+      "rel": 0.002
+     },
+     {
+      "text": "The sun is bright.\nThe sky is blue.",
+      "rel": -0.003
+     },
+     {
+      "text": "I love to read books.\nThey are quite fun.",
+      "rel": 0.008
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n1429p",
+    "own_ends": [
+     1.012,
+     0.608,
+     0.582
+    ],
+    "fire": [
+     {
+      "text": "fibonacciList[0]);\n} else {\n  console.log(fibonacciList);\n}",
+      "rel": 0.173
+     },
+     {
+      "text": " .add(word.toLowerCase());\n                        }\n                    }\n                }\n            }",
+      "rel": 0.054
+     },
+     {
+      "text": " $file\\\"? (y/n) \" response\n        if [ \"$response\" = \"y\" ]; then\n            mv \"$file\" \"$destDir\" ",
+      "rel": 0.553
+     }
+    ],
+    "quiet": [
+     {
+      "text": "\"Invalid input provided\");\n} else {\n  alert(\"Success\");\n}",
+      "rel": 0.357
+     },
+     {
+      "text": "  is now updated with the current word.\n                        }\n                    }\n                }\n            }",
+      "rel": 0.035
+     },
+     {
+      "text": " $file\\\"? (y/n) \" response\n        if [ \"$response\" = \"y\" ]; then\n            echo \"Moving file now\" ",
+      "rel": 0.547
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "this record, here are the facts.\nNext, we look at the impact.",
+      "rel": -0.009
+     },
+     {
+      "text": "lene bags.\nNext, the committee discussed the waste management system.",
+      "rel": 0.088
+     },
+     {
+      "text": " cause kidney damage.\nMany patients respond well to treatment.",
+      "rel": 0.173
+     }
+    ]
+   }
+  },
+  "L26-n2785p": {
+   "pattern_a0": "The neuron fires on common functional words or punctuation marks that appear at the end of a line or a distinct segment of text in a list, prompt, or structured document.",
+   "pattern_a1": "The token occurs at the end of a line or paragraph, immediately preceding a newline character or a transition to a new section/entry.",
+   "pattern_a2": "The token immediately precedes a newline character or a hard line break in the text.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.62305,
+    "own_margin": 0.023,
+    "oth_rights": [
+     5,
+     4,
+     6
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -3.247,
+    "oth_rights": [
+     2,
+     2,
+     2
+    ]
+   },
+   "written": {
+    "key": "L26-n2785p",
+    "own_holds": [
+     -0.027,
+     -0.008,
+     0.785
+    ],
+    "fire": [
+     {
+      "text": "The cat sat on the mat.\nIt was very soft.",
+      "rel": 0.037
+     },
+     {
+      "text": "The sun is bright.\nThe sky is blue.",
+      "rel": 0.037
+     },
+     {
+      "text": "I love to read books.\nThey are quite fun.",
+      "rel": 0.073
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The cat sat on the mat, it was very soft.",
+      "rel": 0.035
+     },
+     {
+      "text": "The sun is bright and the sky is blue.",
+      "rel": 0.037
+     },
+     {
+      "text": "I love to read books because they are quite fun.",
+      "rel": 0.073
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The weight of the stone was far too heavy for the small child to lift.",
+      "rel": 0.111
+     },
+     {
+      "text": "She checked the length of the rope before securing the boat to the wooden dock.",
+      "rel": 0.008
+     },
+     {
+      "text": "The color of the fabric faded quickly after it was left in the hot sun.",
+      "rel": 0.01
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n2785p",
+    "own_ends": [
+     0.554,
+     1.019,
+     0.865
+    ],
+    "fire": [
+     {
+      "text": "this record, here are the facts.\nNext, we look at the impact.",
+      "rel": 0.181
+     },
+     {
+      "text": "lene bags.\nNext, the committee discussed the waste management system.",
+      "rel": 0.426
+     },
+     {
+      "text": " cause kidney damage.\nMany patients respond well to treatment.",
+      "rel": 0.023
+     }
+    ],
+    "quiet": [
+     {
+      "text": "this record, here are the facts and we look at the impact.",
+      "rel": 0.255
+     },
+     {
+      "text": "lene bags, and then the committee discussed the waste management system.",
+      "rel": 0.123
+     },
+     {
+      "text": " cause kidney damage, but many patients respond well to treatment.",
+      "rel": 0.015
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " amount of potassium that helps your muscles function properly.",
+      "rel": 0.035
+     },
+     {
+      "text": "\\nContact the coordinator for more details about the event.",
+      "rel": 0.016
+     },
+     {
+      "text": " Ensure that the meal is heated through according to the instructions. ",
+      "rel": 0.05
+     }
+    ]
+   }
+  },
+  "L26-n4151m": {
+   "pattern_a0": "Common function words (of, their, the, to) or whitespace preceding a number, specifically when they introduce a noun phrase describing a quantity, a specific time period, or a property of an object.",
+   "pattern_a1": "The token immediately precedes a noun or noun phrase that describes a quantity, measurement, or a specific quality (e.g., \"amount\", \"power\", \"simplicity\", \"50-100 calories\").",
+   "pattern_a2": "The neuron fires on common function words (of, the, their, etc.) when they immediately precede a noun denoting a specific quantity, measurement, or a concrete attribute/entity.",
+   "bn_2c": {
+    "n": 8,
+    "own_right": 7,
+    "own_p": 0.03516,
+    "own_margin": 2.759,
+    "oth_rights": [
+     3,
+     2,
+     2
+    ]
+   },
+   "bn_4c": {
+    "n": 8,
+    "own_right": 2,
+    "own_p": 0.63292,
+    "own_margin": 0.467,
+    "oth_rights": [
+     3,
+     1,
+     1
+    ]
+   },
+   "written": {
+    "key": "L26-n4151m",
+    "own_holds": [
+     0.138,
+     0.13,
+     0.37
+    ],
+    "fire": [
+     {
+      "text": "The weight of the stone was far too heavy for the small child to lift.",
+      "rel": 0.025
+     },
+     {
+      "text": "She checked the length of the rope before securing the boat to the wooden dock.",
+      "rel": 0.035
+     },
+     {
+      "text": "The color of the fabric faded quickly after it was left in the hot sun.",
+      "rel": 0.02
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The weight felt far too heavy for the small child to lift today.",
+      "rel": 0.005
+     },
+     {
+      "text": "She checked how long the rope was before securing the boat to the dock.",
+      "rel": 0.035
+     },
+     {
+      "text": "The fabric faded quickly after it was left in the hot summer sun.",
+      "rel": 0.02
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The local council decided to provide more funding to farmers during the drought.",
+      "rel": 0.003
+     },
+     {
+      "text": "She struggled to adapt with the way the new software managed the data.",
+      "rel": 0.038
+     },
+     {
+      "text": "The scientists developed a new tool to measure the depth of the ocean.",
+      "rel": 0.005
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n4151m",
+    "own_ends": [
+     0.987,
+     0.816,
+     0.81
+    ],
+    "fire": [
+     {
+      "text": " amount of potassium that helps your muscles function properly.",
+      "rel": 0.241
+     },
+     {
+      "text": "\\nContact the coordinator for more details about the event.",
+      "rel": 0.535
+     },
+     {
+      "text": " Ensure that the meal is heated through according to the instructions. ",
+      "rel": 0.156
+     }
+    ],
+    "quiet": [
+     {
+      "text": " potassium boost that helps your muscles function properly.",
+      "rel": 0.318
+     },
+     {
+      "text": "\\nContact coordinators for more details about events.",
+      "rel": 0.123
+     },
+     {
+      "text": " Ensure that meal is heated through according to the instructions. ",
+      "rel": 0.012
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " is open to visitors who wish to see the gardens.",
+      "rel": 0.165
+     },
+     {
+      "text": " cancer during their lifetime, requiring specialized care from a dedicated oncology pharmacist. ",
+      "rel": 0.006
+     },
+     {
+      "text": " boundaries of the specific events they were called to testify about. ",
+      "rel": 0.016
+     }
+    ]
+   }
+  },
+  "L26-n5640m": {
+   "pattern_a0": "Common nouns or function words that serve as the head of a noun phrase following a preposition or a linking phrase.",
+   "pattern_a1": "The marked word is the final word of a sentence or a major clause, immediately preceding a period or a newline.",
+   "pattern_a2": "The word-piece is the head of a noun phrase or a verb acting as the object of a preposition (e.g., \"to farmers\", \"with the way\", \"to measure\").",
+   "bn_2c": {
+    "n": 9,
+    "own_right": 6,
+    "own_p": 0.25391,
+    "own_margin": 0.068,
+    "oth_rights": [
+     5,
+     7,
+     3
+    ]
+   },
+   "bn_4c": {
+    "n": 9,
+    "own_right": 1,
+    "own_p": 0.92492,
+    "own_margin": -3.309,
+    "oth_rights": [
+     0,
+     3,
+     1
+    ]
+   },
+   "written": {
+    "key": "L26-n5640m",
+    "own_holds": [
+     0.827,
+     0.974,
+     0.005
+    ],
+    "fire": [
+     {
+      "text": "The local council decided to provide more funding to farmers during the drought.",
+      "rel": 0.041
+     },
+     {
+      "text": "She struggled to adapt with the way the new software managed the data.",
+      "rel": 0.014
+     },
+     {
+      "text": "The scientists developed a new tool to measure the depth of the ocean.",
+      "rel": 0.037
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The local council decided to provide more funding for the drought relief.",
+      "rel": 0.047
+     },
+     {
+      "text": "She struggled to adapt because the new software managed the data poorly.",
+      "rel": 0.014
+     },
+     {
+      "text": "The scientists developed a new tool that measured the depth of the ocean.",
+      "rel": 0.043
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The ideal candidate is one who possesses a degree in physics.",
+      "rel": 0.018
+     },
+     {
+      "text": "A true leader is a person who inspires others to act.",
+      "rel": 0.011
+     },
+     {
+      "text": "The perfect summer day is one that stays warm and sunny.",
+      "rel": 0.025
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n5640m",
+    "own_ends": [
+     0.991,
+     0.883,
+     0.697
+    ],
+    "fire": [
+     {
+      "text": " is open to visitors who wish to see the gardens.",
+      "rel": 0.052
+     },
+     {
+      "text": " cancer during their lifetime, requiring specialized care from a dedicated oncology pharmacist. ",
+      "rel": 0.662
+     },
+     {
+      "text": " boundaries of the specific events they were called to testify about. ",
+      "rel": 0.016
+     }
+    ],
+    "quiet": [
+     {
+      "text": " is open and visitors wish to see the gardens.",
+      "rel": 0.031
+     },
+     {
+      "text": " cancer during their lifetime, which requires specialized care from a dedicated oncology pharmacist. ",
+      "rel": 0.576
+     },
+     {
+      "text": " boundaries of what was specifically asked during the formal testimony. ",
+      "rel": 0.016
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " which is the drooping of the upper eyelid. ",
+      "rel": 0.02
+     },
+     {
+      "text": " gattii are fungi that cause meningitis in immunocompromised patients.",
+      "rel": 0.134
+     },
+     {
+      "text": " which are noncancerous growths in the lining of the uterus, can cause bleeding.",
+      "rel": 0.105
+     }
+    ]
+   }
+  },
+  "L26-n5719p": {
+   "pattern_a0": "Common functional words or punctuation marks (such as \"way\", \"required\", \"concerned\", \"and\", \"disturbance\", or dashes) that introduce or form part of a formal definition or a factual description in an encyclopedic or technical context.",
+   "pattern_a1": "The neuron fires on tokens that immediately precede a digit or a proper noun (e.g., \"New Horizons\"), or on common function words (\"way\", \"required\", \"concerned\") when they are followed by the word \"that\" or \"with\".",
+   "pattern_a2": "The neuron fires on words or symbols that introduce a defining characteristic, a necessary condition, or a specific descriptive detail of a preceding subject.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.37695,
+    "own_margin": 1.971,
+    "oth_rights": [
+     5,
+     8,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.01973,
+    "own_margin": 2.406,
+    "oth_rights": [
+     5,
+     6,
+     3
+    ]
+   },
+   "written": {
+    "key": "L26-n5719p",
+    "own_holds": [
+     0.767,
+     0.752,
+     0.613
+    ],
+    "fire": [
+     {
+      "text": "The ideal candidate is one who possesses a degree in physics.",
+      "rel": 0.112
+     },
+     {
+      "text": "A true leader is a person who inspires others to act.",
+      "rel": 0.176
+     },
+     {
+      "text": "The perfect summer day is one that stays warm and sunny.",
+      "rel": 0.058
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The ideal candidate might have a degree in physics.",
+      "rel": 0.031
+     },
+     {
+      "text": "A true leader often inspires others to act.",
+      "rel": 0.017
+     },
+     {
+      "text": "The perfect summer day usually stays warm and sunny.",
+      "rel": 0.082
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The new safety railing was installed to prevent a fall from the balcony.",
+      "rel": 0.011
+     },
+     {
+      "text": "She wore a heavy coat to avert frostbite during the winter storm.",
+      "rel": 0.02
+     },
+     {
+      "text": "The engineer added a surge protector to mitigate potential electrical damage.",
+      "rel": 0.007
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n5719p",
+    "own_ends": [
+     0.523,
+     0.771,
+     0.763
+    ],
+    "fire": [
+     {
+      "text": " which is the drooping of the upper eyelid. ",
+      "rel": 0.091
+     },
+     {
+      "text": " gattii are fungi that cause meningitis in immunocompromised patients.",
+      "rel": 0.093
+     },
+     {
+      "text": " which are noncancerous growths in the lining of the uterus, can cause bleeding.",
+      "rel": 0.227
+     }
+    ],
+    "quiet": [
+     {
+      "text": " and it is a common medical condition. ",
+      "rel": 0.485
+     },
+     {
+      "text": " gattii are fungi and they often cause meningitis in patients.",
+      "rel": 0.06
+     },
+     {
+      "text": " these growths in the lining of the uterus can cause bleeding.",
+      "rel": 0.047
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "term crew members on board, which would avoid overloading the station's life support.",
+      "rel": 0.185
+     },
+     {
+      "text": " rot, so you must act quickly to prevent this from killing the plant.",
+      "rel": 0.02
+     },
+     {
+      "text": " strategic planning could avert a sudden financial crisis for the transit agency. ",
+      "rel": 0.003
+     }
+    ]
+   }
+  },
+  "L26-n6539p": {
+   "pattern_a0": "Verbs expressing the prevention, avoidance, or maintenance of a negative state or outcome, often appearing in the context of instructions or cautionary warnings.",
+   "pattern_a1": "The neuron fires on verbs or suffixes used in the context of preventing, avoiding, or mitigating negative outcomes, specifically when followed by a direct object like \"the\", \"their\", \"damage\", or \"bloodshed\".",
+   "pattern_a2": "Verbs used to describe the prevention, avoidance, or mitigation of a negative result or damage.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 8,
+    "own_p": 0.05469,
+    "own_margin": 7.456,
+    "oth_rights": [
+     5,
+     5,
+     2
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 8,
+    "own_p": 0.00042,
+    "own_margin": 5.802,
+    "oth_rights": [
+     1,
+     2,
+     3
+    ]
+   },
+   "written": {
+    "key": "L26-n6539p",
+    "own_holds": [
+     0.417,
+     0.576,
+     0.209
+    ],
+    "fire": [
+     {
+      "text": "The new safety railing was installed to prevent a fall from the balcony.",
+      "rel": 0.021
+     },
+     {
+      "text": "She wore a heavy coat to avert frostbite during the winter storm.",
+      "rel": 0.076
+     },
+     {
+      "text": "The engineer added a surge protector to mitigate potential electrical damage.",
+      "rel": 0.026
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The new safety railing was installed to allow a view of the balcony.",
+      "rel": 0.284
+     },
+     {
+      "text": "She wore a heavy coat to enjoy the cold winter storm.",
+      "rel": 0.017
+     },
+     {
+      "text": "The engineer added a surge protector to increase the electrical power.",
+      "rel": 0.004
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The data showed a clear trend. Thus, we can conclude the experiment was a success.",
+      "rel": 0.014
+     },
+     {
+      "text": "The rain stopped and the sun emerged. Therefore, the hikers decided to continue their journey.",
+      "rel": 0.125
+     },
+     {
+      "text": "He studied every night for a month. Consequently, he earned the highest grade in class.",
+      "rel": 0.018
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n6539p",
+    "own_ends": [
+     0.743,
+     0.685,
+     0.627
+    ],
+    "fire": [
+     {
+      "text": "term crew members on board, which would avoid overloading the station's life support.",
+      "rel": 0.306
+     },
+     {
+      "text": " rot, so you must act quickly to prevent this from killing the plant.",
+      "rel": 0.266
+     },
+     {
+      "text": " strategic planning could avert a sudden financial crisis for the transit agency. ",
+      "rel": 0.373
+     }
+    ],
+    "quiet": [
+     {
+      "text": "term crew members on board, which would mean more people in the station.",
+      "rel": 0.163
+     },
+     {
+      "text": " rot, which is why the roots often look brown and feel very mushy.",
+      "rel": 0.128
+     },
+     {
+      "text": " strategic planning could lead to a sudden financial change for the transit agency. ",
+      "rel": 0.088
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " chores for the first time is too late. Thus, early habits are key. ",
+      "rel": 0.283
+     },
+     {
+      "text": " Thus, the resulting historical record became a reflection of the author's bias.",
+      "rel": 0.003
+     },
+     {
+      "text": " only way forward was to fight. Thus, he began his long journey home.",
+      "rel": 0.021
+     }
+    ]
+   }
+  },
+  "L26-n6677m": {
+   "pattern_a0": "Common function words (So, stay, team, From, simplifies, too, was, why) that appear at the beginning of a sentence or clause to introduce a concluding thought, a transition, or a summary statement.",
+   "pattern_a1": "The token occurs at the start of a sentence or clause that introduces a concluding thought, a summary, or a simplifying result.",
+   "pattern_a2": "The word occurs at the start of a new sentence or clause that introduces a concluding summary, a transition to a new point, or a final result.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.62305,
+    "own_margin": -0.612,
+    "oth_rights": [
+     4,
+     7,
+     6
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -2.161,
+    "oth_rights": [
+     5,
+     2,
+     2
+    ]
+   },
+   "written": {
+    "key": "L26-n6677m",
+    "own_holds": [
+     0.759,
+     0.805,
+     0.744
+    ],
+    "fire": [
+     {
+      "text": "The data showed a clear trend. Thus, we can conclude the experiment was a success.",
+      "rel": 0.079
+     },
+     {
+      "text": "The rain stopped and the sun emerged. Therefore, the hikers decided to continue their journey.",
+      "rel": 0.03
+     },
+     {
+      "text": "He studied every night for a month. Consequently, he earned the highest grade in class.",
+      "rel": 0.066
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The data showed a clear trend, and we can conclude the experiment was a success.",
+      "rel": 0.079
+     },
+     {
+      "text": "The rain stopped and the sun emerged, so the hikers decided to continue their journey.",
+      "rel": 0.028
+     },
+     {
+      "text": "He studied every night for a month and earned the highest grade in class.",
+      "rel": 0.066
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "Yes, the project is complete and ready for review by the board.",
+      "rel": 0.046
+     },
+     {
+      "text": "Sure, I can help you organize those files into a new folder.",
+      "rel": 0.02
+     },
+     {
+      "text": "Correct, the capital of France is Paris, a city known for art.",
+      "rel": 0.015
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n6677m",
+    "own_ends": [
+     0.716,
+     0.896,
+     0.741
+    ],
+    "fire": [
+     {
+      "text": " chores for the first time is too late. Thus, early habits are key. ",
+      "rel": 0.167
+     },
+     {
+      "text": " Thus, the resulting historical record became a reflection of the author's bias.",
+      "rel": 0.192
+     },
+     {
+      "text": " only way forward was to fight. Thus, he began his long journey home.",
+      "rel": 0.383
+     }
+    ],
+    "quiet": [
+     {
+      "text": " chores for the first time is too late, and early habits are key. ",
+      "rel": 0.061
+     },
+     {
+      "text": " and the resulting historical record became a reflection of the author's bias.",
+      "rel": 0.034
+     },
+     {
+      "text": " only way forward was to fight, and he began his long journey home.",
+      "rel": 0.123
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " Yes, they are coping by forming small support groups to share their grief.",
+      "rel": 0.055
+     },
+     {
+      "text": " Yes, in Galvania, people possess a wide variety of elemental abilities. ",
+      "rel": 0.032
+     },
+     {
+      "text": " Yes, I can certainly add those financial details and penalty clauses for you.",
+      "rel": 0.05
+     }
+    ]
+   }
+  },
+  "L26-n6740m": {
+   "pattern_a0": "The first word-piece of a model's response, typically an affirmative or introductory word like \"Yes,\" \"Sure,\" \"It,\" or \"Of,\" used to begin a helpful answer.",
+   "pattern_a1": "The first token of a model's response that initiates a helpful or affirmative answer, such as \"Yes\", \"Sure\", \"Of course\", or a numbered list.",
+   "pattern_a2": "The first token of the model's generated response, specifically when starting an affirmative or structured answer.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.17188,
+    "own_margin": 3.807,
+    "oth_rights": [
+     5,
+     3,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.01973,
+    "own_margin": 4.436,
+    "oth_rights": [
+     4,
+     2,
+     2
+    ]
+   },
+   "written": {
+    "key": "L26-n6740m",
+    "own_holds": [
+     1.019,
+     0.738,
+     0.782
+    ],
+    "fire": [
+     {
+      "text": "Yes, the project is complete and ready for review by the board.",
+      "rel": 0.021
+     },
+     {
+      "text": "Sure, I can help you organize those files into a new folder.",
+      "rel": 0.1
+     },
+     {
+      "text": "Correct, the capital of France is Paris, a city known for art.",
+      "rel": 0.039
+     }
+    ],
+    "quiet": [
+     {
+      "text": "No, the project is not complete and needs more work today.",
+      "rel": 0.009
+     },
+     {
+      "text": "Sorry, I cannot help you organize those files at this moment.",
+      "rel": 0.221
+     },
+     {
+      "text": "Wrong, the capital of France is not Lyon, but rather Paris.",
+      "rel": 0.02
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The new software is designed to optimize the workflow for the entire team.",
+      "rel": 0.032
+     },
+     {
+      "text": "This specialized tool serves to stabilize the heavy equipment during the installation.",
+      "rel": 0.03
+     },
+     {
+      "text": "The protective coating acts to prevent corrosion on the metal surface.",
+      "rel": 0.025
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n6740m",
+    "own_ends": [
+     1.0,
+     0.767,
+     0.757
+    ],
+    "fire": [
+     {
+      "text": " Yes, they are coping by forming small support groups to share their grief.",
+      "rel": 0.07
+     },
+     {
+      "text": " Yes, in Galvania, people possess a wide variety of elemental abilities. ",
+      "rel": 0.1
+     },
+     {
+      "text": " Yes, I can certainly add those financial details and penalty clauses for you.",
+      "rel": 0.129
+     }
+    ],
+    "quiet": [
+     {
+      "text": " They are coping by forming small support groups to share their grief.",
+      "rel": 0.017
+     },
+     {
+      "text": " People in Galvania possess a wide variety of elemental abilities. ",
+      "rel": 0.03
+     },
+     {
+      "text": " I will now add those financial details and penalty clauses for you.",
+      "rel": 0.194
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " store the results in a database designed for efficient querying and retrieval.",
+      "rel": 0.02
+     },
+     {
+      "text": " . Vintage weddings often feature antique lace and soft pastel colors for a romantic feel.",
+      "rel": 0.007
+     },
+     {
+      "text": " power, making it an efficient choice for long-term outdoor use. ",
+      "rel": 0.02
+     }
+    ]
+   }
+  },
+  "L26-n6850p": {
+   "pattern_a0": "The word-piece occurs as part of a functional phrase (such as \"try to\", \"likely to\", \"can be\", or \"on the other hand\") that introduces a predicate or a contrasting clause.",
+   "pattern_a1": "The token immediately precedes a verb or adjective that describes a potential, likely, or intended outcome or characteristic (e.g., \"to invade\", \"to affect\", \"can be\", \"to measure\").",
+   "pattern_a2": "The token immediately preceding a verb or adjective that describes a specific functional purpose, a resulting effect, or a defining quality.",
+   "bn_2c": {
+    "n": 9,
+    "own_right": 5,
+    "own_p": 0.5,
+    "own_margin": 4.266,
+    "oth_rights": [
+     4,
+     4,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 9,
+    "own_right": 5,
+    "own_p": 0.04893,
+    "own_margin": 1.75,
+    "oth_rights": [
+     2,
+     2,
+     4
+    ]
+   },
+   "written": {
+    "key": "L26-n6850p",
+    "own_holds": [
+     -0.013,
+     0.047,
+     -0.018
+    ],
+    "fire": [
+     {
+      "text": "The new software is designed to optimize the workflow for the entire team.",
+      "rel": -0.0
+     },
+     {
+      "text": "This specialized tool serves to stabilize the heavy equipment during the installation.",
+      "rel": 0.013
+     },
+     {
+      "text": "The protective coating acts to prevent corrosion on the metal surface.",
+      "rel": -0.0
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The new software is fast and helps the workflow for the entire team.",
+      "rel": 0.072
+     },
+     {
+      "text": "This specialized tool is used for the heavy equipment during the installation.",
+      "rel": 0.03
+     },
+     {
+      "text": "The protective coating is thick on the metal surface.",
+      "rel": -0.0
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The cat sat on the mat.",
+      "rel": 0.003
+     },
+     {
+      "text": "The sun is very bright.",
+      "rel": 0.0
+     },
+     {
+      "text": "Birds fly in the sky.",
+      "rel": 0.002
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n6850p",
+    "own_ends": [
+     0.839,
+     0.94,
+     0.935
+    ],
+    "fire": [
+     {
+      "text": " store the results in a database designed for efficient querying and retrieval.",
+      "rel": 0.011
+     },
+     {
+      "text": " . Vintage weddings often feature antique lace and soft pastel colors for a romantic feel.",
+      "rel": 0.006
+     },
+     {
+      "text": " power, making it an efficient choice for long-term outdoor use. ",
+      "rel": 0.003
+     }
+    ],
+    "quiet": [
+     {
+      "text": " store the results in a database for the project.",
+      "rel": 0.024
+     },
+     {
+      "text": " . Vintage weddings often feature antique lace and soft pastel colors in the decor.",
+      "rel": 0.006
+     },
+     {
+      "text": " power, which is a feature of this specific model. ",
+      "rel": 0.003
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "\n5. Read a book: Find a cozy spot and dive into a story.",
+      "rel": 0.597
+     },
+     {
+      "text": " include construction and site cleanup.\n2. Local Food Bank: Fighting hunger.",
+      "rel": 0.005
+     },
+     {
+      "text": "ara is a region in Russia.\nNext, let's look at the climate.",
+      "rel": 0.001
+     }
+    ]
+   }
+  },
+  "L26-n10197m": {
+   "pattern_a0": "Common functional words or short tokens appearing at the end of a sentence or a list item.",
+   "pattern_a1": "The token appears immediately after a newline character or a sequence of newline characters.",
+   "pattern_a2": "The token is the final word or word-piece of a line, immediately preceding a newline character.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.37695,
+    "own_margin": 3.693,
+    "oth_rights": [
+     2,
+     4,
+     2
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -3.024,
+    "oth_rights": [
+     3,
+     2,
+     2
+    ]
+   },
+   "written": {
+    "key": "L26-n10197m",
+    "own_holds": [
+     0.991,
+     0.683,
+     0.548
+    ],
+    "fire": [
+     {
+      "text": "The cat sat on the mat.",
+      "rel": 0.083
+     },
+     {
+      "text": "The sun is very bright.",
+      "rel": 0.119
+     },
+     {
+      "text": "Birds fly in the sky.",
+      "rel": 0.14
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The cat sat on the mat and slept.",
+      "rel": 0.081
+     },
+     {
+      "text": "The sun is very bright today.",
+      "rel": 0.119
+     },
+     {
+      "text": "Birds fly in the sky now.",
+      "rel": 0.14
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The team studied the effects of CRISPR on the genetic sequence.",
+      "rel": 0.006
+     },
+     {
+      "text": "President Abraham Lincoln signed the proclamation in the White House.",
+      "rel": 0.009
+     },
+     {
+      "text": "The software utilizes a complex implementation of the Dijkstra algorithm.",
+      "rel": 0.03
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n10197m",
+    "own_ends": [
+     0.713,
+     0.548,
+     0.522
+    ],
+    "fire": [
+     {
+      "text": "\n5. Read a book: Find a cozy spot and dive into a story.",
+      "rel": 0.172
+     },
+     {
+      "text": " include construction and site cleanup.\n2. Local Food Bank: Fighting hunger.",
+      "rel": 0.463
+     },
+     {
+      "text": "ara is a region in Russia.\nNext, let's look at the climate.",
+      "rel": 0.112
+     }
+    ],
+    "quiet": [
+     {
+      "text": " 5. Read a book: Find a cozy spot and dive into a story. ",
+      "rel": 0.293
+     },
+     {
+      "text": " include construction and site cleanup. The Local Food Bank is also fighting hunger.",
+      "rel": 0.218
+     },
+     {
+      "text": "ara is a region in Russia. Next, let's look at the climate.",
+      "rel": 0.095
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " small bowl, whisk together the olive oil, soy sauce, brown sugar, and thyme.",
+      "rel": 0.163
+     },
+     {
+      "text": " durable and comfortable for athletes using the Garmin Forerunner series.",
+      "rel": 0.043
+     },
+     {
+      "text": " space-based telescopes to analyze the cosmic microwave background radiation.",
+      "rel": 0.025
+     }
+    ]
+   }
+  },
+  "L26-n10667m": {
+   "pattern_a0": "The neuron fires on various tokens that appear to be part of a sequence of capitalized or numeric identifiers, titles, or structured lists, often occurring at the start of a proper noun or a specific value.",
+   "pattern_a1": "The token immediately preceding a digit or a proper noun that begins a specific title, name, or numerical identifier.",
+   "pattern_a2": "The token is part of a proper noun, a specific title, or a specialized technical term.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.37695,
+    "own_margin": 5.01,
+    "oth_rights": [
+     5,
+     5,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": 0.063,
+    "oth_rights": [
+     2,
+     3,
+     3
+    ]
+   },
+   "written": {
+    "key": "L26-n10667m",
+    "own_holds": [
+     -0.004,
+     -0.039,
+     -0.02
+    ],
+    "fire": [
+     {
+      "text": "The team studied the effects of CRISPR on the genetic sequence.",
+      "rel": 0.02
+     },
+     {
+      "text": "President Abraham Lincoln signed the proclamation in the White House.",
+      "rel": 0.03
+     },
+     {
+      "text": "The software utilizes a complex implementation of the Dijkstra algorithm.",
+      "rel": 0.017
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The team studied the effects of editing on the genetic sequence.",
+      "rel": 0.02
+     },
+     {
+      "text": "The president signed the proclamation while staying in the house.",
+      "rel": 0.021
+     },
+     {
+      "text": "The software utilizes a complex implementation of the sorting method.",
+      "rel": 0.017
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "Stop right there! Move back slowly and keep your hands where I can see them.",
+      "rel": 0.028
+     },
+     {
+      "text": "Look at that! The sunset is painting the entire sky in shades of deep purple.",
+      "rel": 0.017
+     },
+     {
+      "text": "Wait for me! I forgot my keys on the kitchen table before we left home.",
+      "rel": 0.04
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n10667m",
+    "own_ends": [
+     0.698,
+     1.0,
+     0.912
+    ],
+    "fire": [
+     {
+      "text": " small bowl, whisk together the olive oil, soy sauce, brown sugar, and thyme.",
+      "rel": 0.212
+     },
+     {
+      "text": " durable and comfortable for athletes using the Garmin Forerunner series.",
+      "rel": 0.015
+     },
+     {
+      "text": " space-based telescopes to analyze the cosmic microwave background radiation.",
+      "rel": 0.016
+     }
+    ],
+    "quiet": [
+     {
+      "text": " small bowl, mix the oil, soy sauce, brown sugar, and the dried thyme.",
+      "rel": 0.203
+     },
+     {
+      "text": " durable and comfortable for athletes using this specific model.",
+      "rel": 0.018
+     },
+     {
+      "text": " distant tools to analyze the cosmic microwave background radiation.",
+      "rel": 0.02
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "the data! Many stores saw a huge increase in their total sales.",
+      "rel": 0.018
+     },
+     {
+      "text": " pack! Now ship them.",
+      "rel": 0.021
+     },
+     {
+      "text": " any questions! Please contact the legal department for further assistance. ",
+      "rel": 0.016
+     }
+    ]
+   }
+  },
+  "L26-n11746m": {
+   "pattern_a0": "The exclamation mark [[!]] acting as a sentence-ending punctuation mark that concludes a complete thought or statement before a new sentence begins.",
+   "pattern_a1": "An exclamation mark that ends a sentence, provided the following sentence begins with a capitalized word like \"I\", \"There\", \"Here\", \"The\", or \"Our\".",
+   "pattern_a2": "The exclamation mark ending a sentence that is immediately followed by a space and a capitalized word on the same line.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.17188,
+    "own_margin": 0.957,
+    "oth_rights": [
+     7,
+     3,
+     6
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": -1.557,
+    "oth_rights": [
+     6,
+     1,
+     4
+    ]
+   },
+   "written": {
+    "key": "L26-n11746m",
+    "own_holds": [
+     0.828,
+     0.735,
+     0.749
+    ],
+    "fire": [
+     {
+      "text": "Stop right there! Move back slowly and keep your hands where I can see them.",
+      "rel": 0.024
+     },
+     {
+      "text": "Look at that! The sunset is painting the entire sky in shades of deep purple.",
+      "rel": 0.014
+     },
+     {
+      "text": "Wait for me! I forgot my keys on the kitchen table before we left home.",
+      "rel": 0.017
+     }
+    ],
+    "quiet": [
+     {
+      "text": "Stop right there. Move back slowly and keep your hands where I can see them.",
+      "rel": 0.021
+     },
+     {
+      "text": "Look at that. The sunset is painting the entire sky in shades of deep purple.",
+      "rel": 0.018
+     },
+     {
+      "text": "Wait for me. I forgot my keys on the kitchen table before we left home.",
+      "rel": 0.017
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The cat slept. It dreamed of fish.",
+      "rel": 0.016
+     },
+     {
+      "text": "Rain fell fast. The ground became wet.",
+      "rel": 0.021
+     },
+     {
+      "text": "Birds fly high. They see the world.",
+      "rel": 0.018
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n11746m",
+    "own_ends": [
+     0.707,
+     0.712,
+     0.698
+    ],
+    "fire": [
+     {
+      "text": "the data! Many stores saw a huge increase in their total sales.",
+      "rel": 0.426
+     },
+     {
+      "text": " pack! Now ship them.",
+      "rel": 0.953
+     },
+     {
+      "text": " any questions! Please contact the legal department for further assistance. ",
+      "rel": 0.421
+     }
+    ],
+    "quiet": [
+     {
+      "text": "the data, and many stores saw a huge increase in their total sales.",
+      "rel": 0.009
+     },
+     {
+      "text": " pack. Now ship them.",
+      "rel": 0.0
+     },
+     {
+      "text": " any questions, please contact the legal department for further assistance. ",
+      "rel": 0.007
+     }
+    ],
+    "other_fire": [
+     {
+      "text": ". Mental health is a key part of this.",
+      "rel": 0.0
+     },
+     {
+      "text": " care), or non-lactating. We then analyzed the data using a linear mixed model.",
+      "rel": 0.029
+     },
+     {
+      "text": " now, we are focusing on improving the synthesis process to increase purity. ",
+      "rel": 0.011
+     }
+    ]
+   }
+  },
+  "L26-n13060m": {
+   "pattern_a0": "The first word of a new sentence or clause that introduces a subject or a condition, often following a line break or a period.",
+   "pattern_a1": "The marked word is the main verb or a key functional word starting the main clause of a sentence that follows a line break or a significant structural break.",
+   "pattern_a2": "The first word of a new sentence or paragraph.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.17188,
+    "own_margin": 1.621,
+    "oth_rights": [
+     4,
+     5,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.22412,
+    "own_margin": 1.141,
+    "oth_rights": [
+     2,
+     1,
+     3
+    ]
+   },
+   "written": {
+    "key": "L26-n13060m",
+    "own_holds": [
+     0.766,
+     0.465,
+     0.791
+    ],
+    "fire": [
+     {
+      "text": "The cat slept. It dreamed of fish.",
+      "rel": 0.034
+     },
+     {
+      "text": "Rain fell fast. The ground became wet.",
+      "rel": 0.156
+     },
+     {
+      "text": "Birds fly high. They see the world.",
+      "rel": 0.001
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The cat slept and it dreamed of fish.",
+      "rel": 0.034
+     },
+     {
+      "text": "Rain fell fast so the ground became wet.",
+      "rel": 0.054
+     },
+     {
+      "text": "Birds fly high because they see the world.",
+      "rel": 0.001
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The ethereal painting captured a melancholic mood with its soft, luminous colors and sweeping, evocative brushstrokes.",
+      "rel": 0.034
+     },
+     {
+      "text": "Her interior design is minimalist yet cozy, blending a rustic charm with a sleek, modern elegance.",
+      "rel": 0.019
+     },
+     {
+      "text": "The symphony felt profoundly poignant, evoking a visceral sense of longing through its haunting, lyrical melody.",
+      "rel": 0.034
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n13060m",
+    "own_ends": [
+     0.676,
+     0.877,
+     0.828
+    ],
+    "fire": [
+     {
+      "text": ". Mental health is a key part of this.",
+      "rel": 0.174
+     },
+     {
+      "text": " care), or non-lactating. We then analyzed the data using a linear mixed model.",
+      "rel": 0.218
+     },
+     {
+      "text": " now, we are focusing on improving the synthesis process to increase purity. ",
+      "rel": 0.109
+     }
+    ],
+    "quiet": [
+     {
+      "text": ", and mental health is a key part.",
+      "rel": 0.365
+     },
+     {
+      "text": " care), or non-lactating, and then analyzed the data using a linear mixed model.",
+      "rel": 0.133
+     },
+     {
+      "text": " now we are focusing on improving the synthesis process to increase purity. ",
+      "rel": 0.122
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " was a breathtaking display of innovative and elegant solutions to complex modern problems.",
+      "rel": 0.192
+     },
+     {
+      "text": " he viewed their influence as inherently grotesque and spiritually repulsive to the divine order.",
+      "rel": 0.038
+     },
+     {
+      "text": " an anesthetic, its effects are often described as surreal and ethereal in nature.",
+      "rel": 0.322
+     }
+    ]
+   }
+  },
+  "L26-n13120p": {
+   "pattern_a0": "Adjectives that describe a positive or intense quality (such as talented, bold, fun, or crucial) when used as a modifier immediately preceding a noun.",
+   "pattern_a1": "Adjectives describing creative, artistic, or sensory qualities (e.g., design, colors, light, city) when used as a positive or evocative descriptor. It does not fire when the adjective describes a person's skill, a technical font style, or a general state of difficulty.",
+   "pattern_a2": "Adjectives used to describe aesthetic, creative, or emotional qualities, particularly in the context of art, design, or personal experience.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.37695,
+    "own_margin": 2.405,
+    "oth_rights": [
+     6,
+     4,
+     6
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -3.831,
+    "oth_rights": [
+     2,
+     2,
+     1
+    ]
+   },
+   "written": {
+    "key": "L26-n13120p",
+    "own_holds": [
+     0.83,
+     0.929,
+     0.802
+    ],
+    "fire": [
+     {
+      "text": "The ethereal painting captured a melancholic mood with its soft, luminous colors and sweeping, evocative brushstrokes.",
+      "rel": 0.423
+     },
+     {
+      "text": "Her interior design is minimalist yet cozy, blending a rustic charm with a sleek, modern elegance.",
+      "rel": 0.371
+     },
+     {
+      "text": "The symphony felt profoundly poignant, evoking a visceral sense of longing through its haunting, lyrical melody.",
+      "rel": 0.309
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The large painting showed a city scene with bright colors and straight, thick brushstrokes.",
+      "rel": 0.019
+     },
+     {
+      "text": "Her interior design is functional and clean, blending a wooden style with a basic, new look.",
+      "rel": 0.041
+     },
+     {
+      "text": "The symphony felt very loud, creating a strong sense of noise through its fast, rhythmic melody.",
+      "rel": 0.203
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The rain stopped, and the sun finally emerged from the clouds.",
+      "rel": 0.036
+     },
+     {
+      "text": "He was tired; however, he finished the report before midnight.",
+      "rel": 0.009
+     },
+     {
+      "text": "The cake is ready, but we need more plates.",
+      "rel": 0.024
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n13120p",
+    "own_ends": [
+     0.929,
+     0.714,
+     0.995
+    ],
+    "fire": [
+     {
+      "text": " was a breathtaking display of innovative and elegant solutions to complex modern problems.",
+      "rel": 0.505
+     },
+     {
+      "text": " he viewed their influence as inherently grotesque and spiritually repulsive to the divine order.",
+      "rel": 0.159
+     },
+     {
+      "text": " an anesthetic, its effects are often described as surreal and ethereal in nature.",
+      "rel": 0.024
+     }
+    ],
+    "quiet": [
+     {
+      "text": " was a scheduled event where many people presented their new business plans.",
+      "rel": 0.035
+     },
+     {
+      "text": " he viewed their influence as legally invalid and contrary to the established political order.",
+      "rel": 0.016
+     },
+     {
+      "text": " an anesthetic, its effects are often described as strong and fast in nature.",
+      "rel": 0.024
+     }
+    ],
+    "other_fire": [
+     {
+      "text": ", noted that the electrons might be tunneling through the barrier.",
+      "rel": 0.009
+     },
+     {
+      "text": " treasure, however, was hidden right beneath their feet in the sand. ",
+      "rel": 0.008
+     },
+     {
+      "text": ", and they vowed to protect the secret of the scroll forever. ",
+      "rel": 0.103
+     }
+    ]
+   }
+  },
+  "L26-n13268m": {
+   "pattern_a0": "Common functional words (instead, ?, ,, if, a, and) that appear at the end of a phrase or clause immediately preceding a transition to a new thought, a parenthetical remark, or a coordinating conjunction.",
+   "pattern_a1": "The token occurs immediately before a word that begins a new independent clause or a distinct supplementary phrase (e.g., \"Then\", \"parents\", \"you\", \"especially\"). It specifically fires when the token acts as a syntactic boundary or transition into a new thought.",
+   "pattern_a2": "Common function words (conjunctions, punctuation, or articles) that introduce a new independent clause, a parenthetical shift, or a conversational transition.",
+   "bn_2c": {
+    "n": 9,
+    "own_right": 7,
+    "own_p": 0.08984,
+    "own_margin": 2.205,
+    "oth_rights": [
+     2,
+     6,
+     6
+    ]
+   },
+   "bn_4c": {
+    "n": 9,
+    "own_right": 1,
+    "own_p": 0.92492,
+    "own_margin": -6.389,
+    "oth_rights": [
+     0,
+     2,
+     2
+    ]
+   },
+   "written": {
+    "key": "L26-n13268m",
+    "own_holds": [
+     0.849,
+     0.427,
+     0.532
+    ],
+    "fire": [
+     {
+      "text": "The rain stopped, and the sun finally emerged from the clouds.",
+      "rel": 0.012
+     },
+     {
+      "text": "He was tired; however, he finished the report before midnight.",
+      "rel": 0.029
+     },
+     {
+      "text": "The cake is ready, but we need more plates.",
+      "rel": 0.015
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The rain stopped while the sun emerged from the clouds.",
+      "rel": 0.019
+     },
+     {
+      "text": "He was tired from finishing the report before midnight.",
+      "rel": 0.029
+     },
+     {
+      "text": "The cake is ready for more plates.",
+      "rel": 0.025
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The small kitten slept soundly, curled up like a ball in the sun.",
+      "rel": 0.027
+     },
+     {
+      "text": "He would gladly help any stranger who looked lost in the city.",
+      "rel": 0.017
+     },
+     {
+      "text": "Her voice sounded clear and sharp, just like a bell ringing.",
+      "rel": 0.029
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n13268m",
+    "own_ends": [
+     0.866,
+     0.823,
+     0.763
+    ],
+    "fire": [
+     {
+      "text": ", noted that the electrons might be tunneling through the barrier.",
+      "rel": 0.003
+     },
+     {
+      "text": " treasure, however, was hidden right beneath their feet in the sand. ",
+      "rel": 0.489
+     },
+     {
+      "text": ", and they vowed to protect the secret of the scroll forever. ",
+      "rel": 0.052
+     }
+    ],
+    "quiet": [
+     {
+      "text": " noted that the electrons might be tunneling through the barrier.",
+      "rel": 0.003
+     },
+     {
+      "text": " treasure was hidden right beneath their feet in the sand. ",
+      "rel": 0.463
+     },
+     {
+      "text": " and vowed to protect the secret of the scroll forever. ",
+      "rel": 0.01
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " to a weather radar system that detects storms before they hit land.",
+      "rel": 0.025
+     },
+     {
+      "text": " by clothing that is like any standard protective garment. ",
+      "rel": 0.258
+     },
+     {
+      "text": " This process is like a gym for the brain, strengthening cognitive functions. ",
+      "rel": 0.032
+     }
+    ]
+   }
+  },
+  "L26-n14438m": {
+   "pattern_a0": "The marked word-piece is a noun serving as the object of a comparison, specifically following the phrase \"just like,\" \"the same level of confidence that linked,\" or \"like\" when drawing an analogy.",
+   "pattern_a1": "The marked word is the final noun of a comparative phrase starting with \"like\" or \"as,\" used to draw an analogy.",
+   "pattern_a2": "The noun is the object of a comparison (often following \"like\") or serves as a general example of a category (following \"any\").",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 8,
+    "own_p": 0.05469,
+    "own_margin": 8.306,
+    "oth_rights": [
+     2,
+     6,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 8,
+    "own_p": 0.00042,
+    "own_margin": 6.888,
+    "oth_rights": [
+     2,
+     5,
+     4
+    ]
+   },
+   "written": {
+    "key": "L26-n14438m",
+    "own_holds": [
+     0.473,
+     0.751,
+     0.796
+    ],
+    "fire": [
+     {
+      "text": "The small kitten slept soundly, curled up like a ball in the sun.",
+      "rel": 0.016
+     },
+     {
+      "text": "He would gladly help any stranger who looked lost in the city.",
+      "rel": 0.01
+     },
+     {
+      "text": "Her voice sounded clear and sharp, just like a bell ringing.",
+      "rel": 0.047
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The small kitten slept soundly, curled up in the warm sun.",
+      "rel": 0.016
+     },
+     {
+      "text": "He would gladly help the stranger who looked lost in the city.",
+      "rel": 0.008
+     },
+     {
+      "text": "Her voice sounded clear and sharp while she was ringing the bell.",
+      "rel": 0.012
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The rain fell softly. And the wind howled through the trees all night long.",
+      "rel": 0.014
+     },
+     {
+      "text": "She bought a cake. The frosting was sweet and the sponge was light.",
+      "rel": 0.012
+     },
+     {
+      "text": "He likes fruit. A pear is sweet, and an apple is tart.",
+      "rel": 0.018
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n14438m",
+    "own_ends": [
+     0.542,
+     0.868,
+     0.82
+    ],
+    "fire": [
+     {
+      "text": " to a weather radar system that detects storms before they hit land.",
+      "rel": 0.392
+     },
+     {
+      "text": " by clothing that is like any standard protective garment. ",
+      "rel": 0.095
+     },
+     {
+      "text": " This process is like a gym for the brain, strengthening cognitive functions. ",
+      "rel": 0.464
+     }
+    ],
+    "quiet": [
+     {
+      "text": " as a critical priority for the security of the global network infrastructure.",
+      "rel": 0.108
+     },
+     {
+      "text": " by clothing that is standard protective gear. ",
+      "rel": 0.016
+     },
+     {
+      "text": " This process strengthens cognitive functions through the act of learning new words. ",
+      "rel": 0.023
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " a result, the patient should be monitored for any signs of respiratory distress.",
+      "rel": 0.006
+     },
+     {
+      "text": " and the spices they use are often unique to the region.",
+      "rel": 0.01
+     },
+     {
+      "text": " few of the most influential masters who shaped the tradition over the centuries.",
+      "rel": 0.023
+     }
+    ]
+   }
+  },
+  "L26-n15464p": {
+   "pattern_a0": "The word-pieces \"and\", \"the\", or \"a\" when they function as the first word of a new sentence or a new list item.",
+   "pattern_a1": "The token occurs at the start of a new sentence or a new list item/bullet point.",
+   "pattern_a2": "The word-piece is a function word (and, the, a) that serves as the start of a new independent clause, a new list item, or a noun phrase acting as a subject.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.94531,
+    "own_margin": -0.073,
+    "oth_rights": [
+     8,
+     4,
+     7
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -2.857,
+    "oth_rights": [
+     2,
+     3,
+     0
+    ]
+   },
+   "written": {
+    "key": "L26-n15464p",
+    "own_holds": [
+     0.707,
+     0.585,
+     0.515
+    ],
+    "fire": [
+     {
+      "text": "The rain fell softly. And the wind howled through the trees all night long.",
+      "rel": 0.087
+     },
+     {
+      "text": "She bought a cake. The frosting was sweet and the sponge was light.",
+      "rel": 0.019
+     },
+     {
+      "text": "He likes fruit. A pear is sweet, and an apple is tart.",
+      "rel": 0.121
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The rain fell softly while the wind howled through the trees all night long.",
+      "rel": 0.141
+     },
+     {
+      "text": "She bought a cake with frosting that was sweet and sponge that was light.",
+      "rel": 0.041
+     },
+     {
+      "text": "He likes fruit because a pear is sweet and an apple is tart.",
+      "rel": 0.057
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The long-term effects of the climate shift are becoming evident in the arctic regions.",
+      "rel": 0.027
+     },
+     {
+      "text": "She wore a high-tech watch that tracked her heart rate during the marathon.",
+      "rel": 0.024
+     },
+     {
+      "text": "The New York skyline looked stunning during the golden hour of the autumn evening.",
+      "rel": 0.045
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n15464p",
+    "own_ends": [
+     0.838,
+     0.843,
+     0.729
+    ],
+    "fire": [
+     {
+      "text": " a result, the patient should be monitored for any signs of respiratory distress.",
+      "rel": 0.011
+     },
+     {
+      "text": " and the spices they use are often unique to the region.",
+      "rel": 0.151
+     },
+     {
+      "text": " few of the most influential masters who shaped the tradition over the centuries.",
+      "rel": 0.034
+     }
+    ],
+    "quiet": [
+     {
+      "text": " result, the patient should be monitored for any signs of respiratory distress.",
+      "rel": 0.013
+     },
+     {
+      "text": " spices, but they use them in very different ways.",
+      "rel": 0.001
+     },
+     {
+      "text": " several influential masters who shaped the tradition over the centuries.",
+      "rel": 0.106
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "...unless they showed a genuine interest in the game.",
+      "rel": 0.023
+     },
+     {
+      "text": " Wright, in his study of the region's ancient etymology.",
+      "rel": 0.008
+     },
+     {
+      "text": " systems, such as BOA dials, Velcro straps, or traditional laces for a secure fit. ",
+      "rel": 0.016
+     }
+    ]
+   }
+  },
+  "L26-n16484p": {
+   "pattern_a0": "The marked word-pieces occur as the first element of a compound noun or a list item describing a specific tool, method, or component (e.g., creative writing, hook-and-loop, Novum organum, infographics, stew meat).",
+   "pattern_a1": "The token occurs as part of a proper noun, a specialized technical term, or a specific academic/professional category (e.g., \"creative writing\", \"Novum organum\", \"infographics\"). It does not fire when the word is used as a common adjective or noun in a casual or vulgar context.",
+   "pattern_a2": "The token is the first part of a compound noun, a hyphenated term, or a specific proper noun phrase.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.17188,
+    "own_margin": 8.043,
+    "oth_rights": [
+     3,
+     3,
+     2
+    ]
+   },
+   "bn_4c": {
+    "n": 9,
+    "own_right": 3,
+    "own_p": 0.39932,
+    "own_margin": -0.472,
+    "oth_rights": [
+     2,
+     2,
+     1
+    ]
+   },
+   "written": {
+    "key": "L26-n16484p",
+    "own_holds": [
+     -0.164,
+     0.632,
+     0.942
+    ],
+    "fire": [
+     {
+      "text": "The long-term effects of the climate shift are becoming evident in the arctic regions.",
+      "rel": 0.037
+     },
+     {
+      "text": "She wore a high-tech watch that tracked her heart rate during the marathon.",
+      "rel": 0.102
+     },
+     {
+      "text": "The New York skyline looked stunning during the golden hour of the autumn evening.",
+      "rel": 0.039
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The long effects of the climate shift are becoming evident in the arctic regions.",
+      "rel": 0.038
+     },
+     {
+      "text": "She wore a tech watch that tracked her heart rate during the marathon.",
+      "rel": 0.102
+     },
+     {
+      "text": "The city skyline looked stunning during the golden hour of the autumn evening.",
+      "rel": 0.047
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "Request Transcription",
+      "rel": 0.023
+     },
+     {
+      "text": "Related Articles",
+      "rel": -0.004
+     },
+     {
+      "text": "Edit Profile",
+      "rel": 0.056
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n16484p",
+    "own_ends": [
+     0.915,
+     0.841,
+     0.806
+    ],
+    "fire": [
+     {
+      "text": "...unless they showed a genuine interest in the game.",
+      "rel": 0.376
+     },
+     {
+      "text": " Wright, in his study of the region's ancient etymology.",
+      "rel": 0.186
+     },
+     {
+      "text": " systems, such as BOA dials, Velcro straps, or traditional laces for a secure fit. ",
+      "rel": 0.771
+     }
+    ],
+    "quiet": [
+     {
+      "text": "...unless they wanted to play the game.",
+      "rel": 0.43
+     },
+     {
+      "text": " Wright, who studied how the region was named.",
+      "rel": 0.169
+     },
+     {
+      "text": " options, such as dials, straps, or laces for a secure and comfortable fit. ",
+      "rel": 0.678
+     }
+    ],
+    "other_fire": [
+     {
+      "text": ". Read More",
+      "rel": 0.19
+     },
+     {
+      "text": " or click the Report Phishing link in the footer. ",
+      "rel": 0.232
+     },
+     {
+      "text": "...410-555-0199.\nContact Us\nPatient Portal\nFind a Doctor",
+      "rel": 0.2
+     }
+    ]
+   }
+  },
+  "L26-n16848p": {
+   "pattern_a0": "Common words (APA, Request, or, video, for, and) appearing in the footer, sidebar, or reference sections of a webpage, specifically within navigational links, citation guides, or resource menus.",
+   "pattern_a1": "The token appears as part of a navigational link, menu item, or call-to-action (e.g., \"Request Transcription,\" \"Related Articles,\" \"APA citation\") typically found in website footers or resource sidebars.",
+   "pattern_a2": "The token appears as part of a short, fragmented navigational link, menu item, or UI label (e.g., \"Request Transcription\", \"Related Articles\").",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 0.01074,
+    "own_margin": 10.136,
+    "oth_rights": [
+     8,
+     6,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 7,
+    "own_p": 0.00351,
+    "own_margin": 5.554,
+    "oth_rights": [
+     3,
+     2,
+     0
+    ]
+   },
+   "written": {
+    "key": "L26-n16848p",
+    "own_holds": [
+     0.811,
+     0.753,
+     0.729
+    ],
+    "fire": [
+     {
+      "text": "Request Transcription",
+      "rel": 0.007
+     },
+     {
+      "text": "Related Articles",
+      "rel": -0.026
+     },
+     {
+      "text": "Edit Profile",
+      "rel": 0.055
+     }
+    ],
+    "quiet": [
+     {
+      "text": "I will request a transcription.",
+      "rel": -0.024
+     },
+     {
+      "text": "These are related articles.",
+      "rel": 0.023
+     },
+     {
+      "text": "Please edit your profile.",
+      "rel": 0.13
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The project phases are: I. Planning, II. Execution, and III. Review. Please follow this order.",
+      "rel": 0.116
+     },
+     {
+      "text": "The temperature range for the experiment is 20-30 degrees Celsius. Keep it stable.",
+      "rel": 0.027
+     },
+     {
+      "text": "Items needed: 1) Hammer, 2) Nails, 3) Glue. Check the inventory before starting.",
+      "rel": 0.271
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n16848p",
+    "own_ends": [
+     0.759,
+     0.677,
+     0.662
+    ],
+    "fire": [
+     {
+      "text": ". Read More",
+      "rel": 0.087
+     },
+     {
+      "text": " or click the Report Phishing link in the footer. ",
+      "rel": 0.463
+     },
+     {
+      "text": "...410-555-0199.\nContact Us\nPatient Portal\nFind a Doctor",
+      "rel": 0.039
+     }
+    ],
+    "quiet": [
+     {
+      "text": ". He wrote this article last year.",
+      "rel": 0.028
+     },
+     {
+      "text": " or simply send us a detailed message about it. ",
+      "rel": 0.207
+     },
+     {
+      "text": "...410-555-0199. You can also search for a doctor using our online directory.",
+      "rel": 0.37
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "wood, or walnut. Available in sizes: 1. Small, 2. Medium, 3. Large.",
+      "rel": 0.248
+     },
+     {
+      "text": " the following categories: 1) academic, 2) social, and 3) emotional support systems. ",
+      "rel": 0.349
+     },
+     {
+      "text": " the most common version, typically consisting of 70% fat, 25% protein, and 5% carbs.",
+      "rel": 0.011
+     }
+    ]
+   }
+  },
+  "L26-n19259p": {
+   "pattern_a0": "The marked word-piece when it serves as a categorical label, a range separator, or a value in a structured list or classification system.",
+   "pattern_a1": "The token immediately precedes a digit, a percentage sign, or a closing parenthesis in a list or data-driven context.",
+   "pattern_a2": "Tokens acting as structural markers, delimiters, or specific values within lists, ranges, technical notations, or structured data (e.g., list labels, numeric ranges, or Roman numerals).",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 5,
+    "own_p": 0.62305,
+    "own_margin": 1.265,
+    "oth_rights": [
+     7,
+     6,
+     8
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.01973,
+    "own_margin": 0.943,
+    "oth_rights": [
+     4,
+     3,
+     3
+    ]
+   },
+   "written": {
+    "key": "L26-n19259p",
+    "own_holds": [
+     1.172,
+     0.716,
+     0.817
+    ],
+    "fire": [
+     {
+      "text": "The project phases are: I. Planning, II. Execution, and III. Review. Please follow this order.",
+      "rel": 0.206
+     },
+     {
+      "text": "The temperature range for the experiment is 20-30 degrees Celsius. Keep it stable.",
+      "rel": 0.226
+     },
+     {
+      "text": "Items needed: 1) Hammer, 2) Nails, 3) Glue. Check the inventory before starting.",
+      "rel": 0.051
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The project phases include planning, execution, and review. Please follow this order.",
+      "rel": 0.046
+     },
+     {
+      "text": "The temperature for the experiment is between twenty and thirty degrees Celsius. Keep it stable.",
+      "rel": 0.078
+     },
+     {
+      "text": "Items needed are a hammer, nails, and glue. Check the inventory before starting.",
+      "rel": 0.054
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "// Set timeout value to 500ms for the API call.",
+      "rel": 0.075
+     },
+     {
+      "text": "Items: [Apple, Banana, Cherry, Date, Elderberry, Fig, Grape]",
+      "rel": 0.121
+     },
+     {
+      "text": "const user_id = \"USR_9921_X\"; // Unique identifier for database.",
+      "rel": 0.059
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n19259p",
+    "own_ends": [
+     0.53,
+     0.512,
+     0.988
+    ],
+    "fire": [
+     {
+      "text": "wood, or walnut. Available in sizes: 1. Small, 2. Medium, 3. Large.",
+      "rel": 0.203
+     },
+     {
+      "text": " the following categories: 1) academic, 2) social, and 3) emotional support systems. ",
+      "rel": 0.08
+     },
+     {
+      "text": " the most common version, typically consisting of 70% fat, 25% protein, and 5% carbs.",
+      "rel": 0.864
+     }
+    ],
+    "quiet": [
+     {
+      "text": "wood or walnut. Available in small, medium, and large sizes.",
+      "rel": 0.262
+     },
+     {
+      "text": " these various categories of academic and social support systems. ",
+      "rel": 0.023
+     },
+     {
+      "text": " a very common version that usually consists of high fat and low carbohydrates.",
+      "rel": 0.24
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " University of California, Santa Cruz; his research focuses on cultural anthropology and museums. ",
+      "rel": 0.082
+     },
+     {
+      "text": " is a great dentist.\n- Experience: 10 years\n- Specialization: Cosmetic Dentistry",
+      "rel": 0.109
+     },
+     {
+      "text": " - Step 1: Disconnect power. - Step 2: Remove the access panel. ",
+      "rel": 0.084
+     }
+    ]
+   }
+  },
+  "L26-n19291p": {
+   "pattern_a0": "The neuron fires on a variety of short, common functional tokens (including \"to\", \"the\", \"a\", and punctuation) when they appear in structured, list-like, or technical contexts, such as instructional steps, code comments, and data reports.",
+   "pattern_a1": "The token occurs within a list, a bulleted point, or a structured sequence of items.",
+   "pattern_a2": "The token occurs within a structured list, a technical data string, or a code comment/definition.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 9,
+    "own_p": 0.01074,
+    "own_margin": 6.569,
+    "oth_rights": [
+     7,
+     6,
+     8
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 6,
+    "own_p": 0.01973,
+    "own_margin": -1.129,
+    "oth_rights": [
+     4,
+     3,
+     2
+    ]
+   },
+   "written": {
+    "key": "L26-n19291p",
+    "own_holds": [
+     0.042,
+     0.958,
+     0.248
+    ],
+    "fire": [
+     {
+      "text": "// Set timeout value to 500ms for the API call.",
+      "rel": 0.365
+     },
+     {
+      "text": "Items: [Apple, Banana, Cherry, Date, Elderberry, Fig, Grape]",
+      "rel": 0.315
+     },
+     {
+      "text": "const user_id = \"USR_9921_X\"; // Unique identifier for database.",
+      "rel": 0.521
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The timeout value is set to 500ms for the call.",
+      "rel": 0.517
+     },
+     {
+      "text": "The basket contains an apple, banana, cherry, date, elderberry, fig, and grape.",
+      "rel": 0.439
+     },
+     {
+      "text": "The unique identifier for the database is USR_9921_X.",
+      "rel": 0.731
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "She walked slowly toward the old house.",
+      "rel": 0.229
+     },
+     {
+      "text": "Alice decided to leave the party early.",
+      "rel": 0.413
+     },
+     {
+      "text": "They believe the story is completely true.",
+      "rel": 0.58
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n19291p",
+    "own_ends": [
+     0.937,
+     0.979,
+     0.93
+    ],
+    "fire": [
+     {
+      "text": " University of California, Santa Cruz; his research focuses on cultural anthropology and museums. ",
+      "rel": 0.257
+     },
+     {
+      "text": " is a great dentist.\n- Experience: 10 years\n- Specialization: Cosmetic Dentistry",
+      "rel": 0.32
+     },
+     {
+      "text": " - Step 1: Disconnect power. - Step 2: Remove the access panel. ",
+      "rel": 0.458
+     }
+    ],
+    "quiet": [
+     {
+      "text": " University of California, Santa Cruz, where he teaches courses on cultural anthropology and museums. ",
+      "rel": 0.257
+     },
+     {
+      "text": " is a great dentist who provides wonderful care to all of his patients.",
+      "rel": 0.182
+     },
+     {
+      "text": " and then you should check if the power is off. ",
+      "rel": 0.365
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "They can also use a live chat to answer questions in real time.",
+      "rel": 0.185
+     },
+     {
+      "text": " a platform that helps doctors manage their online reputation effectively. ",
+      "rel": 0.462
+     },
+     {
+      "text": " law, and she became his partner in power and love. ",
+      "rel": 0.411
+     }
+    ]
+   }
+  },
+  "L26-n19780m": {
+   "pattern_a0": "The word-piece is a pronoun or proper noun acting as the subject of a verb phrase, specifically when it immediately follows a helper verb or a preposition in a question or descriptive clause.",
+   "pattern_a1": "The marked token is the subject of a sentence or clause, immediately followed by a verb or auxiliary verb (e.g., \"you doing\", \"her hearing\", \"Vashist implored\", \"you be\").",
+   "pattern_a2": "The token is a pronoun or proper name acting as the grammatical subject of the following verb.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.82812,
+    "own_margin": 0.251,
+    "oth_rights": [
+     4,
+     5,
+     4
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 2,
+    "own_p": 0.75597,
+    "own_margin": -1.383,
+    "oth_rights": [
+     3,
+     4,
+     3
+    ]
+   },
+   "written": {
+    "key": "L26-n19780m",
+    "own_holds": [
+     0.381,
+     0.14,
+     0.53
+    ],
+    "fire": [
+     {
+      "text": "She walked slowly toward the old house.",
+      "rel": 0.021
+     },
+     {
+      "text": "Alice decided to leave the party early.",
+      "rel": 0.022
+     },
+     {
+      "text": "They believe the story is completely true.",
+      "rel": 0.011
+     }
+    ],
+    "quiet": [
+     {
+      "text": "Walking slowly toward the old house.",
+      "rel": 0.009
+     },
+     {
+      "text": "Deciding to leave the party early.",
+      "rel": 0.011
+     },
+     {
+      "text": "Believing the story is completely true.",
+      "rel": 0.016
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The wind howled, and the rain fell.",
+      "rel": 0.023
+     },
+     {
+      "text": "He spoke softly; she listened closely.",
+      "rel": 0.027
+     },
+     {
+      "text": "The long-term goal is clear-cut.",
+      "rel": 0.007
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n19780m",
+    "own_ends": [
+     0.668,
+     0.567,
+     0.985
+    ],
+    "fire": [
+     {
+      "text": "They can also use a live chat to answer questions in real time.",
+      "rel": 0.05
+     },
+     {
+      "text": " a platform that helps doctors manage their online reputation effectively. ",
+      "rel": 0.056
+     },
+     {
+      "text": " law, and she became his partner in power and love. ",
+      "rel": 0.297
+     }
+    ],
+    "quiet": [
+     {
+      "text": "Using a live chat can also help answer questions in real time.",
+      "rel": 0.052
+     },
+     {
+      "text": " providing a platform that helps doctors manage their online reputation effectively. ",
+      "rel": 0.077
+     },
+     {
+      "text": " law, and marriage became a tool for his political power. ",
+      "rel": 0.046
+     }
+    ],
+    "other_fire": [
+     {
+      "text": " left infraspinatus; these muscles stabilize the joint.",
+      "rel": 0.017
+     },
+     {
+      "text": " for Mars, which is a common result. ",
+      "rel": 0.012
+     },
+     {
+      "text": ", including the winged guardians who protect the borders from ancient, dark forces.",
+      "rel": 0.027
+     }
+    ]
+   }
+  },
+  "L26-n21458m": {
+   "pattern_a0": "The marked word-piece appearing as the final word of a descriptive phrase or clause, often immediately preceding a punctuation mark or a modifier.",
+   "pattern_a1": "The marked word-piece is the final part of a compound word or a noun phrase that is immediately followed by a punctuation mark (such as a semicolon, comma, or hyphen) or a space and a noun.",
+   "pattern_a2": "The token is the final word of a phrase or clause, immediately followed by a punctuation mark (like a semicolon, comma, or period) or a hyphen.",
+   "bn_2c": {
+    "n": 10,
+    "own_right": 4,
+    "own_p": 0.82812,
+    "own_margin": 1.961,
+    "oth_rights": [
+     6,
+     5,
+     5
+    ]
+   },
+   "bn_4c": {
+    "n": 10,
+    "own_right": 3,
+    "own_p": 0.47441,
+    "own_margin": -1.252,
+    "oth_rights": [
+     5,
+     4,
+     3
+    ]
+   },
+   "written": {
+    "key": "L26-n21458m",
+    "own_holds": [
+     0.931,
+     0.698,
+     0.805
+    ],
+    "fire": [
+     {
+      "text": "The wind howled, and the rain fell.",
+      "rel": 0.028
+     },
+     {
+      "text": "He spoke softly; she listened closely.",
+      "rel": 0.023
+     },
+     {
+      "text": "The long-term goal is clear-cut.",
+      "rel": 0.028
+     }
+    ],
+    "quiet": [
+     {
+      "text": "The wind howled and the rain fell.",
+      "rel": 0.028
+     },
+     {
+      "text": "He spoke softly while she listened closely.",
+      "rel": 0.023
+     },
+     {
+      "text": "The long term goal is clear.",
+      "rel": 0.028
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "The sun rose high.\nThe birds sang.",
+      "rel": 0.028
+     },
+     {
+      "text": "Buy some fresh milk.\nBuy some eggs.",
+      "rel": 0.031
+     },
+     {
+      "text": "First, open the door.\nSecond, enter slowly.",
+      "rel": 0.038
+     }
+    ]
+   },
+   "behind_3ctx": {
+    "key": "L26-n21458m",
+    "own_ends": [
+     0.511,
+     0.729,
+     1.015
+    ],
+    "fire": [
+     {
+      "text": " left infraspinatus; these muscles stabilize the joint.",
+      "rel": 0.091
+     },
+     {
+      "text": " for Mars, which is a common result. ",
+      "rel": 0.062
+     },
+     {
+      "text": ", including the winged guardians who protect the borders from ancient, dark forces.",
+      "rel": 0.288
+     }
+    ],
+    "quiet": [
+     {
+      "text": " left infraspinatus and these muscles stabilize the joint.",
+      "rel": 0.097
+     },
+     {
+      "text": " for Mars and this is a common result. ",
+      "rel": 0.073
+     },
+     {
+      "text": " including the winged guardians who protect the borders from ancient dark forces",
+      "rel": 0.277
+     }
+    ],
+    "other_fire": [
+     {
+      "text": "BC.\nThe findings suggest a complex social structure.",
+      "rel": 0.021
+     },
+     {
+      "text": "\nYes, several studies have since explored these bacteria in maize and wheat.",
+      "rel": 0.025
+     },
+     {
+      "text": " decided to speak first.\n\"Hi, I'm Elise,\" she said softly. ",
+      "rel": 0.032
+     }
+    ]
+   }
+  }
+ }
+}
