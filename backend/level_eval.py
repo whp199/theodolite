@@ -74,7 +74,7 @@ MAX_REBUILD_WORDS = 200
 # a word of the ruling's 200, room for the 64-character hashes a description carries (base, items)
 MAX_REBUILD_CHARS = 12 * MAX_REBUILD_WORDS
 LABEL_P = 0.05  # a comparison names an arm as ahead only when a two-sided test on the lead counts is below this
-EFFORT_FAMILIES = ("openai", "claude")  # the drivers `level_drivers.run_driver` passes a reasoning effort to
+EFFORT_FAMILIES = ("openai", "claude", "agy")  # the drivers `level_drivers.run_driver` passes a reasoning effort to
 LEAD_VERDICTS = tuple(lcl.LEADS)  # a lead: the verdicts a trial of record may follow ("lead", and the matched lead)
 SESSION_FRESH_READINGS = 1  # what one session's claim spends of the brief's fresh readings (its driver submits one)
 # A session whose outcome ends with one of these did not run to an end (`why_not_counted`)
@@ -497,13 +497,19 @@ def validate_study_plan(
             if not isinstance(arm.reasoning_effort, str) or not arm.reasoning_effort.strip():
                 raise EvalRefused(f"Arm {arm.arm_id!r}: reasoning_effort is a non-empty string or null.")
             if arm.driver_family not in EFFORT_FAMILIES:
+                names = ", ".join(EFFORT_FAMILIES[:-1]) + f" and {EFFORT_FAMILIES[-1]}" if len(EFFORT_FAMILIES) > 1 else EFFORT_FAMILIES[0]
                 raise EvalRefused(
-                    f"Arm {arm.arm_id!r}: a reasoning effort is passed to the {' and '.join(EFFORT_FAMILIES)} drivers "
+                    f"Arm {arm.arm_id!r}: a reasoning effort is passed to the {names} drivers "
                     f"only; the {arm.driver_family} driver would run the same without it, under another plan hash."
                 )
             if arm.driver_family == "claude" and arm.reasoning_effort not in ldrv.CLAUDE_EFFORTS:
                 raise EvalRefused(
                     f"Arm {arm.arm_id!r}: Claude Code's effort is one of {', '.join(ldrv.CLAUDE_EFFORTS)}, not "
+                    f"{arm.reasoning_effort!r}."
+                )
+            if arm.driver_family == "agy" and arm.reasoning_effort not in ldrv.AGY_EFFORTS:
+                raise EvalRefused(
+                    f"Arm {arm.arm_id!r}: Antigravity's effort is one of {', '.join(ldrv.AGY_EFFORTS)}, not "
                     f"{arm.reasoning_effort!r}."
                 )
 

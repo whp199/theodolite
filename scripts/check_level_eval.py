@@ -466,7 +466,8 @@ def _agy_driver_checks(h: Any, tmp: Path, claude_wall_out: Optional[Dict[str, An
     # The door run: what reached the CLI, the outcome, the offered tools and the run's folder removed after it
     planted = {"GEMINI_API_KEY": "gk_check", "AGY_ADC_AUTH": "1", "ANTHROPIC_API_KEY": "ak_check",
                "HF_TOKEN": "hf_check", "OPENROUTER_API_KEY": "or_check", "GITHUB_TOKEN": "gh_check",
-               "XDG_CONFIG_HOME": str(tmp / "owner_config"), "SSL_CERT_FILE": "/nowhere"}
+               "XDG_CONFIG_HOME": str(tmp / "owner_config"), "SSL_CERT_FILE": "/nowhere/ca.pem",
+               "HTTPS_PROXY": "http://127.0.0.1:8080"}
     before = {k: os.environ.get(k) for k in planted}
     os.environ.update(planted)
     try:
@@ -480,21 +481,22 @@ def _agy_driver_checks(h: Any, tmp: Path, claude_wall_out: Optional[Dict[str, An
     door_names = [str(t["name"]) for t in lmcp.tools_for_session(_sess("names"))]
     expected = sorted({f"mcp_levelling_{t}" for t in door_names} | {"list_resources", "manage_task", "read_resource"})
     run_home = Path(str(ok_seen.get("home") or "/nonexistent/home"))
-    want_env = {k for k in ("PATH", "USER", "LOGNAME", "LANG", "DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR")
-                if os.environ.get(k)} | {"HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME",
-                                         "XDG_STATE_HOME", "TMPDIR", "NO_COLOR"}
+    want_env = {k for k in ldrv.AGY_ENV_PASS if os.environ.get(k) or k in ("SSL_CERT_FILE", "HTTPS_PROXY")} | {
+        "HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME", "TMPDIR", "NO_COLOR"
+    }
     argv = [str(a) for a in ok_seen.get("argv") or []]
 
     def _flag(name: str) -> Optional[str]:
         return argv[argv.index(name) + 1] if name in argv[:-1] else None
 
-    check(set(ok_seen.get("env") or []) - {"LC_CTYPE"} == want_env and run_home != Path.home()
+    seen_non_lc = {k for k in (ok_seen.get("env") or []) if not k.startswith("LC_")}
+    check(seen_non_lc == want_env and run_home != Path.home()
           and run_home.name == "home" and run_home.parent.name.startswith("theodolite_agy_")
           and ok_seen.get("stamp") is True,
           f"4c: agy starts with an environment built from nothing: a home of the run's own (with its update stamp), "
-          f"its own XDG folders and TMPDIR, and only {', '.join(sorted(want_env & set(ldrv.AGY_ENV_PASS)))} passed "
-          f"(no API key, ADC switch, token, cert path or the owner's XDG folders; others that reached it: "
-          f"{sorted(set(ok_seen.get('env') or []) - want_env - {'LC_CTYPE'})})")
+          f"its own XDG folders and TMPDIR, and only {', '.join(sorted(want_env & set(ldrv.AGY_ENV_PASS)))} (plus LC_*) passed "
+          f"(no API key, ADC switch, token or the owner's XDG folders; others that reached it: "
+          f"{sorted(seen_non_lc - want_env)})")
     check(argv[:2] == ["-p", argv[1] if len(argv) > 1 else ""] and len(argv) > 1 and argv[1].startswith("You are")
           and _flag("--agent") == "door" and _flag("--output-format") == "stream-json"
           and "--disable-slash-commands" in argv and _flag("--print-timeout") == "30s"
@@ -3770,6 +3772,16 @@ out_path.write_text(json.dumps(seen), encoding="utf-8")
                       arms=(lev.EvalArm("c0", "claude", reach="behaviour", reasoning_effort="extreme",
                                         driver_config={"allow_mock_cli": True}),)), check_paths=False),
                       lev.EvalRefused, "Claude Code's effort is one of")
+                  and refuses(lambda: lev.validate_study_plan(lev.EvalStudyPlan(
+                      name="agy_effort_bad", brief_name="pronoun_pull", sessions_per_arm=1, driver_budget=ldrv.DriverBudget(max_dollars=1.0),
+                      arms=(lev.EvalArm("g0", "agy", reach="behaviour", reasoning_effort="extreme",
+                                        driver_config={"allow_mock_cli": True, "agy_fixed_tools_accepted": True}),)), check_paths=False),
+                      lev.EvalRefused, "Antigravity's effort is one of")
+                  and lev.validate_study_plan(lev.EvalStudyPlan(
+                      name="agy_effort_ok", brief_name="pronoun_pull", sessions_per_arm=1,
+                      driver_budget=ldrv.DriverBudget(max_dollars=1.0, input_usd_per_mtok=0.0, output_usd_per_mtok=0.0),
+                      arms=(lev.EvalArm("g0", "agy", reach="behaviour", reasoning_effort="high",
+                                        driver_config={"allow_mock_cli": True, "agy_fixed_tools_accepted": True}),)), check_paths=False).get("ok") is True
                   and refuses(lambda: lev.validate_study_plan(lev.EvalStudyPlan(
                       name="no_controls", brief_name="pronoun_pull", sessions_per_arm=1, claim_design={"controls_override": 0},
                       arms=(lev.EvalArm("a0", "scripted", reach="behaviour"),)), check_paths=False),

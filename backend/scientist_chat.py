@@ -11,7 +11,8 @@ is one family on the page, Antigravity by default and the Gemini CLI as its othe
   subagents do not load and its conversations stay out of their store), `--include-default-customizations=false`,
   `--disable-telemetry`, an environment built from nothing (`child_env`: the login is in the system keyring, over
   D-Bus), and at the default reach `--sandbox`, gating permissions via `session/request_permission`
-  (`_agy_permission_outcome`). Checked on agy 1.5.14 only, and started on no other (`AGY_VERSION`). A chat cannot be
+  (`_agy_permission_outcome`). Minimum supported build is `AGY_VERSION` (1.5.14; older/unparseable builds are refused,
+  and every newer build is still checked at startup for its isolated data folder and gated per tool). A chat cannot be
   taken back (/rewind is refused): Antigravity's ACP has no way to drop a turn. One that sets itself a timer (its
   `schedule` tool asks no permission) is stopped, and so, at the folder reach, is one that starts work with no message
   of the person's in flight (`_agy_own_work`).
@@ -179,8 +180,18 @@ GEMINI_TOOL_NAMES = {"read_file": "Read", "view_file": "Read", "write_file": "Wr
 # Antigravity's file tools (agy 1.5.14 offers read_file, write_file and edit_file; earlier builds the others)
 AGY_WRITE_TOOLS = frozenset({"write_to_file", "write_file", "edit_file", "replace_file_content", "multi_replace_file_content"})
 AGY_READ_TOOLS = frozenset({"read_file", "view_file", "list_dir", "find_by_name", "grep_search"})
-# the one Antigravity CLI build the chat was checked on (its own data folder, its permission requests, 22 November 2026)
+# minimum Antigravity CLI build supported (its own data folder and permission hooks were verified starting at 1.5.14)
 AGY_VERSION = "1.5.14"
+
+
+def _parse_version(version: str) -> Optional[Tuple[int, ...]]:
+    m = re.match(r"^\s*v?(\d+(?:\.\d+)+)", str(version or ""))
+    return tuple(int(x) for x in m.group(1).split(".")) if m else None
+
+
+def _agy_version_ok(version: str) -> bool:
+    got, want = _parse_version(version), _parse_version(AGY_VERSION)
+    return got is not None and want is not None and got >= want
 GEMINI_AUTH_FILES = ("oauth_creds.json", "google_accounts.json", "google_account_id", "installation_id", "state.json")
 # what Gemini CLI 0.70.0 and Antigravity read as instructions from their workspace (any case): `context_files`
 GEMINI_CONTEXT_NAMES = frozenset({"gemini.md"})
@@ -305,18 +316,25 @@ LOGIN_PREFIXES = tuple(p for ps in OWN_LOGIN_PREFIXES.values() for p in ps)
 CLAUDE_CLOUD_LOGINS = {"CLAUDE_CODE_USE_BEDROCK": ("AWS_",), "CLAUDE_CODE_USE_VERTEX": ("GOOGLE_APPLICATION_CREDENTIALS",),
                        "CLAUDE_CODE_USE_FOUNDRY": ("AZURE_",)}
 GEMINI_CLOUD_LOGINS = {"GOOGLE_GENAI_USE_VERTEXAI": ("GOOGLE_APPLICATION_CREDENTIALS",)}
-# what an Antigravity process is given of this one's environment (the probe of agy 1.5.14, 22 November 2026): its HOME
-# (the home reach reads it), who it runs as, its language, and the session bus its keyring login is reached over
-AGY_ENV_PASS = ("PATH", "HOME", "USER", "LOGNAME", "LANG", "DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR")
+# what an Antigravity process is given of this one's environment: its HOME (the home reach reads it), who it runs as,
+# its locale/timezone, the session bus its keyring login is reached over, and proxy/CA settings (no API keys or ADC switches)
+AGY_ENV_PASS = (
+    "PATH", "HOME", "USER", "LOGNAME", "LANG", "LANGUAGE", "TZ", "TERM",
+    "DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR",
+    "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "ALL_PROXY",
+    "https_proxy", "http_proxy", "no_proxy", "all_proxy",
+    "SSL_CERT_FILE", "SSL_CERT_DIR", "NODE_EXTRA_CA_CERTS",
+)
 
 
 def child_env(agent: str = "claude", **extra: str) -> Dict[str, str]:
     """The environment an Antigravity (`agent` "agy"), Claude Code ("claude"), Codex ("codex") or Gemini CLI ("gemini")
     process starts with: this one's, less every endpoint's key, the credentials above and every other credential-named
     variable, but with that process's own variables (its login among them) and no other CLI's; for Antigravity, only
-    `AGY_ENV_PASS`."""
+    `AGY_ENV_PASS` and `LC_*`."""
     if agent == "agy":
-        return {**{k: os.environ[k] for k in AGY_ENV_PASS if k in os.environ}, "NO_COLOR": "1", **extra}
+        base = {k: v for k, v in os.environ.items() if k in AGY_ENV_PASS or k.startswith("LC_")}
+        return {**base, "NO_COLOR": "1", **extra}
     keys = {p.get("key_env") for p in profiles().values()} | {"THEODOLITE_OPENAI_API_KEY", "OPENROUTER_API_KEY"}
     on = lambda v: (v or "").strip().lower() in ("1", "true", "yes", "on")  # noqa: E731
     cloud = CLAUDE_CLOUD_LOGINS if agent == "claude" else (GEMINI_CLOUD_LOGINS if agent == "gemini" else {})
@@ -1360,13 +1378,14 @@ def _gemini_tool_info(upd: Dict[str, Any]) -> Tuple[str, str, Dict[str, Any]]:
     return tcid, name, inp
 
 
-def _path_in_work(path: Any) -> bool:
+def _path_in_work(path: Any, base: Optional[Path] = None) -> bool:
     """Whether `path`, its links followed, is the work folder or in it; False for anything else, a path that cannot be
     looked up among them (one with a NUL in it, which Antigravity's model may write, is a ValueError)."""
     if not isinstance(path, str) or not path.strip():
         return False
     try:
-        target = Path(os.path.realpath(path))
+        raw_path = path if os.path.isabs(path) or base is None else str(base / path)
+        target = Path(os.path.realpath(raw_path))
         root = Path(os.path.realpath(str(work_dir())))
         return target == root or root in target.parents
     except (OSError, ValueError):
@@ -1392,15 +1411,19 @@ def _agy_permission_outcome(prm: Dict[str, Any]) -> Dict[str, Any]:
     args = tc.get("args") if isinstance(tc.get("args"), dict) else (tc.get("rawInput") if isinstance(tc.get("rawInput"), dict) else {})
     locs = tc.get("locations") or []
     first_loc = next((x.get("path") for x in locs if isinstance(x, dict) and x.get("path")), None)
+    ro_cwd = scientist_dir() / "agy-cwd"
     allowed = False
     if raw in AGY_ATLAS_TOOLS:
         allowed = True
     elif raw in AGY_WRITE_TOOLS:
-        target = args.get("TargetFile") or args.get("Path") or args.get("file_path") or first_loc
-        allowed = _path_in_work(target)
+        target = (args.get("TargetFile") or args.get("Path") or args.get("file_path")
+                  or args.get("filePath") or args.get("path") or first_loc)
+        allowed = _path_in_work(target, base=ro_cwd)
     elif raw in AGY_READ_TOOLS:
-        target = args.get("Path") or args.get("DirectoryPath") or args.get("SearchPath") or args.get("SearchDirectory") or first_loc
-        allowed = _path_in_work(target)
+        target = (args.get("Path") or args.get("file_path") or args.get("filePath") or args.get("path")
+                  or args.get("TargetFile") or args.get("DirectoryPath") or args.get("SearchPath")
+                  or args.get("SearchDirectory") or first_loc)
+        allowed = _path_in_work(target, base=ro_cwd)
     if allowed and allow_id:
         return {"outcome": "selected", "optionId": allow_id}
     return {"outcome": "selected", "optionId": reject_id} if reject_id else {"outcome": "cancelled"}
@@ -2094,10 +2117,9 @@ async def _ensure_agy(c: Dict[str, Any], self_url: str) -> Any:
             "clientInfo": {"name": "theodolite", "version": "1"},
         })
         version = str((init.get("agentInfo") or {}).get("version") or "unknown")
-        if version != AGY_VERSION:
-            raise RuntimeError(f"Antigravity CLI {version} is installed; the scientist chat was checked on {AGY_VERSION} only "
-                               "(that it keeps its files in a folder of the chat's own, how it asks before it acts), so it is "
-                               "not started on another.")
+        if not _agy_version_ok(version):
+            raise RuntimeError(f"Antigravity CLI {version} is installed; the scientist chat requires {AGY_VERSION} or newer "
+                               "(for its own data folder and permission hooks), so it is not started on an older build.")
         sys_meta = {"antigravity": {"systemPrompt": {"append": system_prompt("agy", self_url)}}}
         params = {"cwd": str(ro_cwd), "mcpServers": _gemini_mcp_servers(c["session"], self_url), "_meta": sys_meta}
         answer: Dict[str, Any] = {}

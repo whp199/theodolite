@@ -2788,9 +2788,19 @@ def run_gemini_cli_driver(
 
 # ---------------------------------------------------------------------------------------- Antigravity CLI driver
 
-# The recipe below was worked out on agy 1.5.14 in a live probe (22 Nov 2026), and is tied to that build: any other
-# version is refused before a session starts (`run_agy_cli_driver`)
+# The recipe below was worked out on agy 1.5.14 in a live probe (22 Nov 2026); older or unparseable builds are refused
+# before a session starts (`run_agy_cli_driver`), while newer builds are still checked at runtime for door-only tools.
 AGY_VERSION = "1.5.14"
+
+
+def _parse_agy_version(version: str) -> Optional[Tuple[int, ...]]:
+    m = re.match(r"^\s*v?(\d+(?:\.\d+)+)", str(version or ""))
+    return tuple(int(x) for x in m.group(1).split(".")) if m else None
+
+
+def _agy_version_ok(version: str) -> bool:
+    got, want = _parse_agy_version(version), _parse_agy_version(AGY_VERSION)
+    return got is not None and want is not None and got >= want
 AGY_AGENT = "door"  # the custom agent the run is given (`agy_door_agent`), whose tools are the door's
 AGY_PERMISSION_MODE = "request-review"  # what agy's init line must say of the run's permissions
 AGY_EFFORTS = ("low", "medium", "high", "xhigh", "max")  # `agy --effort` (1.5.14 --help)
@@ -2809,8 +2819,14 @@ AGY_FIXED_TOOLS_SAY = (
     "refused until the owner accepts them (agy_fixed_tools_accepted=True in its settings)."
 )
 # What agy needs from this process's environment: its sign-in comes from the desktop keyring over D-Bus, not from a
-# file, so nothing else passes (no API key or ADC switch, which would change how it signs in)
-AGY_ENV_PASS = ("PATH", "USER", "LOGNAME", "LANG", "DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR")
+# file, plus locale/timezone and proxy/CA settings (no API key, token or ADC switch, which would change how it signs in)
+AGY_ENV_PASS = (
+    "PATH", "USER", "LOGNAME", "LANG", "LANGUAGE", "TZ", "TERM",
+    "DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR",
+    "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "ALL_PROXY",
+    "https_proxy", "http_proxy", "no_proxy", "all_proxy",
+    "SSL_CERT_FILE", "SSL_CERT_DIR", "NODE_EXTRA_CA_CERTS",
+)
 # A reply's usage in agy 1.5.14: its total is input plus output (every event the probe captured), so the output
 # count already holds the thinking tokens, and cache reads are apart from the input count
 AGY_USAGE_KEYS = ("input_tokens", "output_tokens", "thinking_tokens", "cache_read_tokens")
@@ -2829,12 +2845,12 @@ AGY_SETTINGS: Dict[str, Any] = {
 
 
 def agy_child_env(run_root: Path, *, source: Optional[Mapping[str, str]] = None) -> Dict[str, str]:
-    """The environment `agy` starts with, built from nothing: `AGY_ENV_PASS` from this process, and a home, XDG
+    """The environment `agy` starts with, built from nothing: `AGY_ENV_PASS` and `LC_*` from this process, and a home, XDG
     folders and TMPDIR of the run's own under `run_root`, so the owner's global agy setup (config, plugins, skills,
     rules, subagents, plugin MCP servers) does not load and nothing lands in the owner's agy store."""
     src = os.environ if source is None else source
     home = Path(run_root) / "home"
-    env = {k: str(src[k]) for k in AGY_ENV_PASS if src.get(k)}
+    env = {k: str(v) for k, v in src.items() if v and (k in AGY_ENV_PASS or k.startswith("LC_"))}
     env.update({
         "HOME": str(home),
         "XDG_CONFIG_HOME": str(home / ".config"),
@@ -3272,9 +3288,9 @@ def run_agy_cli_driver(
         Path(env["TMPDIR"]).mkdir(mode=0o700)
         _agy_touch_update_stamp(home)
         version = _agy_version(resolved, env, run_root)
-        if version != AGY_VERSION:
-            raise DriverRefused(f"The Antigravity CLI driver is set up for agy {AGY_VERSION} only (its recipe was "
-                                f"probed on that build); {resolved} says {version!r}.")
+        if not _agy_version_ok(version):
+            raise DriverRefused(f"The Antigravity CLI driver requires agy {AGY_VERSION} or newer (its recipe was "
+                                f"probed starting at that build); {resolved} says {version!r}.")
         with lmcp.session_socket_bridge(session) as bridge:
             cwd, settings_path, log_path = _prepare_agy_run(run_root, door_names, bridge.path)
             cmd = agy_cli_args(agy_bin=resolved, prompt_text=full_prompt, settings_path=settings_path,

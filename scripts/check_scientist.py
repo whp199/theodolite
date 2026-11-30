@@ -2262,10 +2262,10 @@ def run_checks() -> int:
           f"its log in the chat's folder, the work folder added: {astart['argv']}")
     aenv = astart["env"]
     allowed_env = {*sc.AGY_ENV_PASS, "NO_COLOR", "TMPDIR", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME"}
-    check(set(aenv) <= allowed_env and aenv.get("HOME") == os.environ["HOME"] and aenv.get("TMPDIR") == str(atmp)
+    check(all(k in allowed_env or k.startswith("LC_") for k in aenv) and aenv.get("HOME") == os.environ["HOME"] and aenv.get("TMPDIR") == str(atmp)
           and all(aenv.get(k, "").startswith(str(gdir) + "/") for k in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME"))
           and not any(k in aenv for k in (*SECRETS, *LOGINS, *OTHER_CREDS, "GEMINI_API_KEY", "AGY_ADC_AUTH", "FAKE_LOG")),
-          f"agy's environment is built from nothing: its HOME, who it runs as, its session bus; its own temporary and XDG folders; "
+          f"agy's environment is built from nothing: its HOME, who it runs as, its session bus, locale/proxy/CA; its own temporary and XDG folders; "
           f"no key, token or other CLI's login: {sorted(aenv)}")
     anew = next(x for x in al if x["kind"] == "new")
     sys_append = (((anew["params"].get("_meta") or {}).get("antigravity") or {}).get("systemPrompt") or {}).get("append") or ""
@@ -2672,11 +2672,18 @@ def run_checks() -> int:
     r_old = hc.post("/api/atlas/scientist/send", json={"chat": chat_old, "message": "Do you remember?"})
     check(r_old.status_code == 502 and "no memory of the turns shown here" in r_old.json()["detail"] and "Start a new chat" in r_old.json()["detail"],
           f"agy: a saved conversation that does not load in the chat's own store refuses the chat rather than starting afresh: {r_old.text[:160]}")
-    # another version, or one that does not say it keeps its files in the chat's own folder: not started
-    (agy_log.parent / (agy_log.name + ".version")).write_text("1.6.0")
+    # an older version, or one that does not say it keeps its files in the chat's own folder: not started; a newer one is accepted
+    (agy_log.parent / (agy_log.name + ".version")).write_text("1.5.13")
     r_v = hc.post("/api/atlas/scientist/send", json={"chat": str(uuid.uuid4()), "agent": "agy", "message": "quick"})
+    check(r_v.status_code == 502 and "1.5.13" in r_v.text and sc.AGY_VERSION in r_v.text, f"agy: an older version is not started: {r_v.text[:200]}")
+    (agy_log.parent / (agy_log.name + ".version")).write_text("1.5.20")
+    chat_newv = str(uuid.uuid4())
+    ev_newv = Events(srv.url, chat_newv)
+    r_nv = hc.post("/api/atlas/scientist/send", json={"chat": chat_newv, "agent": "agy", "message": "quick"})
+    ev_newv.wait(lambda e: e["t"] == "done", 30)
     (agy_log.parent / (agy_log.name + ".version")).unlink()
-    check(r_v.status_code == 502 and "1.6.0" in r_v.text and sc.AGY_VERSION in r_v.text, f"agy: another version is not started: {r_v.text[:200]}")
+    check(r_nv.status_code == 200 and any(e["t"] == "text" for e in ev_newv.events),
+          f"agy: a newer version (1.5.20 >= {sc.AGY_VERSION}) is started when its folder check passes: {r_nv.status_code} {r_nv.text[:200]}")
     (agy_log.parent / (agy_log.name + ".nodir")).write_text("")
     shutil.rmtree(gdir / "antigravity-cli")
     chat_nd = str(uuid.uuid4())
@@ -3207,7 +3214,7 @@ def run_checks() -> int:
     # model, here); a chat already begun keeps what it recorded
     chats_json = lambda: json.loads((sc.scientist_dir() / "chats.json").read_text())  # noqa: E731
     chat_f = str(uuid.uuid4())
-    (agy_log.parent / (agy_log.name + ".version")).write_text("1.6.0")
+    (agy_log.parent / (agy_log.name + ".version")).write_text("1.5.13")
     r_f1 = hc.post("/api/atlas/scientist/send", json={"chat": chat_f, "agent": "agy", "model": "gemini-wrong", "message": "quick one"})
     (agy_log.parent / (agy_log.name + ".version")).unlink()
     kept_f1 = chat_f in chats_json()
