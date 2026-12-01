@@ -1,0 +1,98 @@
+{
+  "L14_64_prior": {
+    "none": {
+      "own_share": 0.5569,
+      "null_share": 0.238,
+      "lead": 0.3189,
+      "own_median_mass": 0.9999,
+      "null_median_mass": 0.1091,
+      "pooled_1to3_median_mass": 0.8392,
+      "emp_q05_rate": 0.4688,
+      "null_q05_rate": 0.0,
+      "margin_auc": 0.8438
+    },
+    "ans_colon": {
+      "own_share": 0.5778,
+      "null_share": 0.235,
+      "lead": 0.3428,
+      "own_median_mass": 0.9998,
+      "null_median_mass": 0.6614,
+      "pooled_1to3_median_mass": 0.9576,
+      "emp_q05_rate": 0.4844,
+      "null_q05_rate": 0.0,
+      "margin_auc": 0.8625
+    },
+    "ans_colon_sp": {
+      "own_share": 0.5719,
+      "null_share": 0.235,
+      "lead": 0.3368,
+      "own_median_mass": 0.0001,
+      "null_median_mass": 0.0,
+      "pooled_1to3_median_mass": 0.0001,
+      "emp_q05_rate": 0.4688,
+      "null_q05_rate": 0.0,
+      "margin_auc": 0.8508
+    }
+  },
+  "L2_64": {
+    "none_k1": {
+      "k_draws": 1,
+      "own_items": 668,
+      "null_items": 668,
+      "own_share": 0.5674,
+      "null_share": 0.256,
+      "lead": 0.3114,
+      "strict_own_share": 0.5542,
+      "strict_null_share": 0.2478,
+      "strict_lead": 0.3064,
+      "own_median_mass": 1.0,
+      "null_median_mass": 0.0577,
+      "pooled_median_mass": 0.9995,
+      "null_mass_p10_p25_p50_p75": [
+        0.0022,
+        0.0077,
+        0.0574,
+        0.9996
+      ],
+      "emp_q05_rate": 0.4531,
+      "emp_q10_rate": 0.5469,
+      "null_q05_rates": [
+        0.0156
+      ],
+      "margin_auc": 0.7795,
+      "wilcoxon_acc_p": 1.118e-08,
+      "elapsed_s": 272.4
+    },
+    "ans_colon_k3": {
+      "k_draws": 3,
+      "own_items": 668,
+      "null_items": 2004,
+      "own_share": 0.5763,
+      "null_share": 0.263,
+      "lead": 0.3134,
+      "strict_own_share": 0.5645,
+      "strict_null_share": 0.2616,
+      "strict_lead": 0.3029,
+      "own_median_mass": 0.9999,
+      "null_median_mass": 0.4545,
+      "pooled_median_mass": 0.9556,
+      "null_mass_p10_p25_p50_p75": [
+        0.0088,
+        0.0309,
+        0.454,
+        0.9974
+      ],
+      "emp_q05_rate": 0.4219,
+      "emp_q10_rate": 0.5,
+      "null_q05_rates": [
+        0.0156,
+        0.0,
+        0.0
+      ],
+      "margin_auc": 0.7799,
+      "wilcoxon_acc_p": 8.773e-10,
+      "elapsed_s": 499.4
+    }
+  },
+  "total_elapsed_s": 818.3
+}

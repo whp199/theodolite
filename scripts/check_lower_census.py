@@ -95,8 +95,26 @@ def test_read_whole_layer_synthetic() -> None:
         assert (res_dir / "L14_whole_summary.json").is_file()
 
 
+def test_encode_four_choice() -> None:
+    class _FakeTok:
+        def encode(self, s: str, add_special_tokens: bool = False) -> list:
+            return [7925, 236787] if s == "Answer:" else [999]
+
+    class _FakeRT:
+        tokenizer = _FakeTok()
+        def compose_prompt(self, pmt: str, system: str = "", chat: bool = True, thinking: bool = False) -> str:
+            return f"SYS:{pmt}"
+        def tokenize_prompt(self, s: str) -> list:
+            return [1, 2, 3]
+
+    rt = _FakeRT()
+    assert lc._encode_four_choice(rt, "hi", "") == [1, 2, 3]
+    assert lc._encode_four_choice(rt, "hi", "Answer:") == [1, 2, 3, 7925, 236787]
+
+
 def main() -> None:
     test_fast_cut_span()
+    test_encode_four_choice()
     test_read_whole_layer_synthetic()
     print("check_lower_census: ALL TESTS PASSED")
 

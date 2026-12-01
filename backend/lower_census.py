@@ -88,8 +88,18 @@ from scripts.lower_layer_polish_pilot import (
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 TRACK_NAME = "natural_firing_4c"
-KIT_VERSION = "nf-1"
+KIT_VERSION = "nf-2"
+DEFAULT_JUDGE_PREFIX = "Answer:"
 MATCH_NAMES = ("phrase", "before", "after", "token", pt.ANYWHERE)
+
+
+def _encode_four_choice(rt: Any, pmt: str, judge_prefix: str = "") -> List[int]:
+    """Encode a 4-choice blind judging prompt, optionally appending a fixed assistant prefix (e.g. 'Answer:')."""
+    base = rt.compose_prompt(pmt, system=FOUR_CHOICE_STRICT_SYSTEM, chat=True, thinking=False)
+    ids = list(rt.tokenize_prompt(base))
+    if judge_prefix:
+        ids.extend(int(x) for x in rt.tokenizer.encode(judge_prefix, add_special_tokens=False))
+    return ids
 
 
 # --------------------------------------------------------------------------- fast RAM-cached face event collection
@@ -266,6 +276,7 @@ def build_layer_plan(
     plan = {
         "track": TRACK_NAME,
         "kit_version": KIT_VERSION,
+        "judge_prefix": DEFAULT_JUDGE_PREFIX,
         "created_at": gp.utc_iso(time.time()),
         "elapsed_s": round(time.time() - t0, 2),
         "layer": int(layer),
@@ -792,6 +803,7 @@ def run_shard_gpu(
 
     # 2. Build & score own 4-choice prefills in RAM
     ts_j = time.time()
+    judge_prefix = str(plan.get("judge_prefix") or "")
     j_prompts: List[List[int]] = []
     j_meta: List[Tuple[int, int, str, bool]] = []  # (loc_i, slot_i, truth, same_tok_all)
     for loc_i, fd in enumerate(faces):
@@ -806,7 +818,7 @@ def run_shard_gpu(
                 tok, marks, windows, ev_w, ev_a, t_quiets[slot_i], int(t_truths[slot_i]), ctx_before,
             )
             pmt = _four_choice_strict_prompt(pat, opts)
-            j_prompts.append(rt.tokenize_prompt(rt.compose_prompt(pmt, system=FOUR_CHOICE_STRICT_SYSTEM, chat=True, thinking=False)))
+            j_prompts.append(_encode_four_choice(rt, pmt, judge_prefix))
             j_meta.append((loc_i, slot_i, tr_lt, same_tok))
 
     scores = score_choice_prefills(rt, lm, j_prompts, abcd_ids, batch_size=prefill_batch, max_batch_tokens=max_prefill_tokens)
@@ -946,6 +958,7 @@ def run_nulls_gpu(
                 done_map[int(rec["idx"])] = rec
 
     todo_indices = [i for i in null_indices if i not in done_map]
+    judge_prefix = str(plan.get("judge_prefix") or "")
     print(f"NULLS L{plan['layer']}: {len(todo_indices)}/{len(null_indices)} deranged faces to score (offset={null_offset})", flush=True)
 
     for c_start in range(0, len(todo_indices), int(chunk_size)):
@@ -966,7 +979,7 @@ def run_nulls_gpu(
                     tok, marks, windows, ev_w, ev_a, t_quiets[slot_i], int(t_truths[slot_i]), ctx_before,
                 )
                 pmt = _four_choice_strict_prompt(oth_pat, opts)
-                prompts.append(rt.tokenize_prompt(rt.compose_prompt(pmt, system=FOUR_CHOICE_STRICT_SYSTEM, chat=True, thinking=False)))
+                prompts.append(_encode_four_choice(rt, pmt, judge_prefix))
                 p_meta.append((f_idx, slot_i, tr_lt, same_tok))
 
         scores = score_choice_prefills(rt, lm, prompts, abcd_ids, batch_size=prefill_batch, max_batch_tokens=max_prefill_tokens)
@@ -1351,7 +1364,8 @@ def read_whole_layer(
     n_ge8 = len(ge8_rows)
     summary = {
         "track": TRACK_NAME,
-        "kit_version": KIT_VERSION,
+        "kit_version": str(plan.get("kit_version") or KIT_VERSION),
+        "judge_prefix": str(plan.get("judge_prefix") or ""),
         "layer": layer,
         "read_at": gp.utc_iso(time.time()),
         "total_neurons": N_tot,

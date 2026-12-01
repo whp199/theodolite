@@ -1,0 +1,21 @@
+NATURAL-FIRING CENSUS BOARD (L0-L29, kit nf-2; separate from L30-L59 Push)
+L0–1 pilot next
+L2 OPEN
+L3–5 pilot next
+L6 pilot next
+L7–9 pilot next
+L10 OPEN
+L11 pilot next
+L12–13 pilot next
+L14 done (home card)
+L15 pilot next
+L16–17 pilot next
+L18 pilot next
+L19 pilot next
+L20 OPEN
+L21–22 pilot next
+L23–28 pilot next
+L29 closed home card NVIDIA GeForce RTX 5090 32 GB
+
+3 open. Guide: https://github.com/whp199/theodolite/blob/main/VOLUNTEERS_LOWER.md
+reply with the CENSUS-NF line nf_census.sh prints

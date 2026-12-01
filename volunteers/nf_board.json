@@ -1,0 +1,136 @@
+{
+ "track": "natural_firing_4c",
+ "kit": "nf-2",
+ "repo": "whp199/theodolite",
+ "issue": null,
+ "push_board_issue": 1,
+ "seen_comments": [],
+ "claims": [],
+ "layers": {
+  "0": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+  },
+  "1": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+  },
+  "2": {
+   "state": "open",
+   "note": "G1 cleared under nf-2 Answer: prefix (pooled_mass=0.956, 1 Dec 2026); early_mid (ctx=60, r=0.5, behind_3ctx)"
+  },
+  "3": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+  },
+  "4": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+  },
+  "5": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+  },
+  "6": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.3, behind_3ctx)"
+  },
+  "7": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+  },
+  "8": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+  },
+  "9": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+  },
+  "10": {
+   "state": "open",
+   "note": "in_use_4c_trial PASS (30 Nov 2026); early_mid (ctx=60, r=0.3, behind_3ctx)"
+  },
+  "11": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.3, behind_3ctx)"
+  },
+  "12": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+  },
+  "13": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+  },
+  "14": {
+   "state": "done",
+   "by": "home card",
+   "card": "NVIDIA GeForce RTX 5090 32 GB",
+   "note": "1 Dec 2026, whole pilot (nf-1, 14.7 h); 6,397 (29.8%) emp_q<=0.05, 7,149 (33.2%) margin_fdp05, audit wilP=8.2e-17"
+  },
+  "15": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+  },
+  "16": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=112, r=0.5, behind_3ctx)"
+  },
+  "17": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=112, r=0.5, behind_3ctx)"
+  },
+  "18": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=112, r=0.3, behind_3ctx)"
+  },
+  "19": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=112, r=0.5, behind_3ctx)"
+  },
+  "20": {
+   "state": "open",
+   "note": "in_use_4c_trial PASS (30 Nov 2026); early_mid (ctx=112, r=0.5, behind_3ctx)"
+  },
+  "21": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=112, r=0.5, behind_3ctx)"
+  },
+  "22": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; early_mid (ctx=112, r=0.5, behind_3ctx)"
+  },
+  "23": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; long_ctx (ctx=160, r=0.5, written_long)"
+  },
+  "24": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; long_ctx (ctx=160, r=0.5, written_long)"
+  },
+  "25": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; long_ctx (ctx=160, r=0.5, written_long)"
+  },
+  "26": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; long_ctx (ctx=160, r=0.5, written_long)"
+  },
+  "27": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; long_ctx (ctx=160, r=0.5, written_long)"
+  },
+  "28": {
+   "state": "waiting",
+   "note": "opens as pilot regimes verify; long_ctx (ctx=160, r=0.5, written_long)"
+  },
+  "29": {
+   "state": "closed",
+   "by": "home card",
+   "card": "NVIDIA GeForce RTX 5090 32 GB",
+   "note": "in_use_4c_trial PASS (30 Nov 2026); home whole-layer pilot (nf-2) running; long_ctx (ctx=160, r=0.5, written_long)"
+  }
+ },
+ "updated_at": "2026-12-01T15:25Z"
+}
