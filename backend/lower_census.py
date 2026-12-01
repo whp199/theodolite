@@ -928,17 +928,22 @@ def run_nulls_gpu(
     prefill_batch: int = 16,
     max_prefill_tokens: int = 6144,
     chunk_size: int = 512,
+    null_start: int = 0,
+    null_end: int = -1,
 ) -> Dict[str, Any]:
-    """Phase 3 (GPU): Score `2,048` deranged same-layer calibration nulls (resumable in chunks)."""
+    """Phase 3 (GPU): Score `2,048` deranged same-layer calibration nulls (resumable & slice-parallelizable)."""
     nulls_path = out_dir / "nulls.jsonl"
     nulls_meta_path = out_dir / "nulls.meta.json"
-    if nulls_path.is_file() and nulls_meta_path.is_file():
+    is_slice = (int(null_start) > 0) or (int(null_end) >= 0)
+    if (not is_slice) and nulls_path.is_file() and nulls_meta_path.is_file():
         return json.loads(nulls_meta_path.read_text(encoding="utf-8"))
 
     t0 = time.time()
     all_rows = load_all_shard_rows(plan, out_dir)
     n_elig = len(all_rows)
     null_indices = [int(i) for i in plan["null_indices"]]
+    n_end_eff = len(null_indices) if int(null_end) < 0 else min(int(null_end), len(null_indices))
+    target_indices = null_indices[int(null_start) : n_end_eff]
     null_offset = int(plan["null_offset"])
     ctx_before = int(plan["config"]["ctx_before"])
     windows = loaded["windows"]
@@ -949,17 +954,28 @@ def run_nulls_gpu(
         for k in ("a", "b", "c", "d")
     }
 
-    # Resume partial chunks if present
-    done_map: Dict[int, Dict[str, Any]] = {}
-    if nulls_path.is_file():
-        for ln in nulls_path.read_text(encoding="utf-8").splitlines():
-            if ln.strip():
-                rec = json.loads(ln)
-                done_map[int(rec["idx"])] = rec
+    parts_dir = out_dir / "nulls_parts"
+    if is_slice:
+        parts_dir.mkdir(parents=True, exist_ok=True)
+        write_path = parts_dir / f"nulls_{int(null_start):04d}_{n_end_eff:04d}.jsonl"
+    else:
+        write_path = nulls_path
 
-    todo_indices = [i for i in null_indices if i not in done_map]
+    # Resume partial chunks (and ingest any completed parallel nulls_parts when finalizing!)
+    done_map: Dict[int, Dict[str, Any]] = {}
+    scan_files: List[Path] = [write_path]
+    if not is_slice and parts_dir.is_dir():
+        scan_files.extend(sorted(parts_dir.glob("nulls_*.jsonl")))
+    for sp in scan_files:
+        if sp.is_file():
+            for ln in sp.read_text(encoding="utf-8").splitlines():
+                if ln.strip():
+                    rec = json.loads(ln)
+                    done_map[int(rec["idx"])] = rec
+
+    todo_indices = [i for i in target_indices if i not in done_map]
     judge_prefix = str(plan.get("judge_prefix") or "")
-    print(f"NULLS L{plan['layer']}: {len(todo_indices)}/{len(null_indices)} deranged faces to score (offset={null_offset})", flush=True)
+    print(f"NULLS L{plan['layer']} [{null_start}:{n_end_eff}]: {len(todo_indices)}/{len(target_indices)} deranged faces to score (offset={null_offset})", flush=True)
 
     for c_start in range(0, len(todo_indices), int(chunk_size)):
         c_idxs = todo_indices[c_start : c_start + int(chunk_size)]
@@ -987,7 +1003,7 @@ def run_nulls_gpu(
         for (f_idx, _, tr_lt, same_tok), sc in zip(p_meta, scores):
             by_f[f_idx].append((tr_lt, same_tok, sc))
 
-        with nulls_path.open("a", encoding="utf-8") as f:
+        with write_path.open("a", encoding="utf-8") as f:
             for f_idx in c_idxs:
                 items = by_f[f_idx]
                 n_it = len(items)
@@ -1015,7 +1031,18 @@ def run_nulls_gpu(
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
         print(f"  nulls chunk {c_start + len(c_idxs)}/{len(todo_indices)} done ({round(time.time() - t0, 1)}s)", flush=True)
 
+    if is_slice:
+        el = round(time.time() - t0, 2)
+        print(f"NULLS SLICE [{null_start}:{n_end_eff}] DONE ({len(target_indices)}f in {el}s) -> {write_path}", flush=True)
+        return {"slice": [int(null_start), n_end_eff], "n_faces": len(target_indices), "elapsed_s": el}
+
     null_rows = [done_map[i] for i in null_indices]
+    # Write clean canonical ordered nulls.jsonl atomically when merged from parts
+    tmp_nulls = out_dir / ".nulls.jsonl.tmp"
+    with tmp_nulls.open("w", encoding="utf-8") as f:
+        for r in null_rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    os.replace(tmp_nulls, nulls_path)
     n_tot = sum(r["n_items"] for r in null_rows)
     oth_share = sum(r["oth_right"] for r in null_rows) / max(n_tot, 1)
     s_tot = sum(r["n_strict"] for r in null_rows)
@@ -1045,10 +1072,16 @@ def run_causality_audit_gpu(
     *,
     gen_batch: int = 12,
     max_gen_tokens: int = 5120,
+    audit_gen_start: int = 0,
+    audit_gen_end: int = -1,
 ) -> Dict[str, Any]:
-    """Phase 4 (GPU): 128-face regime-matched counterfactual causality audit with K=3 other-face nulls."""
+    """Phase 4 (GPU): 128-face regime-matched counterfactual causality audit with K=3 other-face nulls.
+
+    Supports optional parallel `written_long` generation slicing via `audit_gen_start`/`audit_gen_end`.
+    """
     audit_path = out_dir / "audit.json"
-    if audit_path.is_file():
+    is_gen_slice = (int(audit_gen_start) > 0) or (int(audit_gen_end) >= 0)
+    if (not is_gen_slice) and audit_path.is_file():
         return json.loads(audit_path.read_text(encoding="utf-8"))
 
     t0 = time.time()
@@ -1065,6 +1098,27 @@ def run_causality_audit_gpu(
     tok = rt.tokenizer
     o1, o2, o3 = k3_derangement_offsets(n_aud)
     offsets_k3 = (o1, o2, o3)
+
+    from scripts.lower_layer_pattern_pilot import _generate_raw_ids
+    gen_parts_dir = out_dir / "audit_gen_parts"
+    if is_gen_slice:
+        assert cfg["causal_mode"] == "written_long", "audit_gen slicing is for written_long mode"
+        a_end_eff = n_aud if int(audit_gen_end) < 0 else min(int(audit_gen_end), n_aud)
+        gen_parts_dir.mkdir(parents=True, exist_ok=True)
+        part_p = gen_parts_dir / f"part_{int(audit_gen_start):03d}_{a_end_eff:03d}.json"
+        if not part_p.is_file():
+            sl_pats = pats[int(audit_gen_start) : a_end_eff]
+            wl_prompts = [
+                rt.tokenize_prompt(rt.compose_prompt(_written_long_3x3_prompt(pat), system=WRITTEN_LONG_3X3_SYSTEM, chat=True, thinking=False))
+                for pat in sl_pats
+            ]
+            raw_c = _generate_raw_ids(rt, lm, wl_prompts, batch_size=max(4, gen_batch // 2), max_new=620, max_batch_tokens=max_gen_tokens)
+            c_outs = [tok.decode(ids, skip_special_tokens=True).strip() for ids in raw_c]
+            part_obj = {"start": int(audit_gen_start), "end": a_end_eff, "c_outs": c_outs, "elapsed_s": round(time.time() - t0, 2)}
+            assert_no_forbidden_keys(part_obj)
+            part_p.write_text(json.dumps(part_obj, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"AUDIT GEN SLICE [{audit_gen_start}:{a_end_eff}] DONE -> {part_p} ({round(time.time() - t0, 1)}s)", flush=True)
+        return {"slice": [int(audit_gen_start), a_end_eff]}
 
     # Check own_holds at ctx_before
     oh_seqs, oh_tgts, oh_fidx = [], [], []
@@ -1085,7 +1139,6 @@ def run_causality_audit_gpu(
     own_holds_ge_minrel = round(float(np.mean([sum(1 for v in hs if v >= min_rel) >= 2 for hs in own_holds_by_f])), 4)
     own_holds_mean = round(float(np.mean([v for hs in own_holds_by_f for v in hs])), 4)
 
-    from scripts.lower_layer_pattern_pilot import _generate_raw_ids
     if cfg["causal_mode"] == "behind_3ctx":
         beh_items, beh_prompts = [], []
         for loc_i, (fd, pat) in enumerate(zip(faces, pats)):
@@ -1137,12 +1190,24 @@ def run_causality_audit_gpu(
             else:
                 c_recs[loc_i][kind].append({"text": es, "rel": rel_v})
     else:
-        wl_prompts = [
-            rt.tokenize_prompt(rt.compose_prompt(_written_long_3x3_prompt(pat), system=WRITTEN_LONG_3X3_SYSTEM, chat=True, thinking=False))
-            for pat in pats
-        ]
-        raw_c = _generate_raw_ids(rt, lm, wl_prompts, batch_size=max(4, gen_batch // 2), max_new=620, max_batch_tokens=max_gen_tokens)
-        c_outs = [tok.decode(ids, skip_special_tokens=True).strip() for ids in raw_c]
+        cached_outs: List[Optional[str]] = [None] * n_aud
+        if gen_parts_dir.is_dir():
+            for pp in sorted(gen_parts_dir.glob("part_*.json")):
+                po = json.loads(pp.read_text(encoding="utf-8"))
+                for off_i, txt in enumerate(po.get("c_outs") or []):
+                    pos = int(po["start"]) + off_i
+                    if 0 <= pos < n_aud:
+                        cached_outs[pos] = txt
+        if all(x is not None for x in cached_outs):
+            c_outs = [str(x) for x in cached_outs]
+            print(f"AUDIT L{layer}: loaded all {n_aud} pre-generated written_long parts from {gen_parts_dir}", flush=True)
+        else:
+            wl_prompts = [
+                rt.tokenize_prompt(rt.compose_prompt(_written_long_3x3_prompt(pat), system=WRITTEN_LONG_3X3_SYSTEM, chat=True, thinking=False))
+                for pat in pats
+            ]
+            raw_c = _generate_raw_ids(rt, lm, wl_prompts, batch_size=max(4, gen_batch // 2), max_new=620, max_batch_tokens=max_gen_tokens)
+            c_outs = [tok.decode(ids, skip_special_tokens=True).strip() for ids in raw_c]
         c_parsed = [_parse_tagged_items(txt, limit=3) for txt in c_outs]
         c_seqs, c_tgts, c_meta = [], [], []
         for loc_i, (fd, (f_strs, q_strs)) in enumerate(zip(faces, c_parsed)):

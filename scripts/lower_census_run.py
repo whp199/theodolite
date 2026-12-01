@@ -41,6 +41,10 @@ def main() -> None:
     ap.add_argument("--shard-size", type=int, default=512)
     ap.add_argument("--shard-start", type=int, default=0)
     ap.add_argument("--shard-end", type=int, default=-1, help="Exclusive shard end (-1 = all shards)")
+    ap.add_argument("--null-start", type=int, default=0, help="Optional slice start inside plan.null_indices")
+    ap.add_argument("--null-end", type=int, default=-1, help="Optional slice end inside plan.null_indices (-1 = all)")
+    ap.add_argument("--audit-gen-start", type=int, default=0, help="Optional written_long generation slice start")
+    ap.add_argument("--audit-gen-end", type=int, default=-1, help="Optional written_long generation slice end (-1 = full audit)")
     ap.add_argument("--n-nulls", type=int, default=2048)
     ap.add_argument("--n-audit", type=int, default=128)
     ap.add_argument("--max-faces", type=int, default=None, help="Optional cap for tiny dry runs")
@@ -60,8 +64,22 @@ def main() -> None:
         out_dir = REPO_ROOT / out_dir
     results_dir = Path(args.results_dir) if Path(args.results_dir).is_absolute() else REPO_ROOT / args.results_dir
 
-    need_passages = args.phase in ("all", "plan", "scan", "shards", "nulls", "audit")
-    loaded = load_passages_and_doc_halves(ai.atlas_dir()) if need_passages else None
+    need_full_passages = args.phase in ("all", "plan", "scan")
+    need_lite_passages = args.phase in ("shards", "nulls", "audit")
+    if need_full_passages:
+        loaded = load_passages_and_doc_halves(ai.atlas_dir())
+    elif need_lite_passages:
+        idx_dir = ai.atlas_dir() / "index"
+        if (idx_dir / "passages.d" / "pos_win.npy").is_file():
+            loaded = load_passages_and_doc_halves(ai.atlas_dir())
+        else:
+            import numpy as np
+            win_arr = np.load(idx_dir / "passages.d" / "windows.npy", mmap_mode="r")
+            vocab_list = json.loads((idx_dir / "vocab.json").read_text(encoding="utf-8"))["vocab"]
+            bos_id = int(win_arr[0, 0]) if win_arr.shape[0] > 0 and win_arr[0, 0] >= 0 else 2
+            loaded = {"windows": win_arr, "vocab": vocab_list, "bos_id": bos_id}
+    else:
+        loaded = None
 
     if args.phase in ("all", "plan"):
         plan = lc.build_layer_plan(
@@ -109,12 +127,14 @@ def main() -> None:
         lc.run_nulls_gpu(
             rt, lm, plan, quiets_obj, loaded, out_dir,
             prefill_batch=int(args.prefill_batch), max_prefill_tokens=int(args.max_prefill_tokens),
+            null_start=int(args.null_start), null_end=int(args.null_end),
         )
 
     if args.phase in ("all", "audit"):
         lc.run_causality_audit_gpu(
             rt, lm, plan, loaded, out_dir,
             gen_batch=max(8, int(args.gen_batch) - 4), max_gen_tokens=int(args.max_gen_tokens),
+            audit_gen_start=int(args.audit_gen_start), audit_gen_end=int(args.audit_gen_end),
         )
 
     if args.phase in ("all", "read"):

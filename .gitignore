@@ -48,6 +48,7 @@ experiments/results/R3_03_merged/
 
 # local env / agent config
 .env
+runpod_key
 .claude/settings.local.json
 
 # patch leftovers
