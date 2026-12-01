@@ -119,7 +119,12 @@
   7251577224,
   7251631234,
   7259735158,
-  7259768951
+  7259768951,
+  7293355914,
+  7293676862,
+  7311633974,
+  7311749902,
+  7312303712
  ],
  "claims": [
   {
@@ -1510,7 +1515,7 @@
    "kit": "8",
    "via": "github",
    "at": "2026-11-29T05:59Z",
-   "state": "running",
+   "state": "accepted",
    "events": [
     {
      "at": "2026-11-29T05:59Z",
@@ -1529,12 +1534,41 @@
      "via": "github",
      "what": "claim=baeee3e1 done=21% eta=2026-11-30T07:30Z",
      "verb": "PROGRESS"
+    },
+    {
+     "at": "2026-12-01T12:46Z",
+     "what": "lapsed (held until 2026-12-01T07:30Z)"
+    },
+    {
+     "at": "2026-12-01T14:34Z",
+     "what": "set submitted: submitted 5h past grace after node downtime"
+    },
+    {
+     "at": "2026-12-01T14:36Z",
+     "what": "set rejected: the run was continued on other runtimes (device moved)"
+    },
+    {
+     "at": "2026-12-01T15:02Z",
+     "what": "set checking: owner MIG 4g.96gb waiver; spot-check next"
+    },
+    {
+     "at": "2026-12-01T15:11Z",
+     "what": "set checking: spot-checked: its own card class (NVIDIA RTX PRO 6000 Blackwell Server Edition), within the kit's rules; accept next"
+    },
+    {
+     "at": "2026-12-01T15:14Z",
+     "what": "set accepted: own bits (NVIDIA RTX PRO 6000 Blackwell Server Edition), spot-checked"
+    },
+    {
+     "at": "2026-12-01T15:14Z",
+     "what": "set accepted: own bits (RTX PRO 6000; MIG 4g.96gb waiver), spot-checked"
     }
    ],
    "started_at": "2026-11-29T06:04Z",
    "bits": "own",
    "done": "21%",
-   "eta": "2026-11-30T07:30Z"
+   "eta": "2026-11-30T07:30Z",
+   "note": "own bits (RTX PRO 6000; MIG 4g.96gb waiver), spot-checked"
   },
   {
    "code": "50bda794",
@@ -1544,15 +1578,72 @@
    "kit": "8",
    "via": "github",
    "at": "2026-11-29T17:32Z",
-   "state": "reserved",
+   "state": "accepted",
    "events": [
     {
      "at": "2026-11-29T17:32Z",
      "via": "github",
      "what": "claim=50bda794 card=NVIDIA GeForce RTX 5090 32 GB name=anon kit=8",
      "verb": "RESERVE"
+    },
+    {
+     "at": "2026-11-30T22:06Z",
+     "via": "github",
+     "what": "claim=50bda794 sha256=f6c00765e3bc7170 size=899MB link=https://github.com/Zlorthishen/theodolite/releases/download/L58-match_things-50bda794/L58-match_things-50bda794.tar",
+     "verb": "DONE"
+    },
+    {
+     "at": "2026-12-01T14:35Z",
+     "what": "set checking: on paper whole; home bits; spot-check next"
+    },
+    {
+     "at": "2026-12-01T14:44Z",
+     "what": "set checking: spot-checked: bit for bit on the spot chunks; accept next"
+    },
+    {
+     "at": "2026-12-01T14:47Z",
+     "what": "set accepted: home bits (NVIDIA GeForce RTX 5090), spot-checked"
     }
-   ]
+   ],
+   "submitted_at": "2026-11-30T22:06Z",
+   "bundle_sha256": "f6c00765e3bc7170",
+   "size": "899MB",
+   "link": "https://github.com/Zlorthishen/theodolite/releases/download/L58-match_things-50bda794/L58-match_things-50bda794.tar",
+   "note": "home bits (NVIDIA GeForce RTX 5090), spot-checked"
+  },
+  {
+   "code": "a7672166",
+   "layer": 57,
+   "name": "anon",
+   "card": "NVIDIA RTX PRO 6000 Blackwell Server Edition 96 GB",
+   "kit": "8",
+   "via": "github",
+   "at": "2026-12-01T12:51Z",
+   "state": "running",
+   "events": [
+    {
+     "at": "2026-12-01T12:51Z",
+     "via": "github",
+     "what": "claim=a7672166 card=NVIDIA RTX PRO 6000 Blackwell Server Edition 96 GB name=anon kit=8",
+     "verb": "RESERVE"
+    },
+    {
+     "at": "2026-12-01T13:14Z",
+     "via": "github",
+     "what": "claim=a7672166 bits=own card=NVIDIA RTX PRO 6000 Blackwell Server Edition 96 GB",
+     "verb": "START"
+    },
+    {
+     "at": "2026-12-01T13:14Z",
+     "via": "github",
+     "what": "claim=a7672166 done=0% eta=2026-12-02T17:47Z",
+     "verb": "PROGRESS"
+    }
+   ],
+   "started_at": "2026-12-01T13:14Z",
+   "bits": "own",
+   "done": "0%",
+   "eta": "2026-12-02T17:47Z"
   }
  ],
  "layers": {
@@ -1833,16 +1924,20 @@
    "note": "own bits (NVIDIA RTX PRO 6000 Blackwell Server Edition), spot-checked"
   },
   "56": {
-   "state": "open",
-   "note": "match_things; dual-control U2 rollout passed, 27 Nov 2026; twice the answers, about 30 h on a 5090"
+   "state": "done",
+   "by": "anon baeee3e1",
+   "card": "NVIDIA RTX PRO 6000 Blackwell Server Edition 96 GB",
+   "note": "own bits (RTX PRO 6000; MIG 4g.96gb waiver), spot-checked"
   },
   "57": {
    "state": "open",
    "note": "match_things; dual-control U2 rollout passed, 27 Nov 2026; twice the answers, about 30 h on a 5090"
   },
   "58": {
-   "state": "open",
-   "note": "match_things; dual-control U2 rollout passed, 27 Nov 2026; twice the answers, about 30 h on a 5090"
+   "state": "done",
+   "by": "anon 50bda794",
+   "card": "NVIDIA GeForce RTX 5090 32 GB",
+   "note": "home bits (NVIDIA GeForce RTX 5090), spot-checked"
   },
   "59": {
    "state": "done",
@@ -1851,5 +1946,5 @@
    "note": "28-29 Nov 2026, home bits, spot-checked; read whole with home columns, passed its trial's one track (2,633/21,504)"
   }
  },
- "updated_at": "2026-11-29T23:47Z"
+ "updated_at": "2026-12-01T15:14Z"
 }
