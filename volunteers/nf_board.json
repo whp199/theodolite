@@ -37,56 +37,56 @@
  ],
  "layers": {
   "0": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+   "state": "open",
+   "note": "regime verified by whole L2+L14 pilots (nf-2); early_mid (ctx=60, r=0.5, behind_3ctx)"
   },
   "1": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+   "state": "open",
+   "note": "regime verified by whole L2+L14 pilots (nf-2); early_mid (ctx=60, r=0.5, behind_3ctx)"
   },
   "2": {
-   "state": "closed",
+   "state": "done",
    "by": "owner (RunPod)",
    "card": "NVIDIA RTX PRO 6000 96 GB",
-   "note": "whole-layer pilot (nf-2) running on RunPod; early_mid (ctx=60, r=0.5, behind_3ctx)"
+   "note": "2 Dec 2026, whole pilot (nf-2); 8,608 (40.0%) emp_q<=0.05, 9,198 (42.8%) mFDP05, nullQ05=0.05%, audit wilP=7.4e-19"
   },
   "3": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+   "state": "open",
+   "note": "regime verified by whole L2+L14 pilots (nf-2); early_mid (ctx=60, r=0.5, behind_3ctx)"
   },
   "4": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+   "state": "open",
+   "note": "regime verified by whole L2+L14 pilots (nf-2); early_mid (ctx=60, r=0.5, behind_3ctx)"
   },
   "5": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+   "state": "open",
+   "note": "regime verified by whole L2+L14 pilots (nf-2); early_mid (ctx=60, r=0.5, behind_3ctx)"
   },
   "6": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.3, behind_3ctx)"
+   "state": "open",
+   "note": "regime verified by whole L10 pilot (nf-2); early_mid (ctx=60, r=0.3, behind_3ctx)"
   },
   "7": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+   "state": "open",
+   "note": "regime verified by whole L2+L14 pilots (nf-2); early_mid (ctx=60, r=0.5, behind_3ctx)"
   },
   "8": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+   "state": "open",
+   "note": "regime verified by whole L2+L14 pilots (nf-2); early_mid (ctx=60, r=0.5, behind_3ctx)"
   },
   "9": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.5, behind_3ctx)"
+   "state": "open",
+   "note": "regime verified by whole L2+L14 pilots (nf-2); early_mid (ctx=60, r=0.5, behind_3ctx)"
   },
   "10": {
-   "state": "closed",
+   "state": "done",
    "by": "owner (RunPod)",
    "card": "NVIDIA RTX PRO 6000 96 GB",
-   "note": "whole-layer pilot (nf-2) running on RunPod; early_mid (ctx=60, r=0.3, behind_3ctx)"
+   "note": "2 Dec 2026, whole pilot (nf-2, r=0.3); 4,030 (18.7%) emp_q<=0.05, 3,899 (18.1%) mFDP05, nullQ05=0.29%, audit wilP=9.2e-17"
   },
   "11": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; early_mid (ctx=60, r=0.3, behind_3ctx)"
+   "state": "open",
+   "note": "regime verified by whole L10 pilot (nf-2); early_mid (ctx=60, r=0.3, behind_3ctx)"
   },
   "12": {
    "state": "open",
@@ -107,50 +107,50 @@
    "note": "regime verified by whole L14 pilot; early_mid (ctx=60, r=0.5, behind_3ctx)"
   },
   "16": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; early_mid (ctx=112, r=0.5, behind_3ctx)"
+   "state": "open",
+   "note": "regime verified by whole L20 pilot (nf-2); early_mid (ctx=112, behind_3ctx)"
   },
   "17": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; early_mid (ctx=112, r=0.5, behind_3ctx)"
+   "state": "open",
+   "note": "regime verified by whole L20 pilot (nf-2); early_mid (ctx=112, behind_3ctx)"
   },
   "18": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; early_mid (ctx=112, r=0.3, behind_3ctx)"
+   "state": "open",
+   "note": "regime verified by whole L20 pilot (nf-2); early_mid (ctx=112, behind_3ctx)"
   },
   "19": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; early_mid (ctx=112, r=0.5, behind_3ctx)"
+   "state": "open",
+   "note": "regime verified by whole L20 pilot (nf-2); early_mid (ctx=112, behind_3ctx)"
   },
   "20": {
-   "state": "closed",
+   "state": "done",
    "by": "owner (RunPod)",
    "card": "NVIDIA RTX PRO 6000 96 GB",
-   "note": "whole-layer pilot (nf-2) running on RunPod; early_mid (ctx=112, r=0.5, behind_3ctx)"
+   "note": "2 Dec 2026, whole pilot (nf-2, ctx=112); 6,004 (27.9%) emp_q<=0.05, 6,047 (28.1%) mFDP05, nullQ05=0.91%, audit wilP=2.1e-16"
   },
   "21": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; early_mid (ctx=112, r=0.5, behind_3ctx)"
+   "state": "open",
+   "note": "regime verified by whole L20 pilot (nf-2); early_mid (ctx=112, behind_3ctx)"
   },
   "22": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; early_mid (ctx=112, r=0.5, behind_3ctx)"
+   "state": "open",
+   "note": "regime verified by whole L20 pilot (nf-2); early_mid (ctx=112, behind_3ctx)"
   },
   "23": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; long_ctx (ctx=160, r=0.5, written_long)"
+   "state": "open",
+   "note": "regime verified by whole L29 pilot (nf-2); long_ctx (ctx=160, r=0.5, written_long)"
   },
   "24": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; long_ctx (ctx=160, r=0.5, written_long)"
+   "state": "open",
+   "note": "regime verified by whole L29 pilot (nf-2); long_ctx (ctx=160, r=0.5, written_long)"
   },
   "25": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; long_ctx (ctx=160, r=0.5, written_long)"
+   "state": "open",
+   "note": "regime verified by whole L29 pilot (nf-2); long_ctx (ctx=160, r=0.5, written_long)"
   },
   "26": {
-   "state": "waiting",
-   "note": "opens as pilot regimes verify; long_ctx (ctx=160, r=0.5, written_long)"
+   "state": "open",
+   "note": "regime verified by whole L29 pilot (nf-2); long_ctx (ctx=160, r=0.5, written_long)"
   },
   "27": {
    "state": "open",
@@ -167,5 +167,5 @@
    "note": "2 Dec 2026, whole pilot (nf-2, 3.15h wall/16.3 GPU-h); 2,221 (10.3%) emp_q<=0.05, 2,134 (9.9%) mFDP05, nullQ05=0.05%, audit wilP=5.4e-10"
   }
  },
- "updated_at": "2026-12-02T04:49Z"
+ "updated_at": "2026-12-02T07:32Z"
 }
