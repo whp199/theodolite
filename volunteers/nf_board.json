@@ -4,8 +4,37 @@
  "repo": "whp199/theodolite",
  "issue": 13,
  "push_board_issue": 1,
- "seen_comments": [],
- "claims": [],
+ "seen_comments": [
+  7333481865
+ ],
+ "claims": [
+  {
+   "code": "dbf18203",
+   "layer": 13,
+   "name": "anon",
+   "card": "NVIDIA GeForce RTX 5090 32 GB",
+   "kit": "nf-2",
+   "via": "github",
+   "at": "2026-12-02T03:03Z",
+   "state": "running",
+   "events": [
+    {
+     "at": "2026-12-02T03:03Z",
+     "via": "github",
+     "what": "claim=dbf18203 card=NVIDIA GeForce RTX 5090 32 GB name=anon kit=nf-2",
+     "verb": "RESERVE"
+    },
+    {
+     "at": "2026-12-02T03:03Z",
+     "via": "github",
+     "what": "claim=dbf18203 card=NVIDIA GeForce RTX 5090 32 GB",
+     "verb": "START"
+    }
+   ],
+   "started_at": "2026-12-02T03:03Z",
+   "bits": ""
+  }
+ ],
  "layers": {
   "0": {
    "state": "waiting",
@@ -138,5 +167,5 @@
    "note": "2 Dec 2026, whole pilot (nf-2, 3.15h wall/16.3 GPU-h); 2,221 (10.3%) emp_q<=0.05, 2,134 (9.9%) mFDP05, nullQ05=0.05%, audit wilP=5.4e-10"
   }
  },
- "updated_at": "2026-12-02T01:54Z"
+ "updated_at": "2026-12-02T04:49Z"
 }

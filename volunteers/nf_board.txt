@@ -7,7 +7,7 @@ L7–9 pilot next
 L10 closed owner (RunPod) NVIDIA RTX PRO 6000 96 GB
 L11 pilot next
 L12 OPEN
-L13 OPEN
+L13 running anon dbf18203 NVIDIA GeForce RTX 5090 32 GB ?
 L14 done (home card)
 L15 OPEN
 L16–17 pilot next
@@ -20,5 +20,5 @@ L27 OPEN
 L28 OPEN
 L29 done (owner (RunPod))
 
-5 open. Guide: https://github.com/whp199/theodolite/blob/main/VOLUNTEERS_LOWER.md
+4 open. Guide: https://github.com/whp199/theodolite/blob/main/VOLUNTEERS_LOWER.md
 reply with the CENSUS-NF line nf_census.sh prints
