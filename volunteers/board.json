@@ -1438,6 +1438,14 @@
     {
      "at": "2026-11-29T18:06Z",
      "what": "set accepted: own bits (NVIDIA RTX PRO 6000 Blackwell Server Edition), spot-checked"
+    },
+    {
+     "at": "2026-12-02T01:39Z",
+     "what": "set accepted: 29 Nov 2026, own bits (RTX PRO 6000), spot-checked; read whole with PRO 6000 columns, passed both tracks (2A 2,199; 2B 4,333)"
+    },
+    {
+     "at": "2026-12-02T01:39Z",
+     "what": "set accepted: 29 Nov 2026, own bits, spot-checked; read whole with PRO 6000 cols, passed both tracks (2A 2,199; 2B 4,333)"
     }
    ],
    "started_at": "2026-11-28T03:34Z",
@@ -1448,7 +1456,7 @@
    "bundle_sha256": "3cb4a2d319784ddb",
    "size": "946MB",
    "link": "https://github.com/Asynonymous/theodolite/releases/download/L55-match_things-22d92e2e/L55-match_things-22d92e2e.tar",
-   "note": "own bits (NVIDIA RTX PRO 6000 Blackwell Server Edition), spot-checked"
+   "note": "29 Nov 2026, own bits, spot-checked; read whole with PRO 6000 cols, passed both tracks (2A 2,199; 2B 4,333)"
   },
   {
    "code": "cee4f84c",
@@ -1562,13 +1570,21 @@
     {
      "at": "2026-12-01T15:14Z",
      "what": "set accepted: own bits (RTX PRO 6000; MIG 4g.96gb waiver), spot-checked"
+    },
+    {
+     "at": "2026-12-02T01:39Z",
+     "what": "set accepted: 30 Nov-1 Dec 2026, own bits (MIG 4g.96gb waiver), spot-checked; read whole with PRO 6000 columns, passed both tracks (2A 2,768; 2B 5,768)"
+    },
+    {
+     "at": "2026-12-02T01:39Z",
+     "what": "set accepted: 30 Nov-1 Dec 2026, own bits (MIG waiver), spot-checked; read whole with PRO 6000 cols, passed 2A 2,768; 2B 5,768"
     }
    ],
    "started_at": "2026-11-29T06:04Z",
    "bits": "own",
    "done": "21%",
    "eta": "2026-11-30T07:30Z",
-   "note": "own bits (RTX PRO 6000; MIG 4g.96gb waiver), spot-checked"
+   "note": "30 Nov-1 Dec 2026, own bits (MIG waiver), spot-checked; read whole with PRO 6000 cols, passed 2A 2,768; 2B 5,768"
   },
   {
    "code": "50bda794",
@@ -1921,13 +1937,13 @@
    "state": "done",
    "by": "anon 22d92e2e",
    "card": "NVIDIA RTX PRO 6000 Blackwell Server Edition 96 GB",
-   "note": "own bits (NVIDIA RTX PRO 6000 Blackwell Server Edition), spot-checked"
+   "note": "29 Nov 2026, own bits, spot-checked; read whole with PRO 6000 cols, passed both tracks (2A 2,199; 2B 4,333)"
   },
   "56": {
    "state": "done",
    "by": "anon baeee3e1",
    "card": "NVIDIA RTX PRO 6000 Blackwell Server Edition 96 GB",
-   "note": "own bits (RTX PRO 6000; MIG 4g.96gb waiver), spot-checked"
+   "note": "30 Nov-1 Dec 2026, own bits (MIG waiver), spot-checked; read whole with PRO 6000 cols, passed 2A 2,768; 2B 5,768"
   },
   "57": {
    "state": "open",
@@ -1946,5 +1962,5 @@
    "note": "28-29 Nov 2026, home bits, spot-checked; read whole with home columns, passed its trial's one track (2,633/21,504)"
   }
  },
- "updated_at": "2026-12-01T15:14Z"
+ "updated_at": "2026-12-02T01:39Z"
 }

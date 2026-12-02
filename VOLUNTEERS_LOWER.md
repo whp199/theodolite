@@ -2,8 +2,8 @@
 
 Theodolite runs **two explicitly separate censuses** of Gemma-4-31B-it (`google/gemma-4-31B-it-qat-w4a16-ct`):
 
-1. **Upper Half (`L30–L59`) — Output-Side Push Census** ([`VOLUNTEERS.md`](VOLUNTEERS.md), [`volunteers/BOARD.md`](volunteers/BOARD.md)): *"What does pushing this neuron write?"* Uses `scripts/volunteer/census.sh` and `CENSUS ...` lines.
-2. **Lower Half (`L0–L29`) — Input-Side Natural-Firing Census** (this guide, [`volunteers/NF_BOARD.md`](volunteers/NF_BOARD.md)): *"When does this neuron fire on unseen natural text?"* Uses `scripts/volunteer/nf_census.sh` and `CENSUS-NF ...` lines.
+1. **Upper Half (`L30–L59`) — Output-Side Push Census** ([`VOLUNTEERS.md`](VOLUNTEERS.md), [`volunteers/BOARD.md`](volunteers/BOARD.md), [Issue #1](https://github.com/whp199/theodolite/issues/1)): *"What does pushing this neuron write?"* Uses `scripts/volunteer/census.sh` and `CENSUS ...` lines.
+2. **Lower Half (`L0–L29`) — Input-Side Natural-Firing Census** (this guide, [`volunteers/NF_BOARD.md`](volunteers/NF_BOARD.md), [Issue #13](https://github.com/whp199/theodolite/issues/13)): *"When does this neuron fire on unseen natural text?"* Uses `scripts/volunteer/nf_census.sh` and `CENSUS-NF ...` lines.
 
 Why a separate method for `L0–L29`? In the lower half of the network, single-neuron output pushes wash out before reaching the logits ([`experiments/results/census_layer_gap/ANSWER.md`](experiments/results/census_layer_gap/ANSWER.md)). Instead, `natural_firing_4c` works 100% locally with zero external APIs:
 1. **Plan & Single-Pass Vectorized Corpus Scan (`~7 min` total for all `21,504` neurons):** Splits each eligible neuron's natural firing events by document half (`doc_h0` fit vs. `doc_h1` held-out test) and GPU-verifies `< 0.25×` quiet near-miss distractors (preferring the exact same token).
@@ -11,7 +11,9 @@ Why a separate method for `L0–L29`? In the lower half of the network, single-n
 3. **Deranged-Null Calibration (`2,048` controls, `~55 min`):** Scores `2,048` mismatched same-layer descriptions on held-out slots to measure empirical chance (`p0_emp`) and non-parametric `5%` FDP thresholds.
 4. **Counterfactual Causality Audit (`128` random faces, `~5–45 min`):** Generates synthetic minimal-pair `FIRE` vs. `QUIET` continuations (`behind_3ctx` on `L0–L22`, `written_long` on `L23–L29`) and measures real forward-pass activation lift on the target neuron.
 
-On the first whole-layer pilot (**Layer 14**, [`experiments/results/lower_whole_pilot/RESULT.md`](experiments/results/lower_whole_pilot/RESULT.md)), the full `21,504`-neuron run completed in **`14.70` RTX 5090 GPU-hours** (`peak VRAM 23.1 GiB`) and validated **`6,397` neurons (`29.8%` of the whole layer)** at `emp_q <= 0.05` and **`7,149` neurons (`33.2%`)** at `margin_fdp05` (`0.84%` null rate; `Wilcoxon p = 8.17e-17` on the 128-face counterfactual causality audit).
+On the first two whole-layer pilots:
+- **Layer 14** (`early_mid`, `nf-1`, [`experiments/results/lower_whole_pilot/RESULT.md`](experiments/results/lower_whole_pilot/RESULT.md)): completed in **`14.70` RTX 5090 GPU-hours** (`peak VRAM 23.1 GiB`) and validated **`6,397` neurons (`29.8%` of the whole layer)** at `emp_q <= 0.05` and **`7,149` neurons (`33.2%`)** at `margin_fdp05` (`0.84%` null rate; `Wilcoxon p = 8.17e-17` on the 128-face counterfactual causality audit).
+- **Layer 29** (`long_ctx`, `nf-2`, [`experiments/results/lower_whole_pilot/L29_RESULT.md`](experiments/results/lower_whole_pilot/L29_RESULT.md)): validated **`2,221` neurons (`10.3%` of the whole layer)** at `emp_q <= 0.05` and **`2,134` (`9.9%`)** at `margin_fdp05`, with `nf-2`'s forced `Answer:` prefix eliminating deranged-null hesitation (`null_median_mass = 0.9987`, **`null_q05_rate = 0.05%`**; `Wilcoxon p = 5.44e-10` on the 128-face `written_long` audit).
 
 ---
 
@@ -39,9 +41,9 @@ On the first whole-layer pilot (**Layer 14**, [`experiments/results/lower_whole_
 # 1. Check GPU, free VRAM, CUDA, disk, and tools
 scripts/volunteer/nf_census.sh check
 
-# 2. Pick an OPEN layer on volunteers/NF_BOARD.md and reserve it
-scripts/volunteer/nf_census.sh reserve 20 --name yourname
-# Post the printed `CENSUS-NF RESERVE ...` line on the board issue.
+# 2. Pick an OPEN layer on volunteers/NF_BOARD.md (or Issue #13) and reserve it
+scripts/volunteer/nf_census.sh reserve 12 --name yourname
+# Post the printed `CENSUS-NF RESERVE ...` line on https://github.com/whp199/theodolite/issues/13.
 
 # 3. Set up (reuses ~/theodolite-census venv & Gemma-4 checkpoint if present)
 scripts/volunteer/nf_census.sh setup

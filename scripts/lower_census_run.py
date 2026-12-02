@@ -64,8 +64,8 @@ def main() -> None:
         out_dir = REPO_ROOT / out_dir
     results_dir = Path(args.results_dir) if Path(args.results_dir).is_absolute() else REPO_ROOT / args.results_dir
 
-    need_full_passages = args.phase in ("all", "plan", "scan")
-    need_lite_passages = args.phase in ("shards", "nulls", "audit")
+    need_full_passages = args.phase in ("all", "plan")
+    need_lite_passages = args.phase in ("scan", "shards", "nulls", "audit")
     if need_full_passages:
         loaded = load_passages_and_doc_halves(ai.atlas_dir())
     elif need_lite_passages:
@@ -74,10 +74,16 @@ def main() -> None:
             loaded = load_passages_and_doc_halves(ai.atlas_dir())
         else:
             import numpy as np
+            from scripts import in_use_common as ic_mod
             win_arr = np.load(idx_dir / "passages.d" / "windows.npy", mmap_mode="r")
             vocab_list = json.loads((idx_dir / "vocab.json").read_text(encoding="utf-8"))["vocab"]
             bos_id = int(win_arr[0, 0]) if win_arr.shape[0] > 0 and win_arr[0, 0] >= 0 else 2
-            loaded = {"windows": win_arr, "vocab": vocab_list, "bos_id": bos_id}
+            loaded = {"windows": win_arr, "vocab": vocab_list, "bos_id": bos_id, "eos_id": 1}
+            if args.phase == "scan":
+                doc_id, half_id, n_docs = ic_mod.ic.build_doc_halves(np.asarray(win_arr), eos_id=1, seed=20261124)
+                loaded["doc_id"] = doc_id
+                loaded["half_id"] = half_id
+                loaded["n_docs"] = int(n_docs)
     else:
         loaded = None
 
