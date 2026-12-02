@@ -15,7 +15,7 @@ L19 pilot next
 L20 OPEN
 L21–22 pilot next
 L23–28 pilot next
-L29 closed home card NVIDIA GeForce RTX 5090 32 GB
+L29 done (owner (RunPod))
 
 3 open. Guide: https://github.com/whp199/theodolite/blob/main/VOLUNTEERS_LOWER.md
 reply with the CENSUS-NF line nf_census.sh prints

@@ -1,0 +1,1197 @@
+{
+ "layer": 55,
+ "reader": "u2_whole_read (registered 29 November 2026)",
+ "dry": false,
+ "hash_randomization": 0,
+ "main_run": "L55-match_things.jsonl",
+ "extra_run": "L55-match_things-whole-cols.jsonl",
+ "main_controls": "isotropic",
+ "extra_controls": "columns",
+ "runtime_main": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "runtime_extra": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "code_sha256": {
+  "scripts/u2_whole_read.py": "6dafcc58f71ff1471e87436187fc3214f765b751664c6e74d1486a85888a084a",
+  "scripts/u2_rollout_read.py": "4c1f086bbfcfa68046025aa364dc1e671f86cb27982e9850d299f0262c1f1e60",
+  "backend/census_fdr.py": "0dd1a53f2363b61dd2e4d3faf1a4ed7a7fc80fd92443f3b4d2afa84e143639d0"
+ },
+ "prereg": {
+  "git_head": "e7bdf3c5e902c149b12d11aeb5ef761086ad32e2",
+  "repo_commit": "2dcab1370804b0b69bd63acf4a66cf9bb9b7bad7",
+  "prereg_at": "2026-11-29T19:20:13Z",
+  "prereg_sha256": "19632776a1cd72a32859a3c657329b1730bef0d661226b9f0bca1990bedd68dc"
+ },
+ "elapsed_s": 677.34,
+ "join_rows": 1130508,
+ "neurons": 21504,
+ "bars": {
+  "dual05_n3": 1721,
+  "boot_p10": 1053,
+  "c4_fit_named": 842,
+  "ww_dual": 2151
+ },
+ "pass_track_2a": true,
+ "pass_track_2b": true,
+ "pass_either": true,
+ "tracks_passed_at_trial": [
+  "2a",
+  "2b"
+ ],
+ "pass_whole": true,
+ "reported": {
+  "trial_sample_neurons": 1022,
+  "2a_named_in_trial_sample": 110,
+  "2a_named_in_the_rest": 2089,
+  "2a_share_in_the_rest": 0.102,
+  "2b_named_in_trial_sample": 192,
+  "2b_named_in_the_rest": 4141,
+  "2b_share_in_the_rest": 0.2022
+ },
+ "track_2a_u2_tdec": {
+  "pass": true,
+  "gates": {
+   "G_Yield": true,
+   "G_CrossPool": true,
+   "G_C4": true,
+   "G_Sanity": true
+  },
+  "dual05_n3_count": 2199,
+  "dual05_n3_min_bar": 1721,
+  "vs_col": {
+   "mass_c_auc": 0.6126,
+   "mass_c_res_auc": 0.6204,
+   "rep_AB_auc": 0.6114,
+   "rep_BA_auc": 0.6106,
+   "rep_AB_res_auc": 0.6033,
+   "rep_BA_res_auc": 0.6023,
+   "rep_res_auc": 0.6139,
+   "T_dec_auc": 0.597,
+   "readlib_q05": 3262,
+   "readlib_named": 3001,
+   "fdp05": {
+    "count": 2993,
+    "threshold": 14.9719,
+    "fdp": 0.0491,
+    "above_max_ctl": 1722,
+    "controls_above_thresh": 13
+   },
+   "bootstrap_fdp05": {
+    "n_boot": 200,
+    "p10": 2634,
+    "p50": 2993,
+    "p90": 3170,
+    "min": 2253,
+    "max": 3426,
+    "frac_zero": 0.0
+   },
+   "n3_covered": {
+    "covered": 19826,
+    "neurons": 21504,
+    "share_covered": 0.922,
+    "n1_named_inside_covered": 2364,
+    "mass_c_auc": 0.6169,
+    "mass_c_res_auc": 0.6145,
+    "rep_AB_auc": 0.5967,
+    "rep_BA_auc": 0.5955,
+    "rep_AB_res_auc": 0.5873,
+    "rep_BA_res_auc": 0.5878,
+    "rep_res_auc": 0.5996,
+    "T_dec_auc": 0.5813,
+    "readlib_q05": 2437,
+    "readlib_named": 2260,
+    "fdp05": {
+     "count": 2173,
+     "threshold": 15.459,
+     "fdp": 0.049,
+     "above_max_ctl": 1254,
+     "controls_above_thresh": 10
+    },
+    "bootstrap_fdp05": {
+     "n_boot": 200,
+     "p10": 1716,
+     "p50": 2173,
+     "p90": 2462,
+     "min": 1705,
+     "max": 2736,
+     "frac_zero": 0.0
+    }
+   },
+   "code_symmetry_check": {
+    "n": 50,
+    "T_dec_auc_mean": 0.4983,
+    "T_dec_auc_max": 0.53,
+    "fdp05_false_mean": 0.0,
+    "fdp05_false_max": 0,
+    "note": "Exchangeable half-control split (code-symmetry sanity check only; does not test neuron-vs-control exchangeability or validate FDR)."
+   },
+   "filter": {
+    "strip_thought_glue": true,
+    "strip_collapse": true,
+    "collapse_source": "L55-match_things-whole-vs-cols.collapse.json",
+    "n_collapse_words": 901,
+    "n_glue_wids": 3638,
+    "alpha": 0.05
+   }
+  },
+  "vs_iso": {
+   "mass_c_auc": 0.7708,
+   "mass_c_res_auc": 0.601,
+   "rep_AB_auc": 0.5983,
+   "rep_BA_auc": 0.5992,
+   "rep_AB_res_auc": 0.5588,
+   "rep_BA_res_auc": 0.5838,
+   "rep_res_auc": 0.5893,
+   "T_dec_auc": 0.555,
+   "readlib_q05": 3590,
+   "readlib_named": 3139,
+   "fdp05": {
+    "count": 2948,
+    "threshold": 15.3352,
+    "fdp": 0.0498,
+    "above_max_ctl": 1748,
+    "controls_above_thresh": 13
+   },
+   "bootstrap_fdp05": {
+    "n_boot": 200,
+    "p10": 2508,
+    "p50": 2948,
+    "p90": 3160,
+    "min": 2033,
+    "max": 3559,
+    "frac_zero": 0.0
+   },
+   "n3_covered": {
+    "covered": 20861,
+    "neurons": 21504,
+    "share_covered": 0.9701,
+    "n1_named_inside_covered": 2799,
+    "mass_c_auc": 0.7787,
+    "mass_c_res_auc": 0.602,
+    "rep_AB_auc": 0.5934,
+    "rep_BA_auc": 0.5946,
+    "rep_AB_res_auc": 0.5548,
+    "rep_BA_res_auc": 0.5811,
+    "rep_res_auc": 0.5864,
+    "T_dec_auc": 0.5511,
+    "readlib_q05": 3376,
+    "readlib_named": 2972,
+    "fdp05": {
+     "count": 2702,
+     "threshold": 15.6332,
+     "fdp": 0.049,
+     "above_max_ctl": 1638,
+     "controls_above_thresh": 12
+    },
+    "bootstrap_fdp05": {
+     "n_boot": 200,
+     "p10": 2299,
+     "p50": 2702,
+     "p90": 2984,
+     "min": 2098,
+     "max": 3332,
+     "frac_zero": 0.0
+    }
+   },
+   "code_symmetry_check": {
+    "n": 50,
+    "T_dec_auc_mean": 0.4992,
+    "T_dec_auc_max": 0.5263,
+    "fdp05_false_mean": 0.0,
+    "fdp05_false_max": 0,
+    "note": "Exchangeable half-control split (code-symmetry sanity check only; does not test neuron-vs-control exchangeability or validate FDR)."
+   },
+   "filter": {
+    "strip_thought_glue": true,
+    "strip_collapse": true,
+    "collapse_source": "L55-match_things.collapse.json",
+    "n_collapse_words": 996,
+    "n_glue_wids": 3823,
+    "alpha": 0.05
+   }
+  },
+  "c4_vs_col": {
+   "fit_named": 2498,
+   "fit_above_max_ctl": 2071,
+   "c4_auc_vs_paired_ctl": 0.9487,
+   "frac_z_gt_0": 0.9071,
+   "frac_p05_on_C4": 0.9331,
+   "median_z_C4": 8.485
+  },
+  "c4_vs_iso": {
+   "fit_named": 2535,
+   "fit_above_max_ctl": 1603,
+   "c4_auc_vs_paired_ctl": 0.9418,
+   "frac_z_gt_0": 0.8978,
+   "frac_p05_on_C4": 0.927,
+   "median_z_C4": 8.485
+  },
+  "cross_pool": {
+   "iso_false_vs_col_count": 0,
+   "iso_false_vs_col_frac": 0.0,
+   "col_false_vs_iso_count": 0,
+   "col_false_vs_iso_frac": 0.0
+  },
+  "top20_named_examples": [
+   {
+    "neuron": 306,
+    "T_dec": 211.392,
+    "rep_AB_res": 40.034,
+    "rep_BA_res": 39.4576,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "brown",
+      15.14
+     ],
+     [
+      "black",
+      14.14
+     ],
+     [
+      "white",
+      10.98
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "brown",
+      16.96
+     ],
+     [
+      "black",
+      14.14
+     ],
+     [
+      "white",
+      8.49
+     ]
+    ]
+   },
+   {
+    "neuron": 19503,
+    "T_dec": 209.5037,
+    "rep_AB_res": 40.5939,
+    "rep_BA_res": 39.1037,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "working",
+      16.95
+     ],
+     [
+      "functioning",
+      9.9
+     ],
+     [
+      "function",
+      11.25
+     ],
+     [
+      "toward",
+      2.82
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "working",
+      14.01
+     ],
+     [
+      "function",
+      8.46
+     ],
+     [
+      "functioning",
+      9.9
+     ],
+     [
+      "toward",
+      7.07
+     ]
+    ]
+   },
+   {
+    "neuron": 5671,
+    "T_dec": 206.3278,
+    "rep_AB_res": 43.409,
+    "rep_BA_res": 38.5084,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "detail",
+      16.97
+     ],
+     [
+      "retailers",
+      11.31
+     ],
+     [
+      "detailed",
+      1.36
+     ],
+     [
+      "retailer",
+      7.07
+     ],
+     [
+      "oriented",
+      7.07
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "detail",
+      16.85
+     ],
+     [
+      "retailers",
+      12.73
+     ],
+     [
+      "retailer",
+      4.24
+     ],
+     [
+      "oriented",
+      2.83
+     ],
+     [
+      "need",
+      2.19
+     ]
+    ]
+   },
+   {
+    "neuron": 12923,
+    "T_dec": 202.2002,
+    "rep_AB_res": 43.4012,
+    "rep_BA_res": 37.7348,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "contraption",
+      12.73
+     ],
+     [
+      "contrivance",
+      12.73
+     ],
+     [
+      "contra",
+      9.9
+     ],
+     [
+      "contrived",
+      4.24
+     ],
+     [
+      "contrivances",
+      4.24
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "contrivance",
+      8.49
+     ],
+     [
+      "contraption",
+      9.9
+     ],
+     [
+      "contra",
+      7.07
+     ],
+     [
+      "contraptions",
+      5.66
+     ],
+     [
+      "contrived",
+      7.07
+     ]
+    ]
+   },
+   {
+    "neuron": 14688,
+    "T_dec": 200.7183,
+    "rep_AB_res": 37.8994,
+    "rep_BA_res": 37.9968,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "res",
+      16.97
+     ],
+     [
+      "respl",
+      7.07
+     ],
+     [
+      "resplendent",
+      7.07
+     ],
+     [
+      "resoundingly",
+      2.83
+     ],
+     [
+      "resound",
+      4.24
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "res",
+      16.95
+     ],
+     [
+      "respl",
+      9.9
+     ],
+     [
+      "resplendent",
+      5.66
+     ],
+     [
+      "resound",
+      2.83
+     ],
+     [
+      "resoundingly",
+      2.83
+     ]
+    ]
+   },
+   {
+    "neuron": 3784,
+    "T_dec": 200.2526,
+    "rep_AB_res": 37.811,
+    "rep_BA_res": 37.9077,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "head",
+      16.97
+     ],
+     [
+      "tip",
+      16.93
+     ],
+     [
+      "heads",
+      4.24
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "head",
+      16.96
+     ],
+     [
+      "tip",
+      16.92
+     ],
+     [
+      "heads",
+      4.24
+     ]
+    ]
+   },
+   {
+    "neuron": 16274,
+    "T_dec": 195.8222,
+    "rep_AB_res": 39.2228,
+    "rep_BA_res": 36.5393,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "pan",
+      16.92
+     ],
+     [
+      "inter",
+      14.14
+     ],
+     [
+      "interpan",
+      7.07
+     ],
+     [
+      "interpreting",
+      1.41
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "pan",
+      16.97
+     ],
+     [
+      "inter",
+      14.14
+     ],
+     [
+      "interpan",
+      5.66
+     ]
+    ]
+   },
+   {
+    "neuron": 11681,
+    "T_dec": 195.6986,
+    "rep_AB_res": 39.2721,
+    "rep_BA_res": 36.5162,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "gazillion",
+      16.97
+     ],
+     [
+      "zillion",
+      14.14
+     ],
+     [
+      "gaz",
+      8.49
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "gazillion",
+      16.97
+     ],
+     [
+      "zillion",
+      11.31
+     ],
+     [
+      "gaz",
+      8.49
+     ]
+    ]
+   },
+   {
+    "neuron": 6279,
+    "T_dec": 193.1736,
+    "rep_AB_res": 36.4681,
+    "rep_BA_res": 37.891,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "consumer",
+      16.97
+     ],
+     [
+      "consume",
+      8.49
+     ],
+     [
+      "consumes",
+      4.24
+     ],
+     [
+      "consumerist",
+      4.24
+     ],
+     [
+      "consumerism",
+      2.83
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "consumer",
+      14.13
+     ],
+     [
+      "consume",
+      9.9
+     ],
+     [
+      "consumes",
+      7.07
+     ],
+     [
+      "consumerist",
+      7.07
+     ]
+    ]
+   },
+   {
+    "neuron": 21337,
+    "T_dec": 188.6573,
+    "rep_AB_res": 35.6113,
+    "rep_BA_res": 41.9362,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "pure",
+      7.07
+     ],
+     [
+      "high",
+      9.46
+     ],
+     [
+      "organic",
+      8.49
+     ],
+     [
+      "grade",
+      6.71
+     ],
+     [
+      "premium",
+      4.24
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "high",
+      11.23
+     ],
+     [
+      "organic",
+      9.88
+     ],
+     [
+      "pure",
+      14.14
+     ],
+     [
+      "grade",
+      4.24
+     ],
+     [
+      "premium",
+      2.83
+     ]
+    ]
+   },
+   {
+    "neuron": 18756,
+    "T_dec": 187.7246,
+    "rep_AB_res": 39.2794,
+    "rep_BA_res": 35.0216,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "honey",
+      15.56
+     ],
+     [
+      "sweet",
+      15.56
+     ],
+     [
+      "mahon",
+      4.24
+     ],
+     [
+      "honeycombed",
+      4.24
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "sweet",
+      12.73
+     ],
+     [
+      "honey",
+      15.53
+     ],
+     [
+      "mahon",
+      2.83
+     ],
+     [
+      "honeycombed",
+      2.83
+     ],
+     [
+      "mahoney",
+      1.41
+     ]
+    ]
+   },
+   {
+    "neuron": 15217,
+    "T_dec": 187.3472,
+    "rep_AB_res": 35.3627,
+    "rep_BA_res": 40.2077,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "counter",
+      14.51
+     ],
+     [
+      "fire",
+      15.56
+     ],
+     [
+      "intuitive",
+      5.66
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "fire",
+      13.96
+     ],
+     [
+      "counter",
+      16.97
+     ],
+     [
+      "intuitive",
+      5.66
+     ],
+     [
+      "highly",
+      1.38
+     ],
+     [
+      "but",
+      2.53
+     ]
+    ]
+   },
+   {
+    "neuron": 18556,
+    "T_dec": 187.1598,
+    "rep_AB_res": 37.82,
+    "rep_BA_res": 34.9157,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "fragment",
+      16.97
+     ],
+     [
+      "segment",
+      14.14
+     ],
+     [
+      "segmenting",
+      2.83
+     ],
+     [
+      "fragmenting",
+      4.24
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "fragment",
+      16.97
+     ],
+     [
+      "segment",
+      8.49
+     ],
+     [
+      "fragmenting",
+      4.24
+     ],
+     [
+      "segmenting",
+      5.66
+     ]
+    ]
+   },
+   {
+    "neuron": 3027,
+    "T_dec": 180.4548,
+    "rep_AB_res": 36.2633,
+    "rep_BA_res": 33.659,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "conformed",
+      16.97
+     ],
+     [
+      "conforming",
+      8.49
+     ],
+     [
+      "con",
+      9.9
+     ],
+     [
+      "essentially",
+      1.33
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "conformed",
+      16.97
+     ],
+     [
+      "con",
+      4.22
+     ],
+     [
+      "conforming",
+      12.73
+     ]
+    ]
+   },
+   {
+    "neuron": 12917,
+    "T_dec": 176.2773,
+    "rep_AB_res": 33.2626,
+    "rep_BA_res": 33.5408,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "typically",
+      16.97
+     ],
+     [
+      "usually",
+      16.62
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "typically",
+      16.95
+     ],
+     [
+      "usually",
+      16.84
+     ]
+    ]
+   },
+   {
+    "neuron": 3490,
+    "T_dec": 173.8495,
+    "rep_AB_res": 36.5871,
+    "rep_BA_res": 32.421,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "whoop",
+      7.07
+     ],
+     [
+      "whooping",
+      5.66
+     ],
+     [
+      "who",
+      11.3
+     ],
+     [
+      "whoever",
+      4.24
+     ],
+     [
+      "whoops",
+      8.49
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "who",
+      7.07
+     ],
+     [
+      "whoops",
+      4.24
+     ],
+     [
+      "whoop",
+      9.9
+     ],
+     [
+      "whooping",
+      7.07
+     ],
+     [
+      "whoever",
+      4.24
+     ]
+    ]
+   },
+   {
+    "neuron": 5755,
+    "T_dec": 173.6407,
+    "rep_AB_res": 36.549,
+    "rep_BA_res": 32.3818,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "subduing",
+      15.56
+     ],
+     [
+      "sub",
+      9.9
+     ],
+     [
+      "subdu",
+      9.9
+     ],
+     [
+      "subdue",
+      1.41
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "subduing",
+      11.31
+     ],
+     [
+      "subdu",
+      9.9
+     ],
+     [
+      "sub",
+      11.31
+     ]
+    ]
+   },
+   {
+    "neuron": 6079,
+    "T_dec": 172.8774,
+    "rep_AB_res": 33.5722,
+    "rep_BA_res": 32.2387,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "lif",
+      16.97
+     ],
+     [
+      "take",
+      16.91
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "lif",
+      16.97
+     ],
+     [
+      "take",
+      15.55
+     ]
+    ]
+   },
+   {
+    "neuron": 18922,
+    "T_dec": 172.5638,
+    "rep_AB_res": 34.9563,
+    "rep_BA_res": 32.18,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "worry",
+      16.97
+     ],
+     [
+      "worrying",
+      9.9
+     ],
+     [
+      "concerned",
+      2.83
+     ],
+     [
+      "about",
+      4.19
+     ],
+     [
+      "free",
+      1.4
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "worry",
+      15.54
+     ],
+     [
+      "worrying",
+      8.49
+     ],
+     [
+      "about",
+      4.24
+     ],
+     [
+      "concerned",
+      4.24
+     ]
+    ]
+   },
+   {
+    "neuron": 7634,
+    "T_dec": 171.1327,
+    "rep_AB_res": 32.2866,
+    "rep_BA_res": 32.3406,
+    "covered": true,
+    "rep_words_AB": [
+     [
+      "technologist",
+      11.31
+     ],
+     [
+      "techn",
+      11.31
+     ],
+     [
+      "technicolor",
+      8.49
+     ],
+     [
+      "technically",
+      1.41
+     ]
+    ],
+    "rep_words_BA": [
+     [
+      "technologist",
+      14.14
+     ],
+     [
+      "techn",
+      9.9
+     ],
+     [
+      "technicolor",
+      8.49
+     ]
+    ]
+   }
+  ],
+  "gates_at_trial_counts": {
+   "G_Yield": true,
+   "G_CrossPool": true,
+   "G_C4": true,
+   "G_Sanity": true
+  },
+  "boot_p10_min_bar": 1053,
+  "c4_fit_named_min_bar": 842
+ },
+ "track_2b_u2_weight_words": {
+  "neurons": 21504,
+  "c_col": 2048,
+  "c_iso": 2048,
+  "rho_AB_neurons": 0.5601,
+  "dual_q05_min_bar": 2151,
+  "subsets": {
+   "whole": {
+    "auc_vs_col": 0.6815,
+    "q05_vs_col": 4437,
+    "above_max_col": 2542,
+    "auc_vs_iso": 0.687,
+    "q05_vs_iso": 4333,
+    "above_max_iso": 1773,
+    "dual_q05": 4333,
+    "shuf_auc_vs_col": 0.485,
+    "shuf_auc_vs_iso": 0.4921,
+    "mean_own_n": 0.02777,
+    "mean_own_col": 0.00043,
+    "mean_own_iso": 0.00047,
+    "cross_pool": {
+     "iso_false_q05_vs_col": 0,
+     "iso_false_frac": 0.0,
+     "col_false_q05_vs_iso": 0,
+     "col_false_frac": 0.0
+    }
+   },
+   "half A": {
+    "auc_vs_col": 0.6659,
+    "q05_vs_col": 3914,
+    "above_max_col": 2269,
+    "auc_vs_iso": 0.6709,
+    "q05_vs_iso": 4364,
+    "above_max_iso": 2567,
+    "dual_q05": 3914,
+    "shuf_auc_vs_col": 0.4855,
+    "shuf_auc_vs_iso": 0.4919,
+    "mean_own_n": 0.02829,
+    "mean_own_col": 0.00049,
+    "mean_own_iso": 0.00043
+   },
+   "half B": {
+    "auc_vs_col": 0.659,
+    "q05_vs_col": 4669,
+    "above_max_col": 2894,
+    "auc_vs_iso": 0.663,
+    "q05_vs_iso": 4005,
+    "above_max_iso": 1167,
+    "dual_q05": 4005,
+    "shuf_auc_vs_col": 0.493,
+    "shuf_auc_vs_iso": 0.4986,
+    "mean_own_n": 0.02724,
+    "mean_own_col": 0.00038,
+    "mean_own_iso": 0.00051
+   },
+   "lower": {
+    "auc_vs_col": 0.6662,
+    "q05_vs_col": 4222,
+    "above_max_col": 2698,
+    "auc_vs_iso": 0.6691,
+    "q05_vs_iso": 3181,
+    "above_max_iso": 1786,
+    "dual_q05": 3181,
+    "shuf_auc_vs_col": 0.4931,
+    "shuf_auc_vs_iso": 0.4982,
+    "mean_own_n": 0.02542,
+    "mean_own_col": 0.00038,
+    "mean_own_iso": 0.00049
+   },
+   "upper": {
+    "auc_vs_col": 0.6685,
+    "q05_vs_col": 4415,
+    "above_max_col": 2110,
+    "auc_vs_iso": 0.6775,
+    "q05_vs_iso": 4686,
+    "above_max_iso": 1749,
+    "dual_q05": 4415,
+    "shuf_auc_vs_col": 0.485,
+    "shuf_auc_vs_iso": 0.4968,
+    "mean_own_n": 0.03011,
+    "mean_own_col": 0.00048,
+    "mean_own_iso": 0.00045
+   }
+  },
+  "gates": {
+   "G_WW_Lead": true,
+   "G_WW_Yield": true
+  },
+  "pass": true,
+  "lens_overlap_pos_20": 200,
+  "dual_q05_top20": [
+   1,
+   3,
+   9,
+   10,
+   13,
+   22,
+   23,
+   28,
+   30,
+   32,
+   37,
+   39,
+   41,
+   53,
+   54,
+   55,
+   72,
+   74,
+   85,
+   87
+  ]
+ }
+}
