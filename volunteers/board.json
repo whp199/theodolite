@@ -124,7 +124,9 @@
   7293676862,
   7311633974,
   7311749902,
-  7312303712
+  7312303712,
+  7332403811,
+  7333588802
  ],
  "claims": [
   {
@@ -1658,12 +1660,18 @@
      "via": "github",
      "what": "claim=a7672166 done=0% eta=2026-12-02T17:47Z",
      "verb": "PROGRESS"
+    },
+    {
+     "at": "2026-12-02T03:09Z",
+     "via": "github",
+     "what": "claim=a7672166 done=55% eta=2026-12-02T14:37Z",
+     "verb": "PROGRESS"
     }
    ],
    "started_at": "2026-12-01T13:14Z",
    "bits": "own",
-   "done": "0%",
-   "eta": "2026-12-02T17:47Z"
+   "done": "55%",
+   "eta": "2026-12-02T14:37Z"
   }
  ],
  "layers": {
@@ -1966,5 +1974,5 @@
    "note": "28-29 Nov 2026, home bits, spot-checked; read whole with home columns, passed its trial's one track (2,633/21,504)"
   }
  },
- "updated_at": "2026-12-02T04:33Z"
+ "updated_at": "2026-12-02T14:53Z"
 }
