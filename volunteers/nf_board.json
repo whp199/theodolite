@@ -5,7 +5,10 @@
  "issue": 13,
  "push_board_issue": 1,
  "seen_comments": [
-  7333481865
+  7333481865,
+  7349194522,
+  7360431863,
+  7360754952
  ],
  "claims": [
   {
@@ -16,7 +19,7 @@
    "kit": "nf-2",
    "via": "github",
    "at": "2026-12-02T03:03Z",
-   "state": "running",
+   "state": "checking",
    "events": [
     {
      "at": "2026-12-02T03:03Z",
@@ -29,9 +32,50 @@
      "via": "github",
      "what": "claim=dbf18203 card=NVIDIA GeForce RTX 5090 32 GB",
      "verb": "START"
+    },
+    {
+     "at": "2026-12-02T22:14Z",
+     "via": "github",
+     "what": "claim=dbf18203 sha256=b87908f8aeca5e01 size=6.1MB link=https://github.com/Zlorthishen/theodolite/releases/download/L13-natural_firing_4c-dbf18203/L13-natural_firing_4c-dbf18203.tar",
+     "verb": "DONE"
+    },
+    {
+     "at": "2026-12-02T22:48Z",
+     "what": "set checking: check passed; spot shards [0, 5] next"
     }
    ],
    "started_at": "2026-12-02T03:03Z",
+   "bits": "",
+   "submitted_at": "2026-12-02T22:14Z",
+   "bundle_sha256": "b87908f8aeca5e01",
+   "size": "6.1MB",
+   "link": "https://github.com/Zlorthishen/theodolite/releases/download/L13-natural_firing_4c-dbf18203/L13-natural_firing_4c-dbf18203.tar",
+   "note": "check passed; spot shards [0, 5] next"
+  },
+  {
+   "code": "2200ba68",
+   "layer": 12,
+   "name": "anon",
+   "card": "NVIDIA GeForce RTX 5090 32 GB",
+   "kit": "nf-2",
+   "via": "github",
+   "at": "2026-12-02T22:29Z",
+   "state": "running",
+   "events": [
+    {
+     "at": "2026-12-02T22:29Z",
+     "via": "github",
+     "what": "claim=2200ba68 card=NVIDIA GeForce RTX 5090 32 GB name=anon kit=nf-2",
+     "verb": "RESERVE"
+    },
+    {
+     "at": "2026-12-02T22:29Z",
+     "via": "github",
+     "what": "claim=2200ba68 card=NVIDIA GeForce RTX 5090 32 GB",
+     "verb": "START"
+    }
+   ],
+   "started_at": "2026-12-02T22:29Z",
    "bits": ""
   }
  ],
@@ -167,5 +211,5 @@
    "note": "2 Dec 2026, whole pilot (nf-2, 3.15h wall/16.3 GPU-h); 2,221 (10.3%) emp_q<=0.05, 2,134 (9.9%) mFDP05, nullQ05=0.05%, audit wilP=5.4e-10"
   }
  },
- "updated_at": "2026-12-02T07:32Z"
+ "updated_at": "2026-12-02T22:48Z"
 }
