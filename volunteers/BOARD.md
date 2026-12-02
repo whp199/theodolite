@@ -34,7 +34,7 @@ Kit 8 (census-kit-8). How to take a layer: [VOLUNTEERS.md](https://github.com/wh
 | 55 | 56 | done | anon 22d92e2e | NVIDIA RTX PRO 6000 Blackwell Server Edition 96 GB |  | 29 Nov 2026, own bits, spot-checked; read whole with PRO 6000 cols, passed both tracks (2A 2,199; 2B 4,333) |
 | 56 | 57 | done | anon baeee3e1 | NVIDIA RTX PRO 6000 Blackwell Server Edition 96 GB |  | 30 Nov-1 Dec 2026, own bits (MIG waiver), spot-checked; read whole with PRO 6000 cols, passed 2A 2,768; 2B 5,768 |
 | 57 | 58 | running | anon a7672166 | NVIDIA RTX PRO 6000 Blackwell Server Edition 96 GB | 0%, ends ~2026-12-02T17:47Z |  |
-| 58 | 59 | done | anon 50bda794 | NVIDIA GeForce RTX 5090 32 GB |  | home bits (NVIDIA GeForce RTX 5090), spot-checked |
+| 58 | 59 | done | anon 50bda794 | NVIDIA GeForce RTX 5090 32 GB |  | 30 Nov 2026, home bits, spot-checked; read whole with home cols, passed its trial's track 2B (9,529/21,504) |
 | 59 | 60 | done | anon cee4f84c | NVIDIA GeForce RTX 5090 32 GB |  | 28-29 Nov 2026, home bits, spot-checked; read whole with home columns, passed its trial's one track (2,633/21,504) |
 
 Judged:
@@ -61,6 +61,6 @@ Judged:
 - L55 anon 22d92e2e: accepted (29 Nov 2026, own bits, spot-checked; read whole with PRO 6000 cols, passed both tracks (2A 2,199; 2B 4,333))
 - L59 anon cee4f84c: accepted (home bits (NVIDIA GeForce RTX 5090), spot-checked)
 - L56 anon baeee3e1: accepted (30 Nov-1 Dec 2026, own bits (MIG waiver), spot-checked; read whole with PRO 6000 cols, passed 2A 2,768; 2B 5,768)
-- L58 anon 50bda794: accepted (home bits (NVIDIA GeForce RTX 5090), spot-checked)
+- L58 anon 50bda794: accepted (30 Nov 2026, home bits, spot-checked; read whole with home cols, passed its trial's track 2B (9,529/21,504))
 
-Holds: 36 h after RESERVE to START; then the run's end time (from PROGRESS) plus 24 h; at most 10 days in all. Updated 2026-12-02T01:39Z.
+Holds: 36 h after RESERVE to START; then the run's end time (from PROGRESS) plus 24 h; at most 10 days in all. Updated 2026-12-02T04:33Z.

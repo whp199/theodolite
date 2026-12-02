@@ -1619,13 +1619,17 @@
     {
      "at": "2026-12-01T14:47Z",
      "what": "set accepted: home bits (NVIDIA GeForce RTX 5090), spot-checked"
+    },
+    {
+     "at": "2026-12-02T04:33Z",
+     "what": "set accepted: 30 Nov 2026, home bits, spot-checked; read whole with home cols, passed its trial's track 2B (9,529/21,504)"
     }
    ],
    "submitted_at": "2026-11-30T22:06Z",
    "bundle_sha256": "f6c00765e3bc7170",
    "size": "899MB",
    "link": "https://github.com/Zlorthishen/theodolite/releases/download/L58-match_things-50bda794/L58-match_things-50bda794.tar",
-   "note": "home bits (NVIDIA GeForce RTX 5090), spot-checked"
+   "note": "30 Nov 2026, home bits, spot-checked; read whole with home cols, passed its trial's track 2B (9,529/21,504)"
   },
   {
    "code": "a7672166",
@@ -1953,7 +1957,7 @@
    "state": "done",
    "by": "anon 50bda794",
    "card": "NVIDIA GeForce RTX 5090 32 GB",
-   "note": "home bits (NVIDIA GeForce RTX 5090), spot-checked"
+   "note": "30 Nov 2026, home bits, spot-checked; read whole with home cols, passed its trial's track 2B (9,529/21,504)"
   },
   "59": {
    "state": "done",
@@ -1962,5 +1966,5 @@
    "note": "28-29 Nov 2026, home bits, spot-checked; read whole with home columns, passed its trial's one track (2,633/21,504)"
   }
  },
- "updated_at": "2026-12-02T01:39Z"
+ "updated_at": "2026-12-02T04:33Z"
 }
