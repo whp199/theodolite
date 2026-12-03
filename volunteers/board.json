@@ -1685,6 +1685,10 @@
     {
      "at": "2026-12-03T06:40Z",
      "what": "set accepted: own bits (NVIDIA RTX PRO 6000 Blackwell Server Edition), spot-checked"
+    },
+    {
+     "at": "2026-12-03T09:24Z",
+     "what": "set accepted: 3 Dec 2026, own bits, spot-checked; read whole with PRO 6000 cols, passed track 2B (7,679/21,504)"
     }
    ],
    "started_at": "2026-12-01T13:14Z",
@@ -1695,7 +1699,7 @@
    "bundle_sha256": "70fc66f14121893e",
    "size": "915MB",
    "link": "https://github.com/Asynonymous/theodolite/releases/download/L57-match_things-a7672166/L57-match_things-a7672166.tar",
-   "note": "own bits (NVIDIA RTX PRO 6000 Blackwell Server Edition), spot-checked"
+   "note": "3 Dec 2026, own bits, spot-checked; read whole with PRO 6000 cols, passed track 2B (7,679/21,504)"
   }
  ],
  "layers": {
@@ -1985,7 +1989,7 @@
    "state": "done",
    "by": "anon a7672166",
    "card": "NVIDIA RTX PRO 6000 Blackwell Server Edition 96 GB",
-   "note": "own bits (NVIDIA RTX PRO 6000 Blackwell Server Edition), spot-checked"
+   "note": "3 Dec 2026, own bits, spot-checked; read whole with PRO 6000 cols, passed track 2B (7,679/21,504)"
   },
   "58": {
    "state": "done",
@@ -2000,5 +2004,5 @@
    "note": "28-29 Nov 2026, home bits, spot-checked; read whole with home columns, passed its trial's one track (2,633/21,504)"
   }
  },
- "updated_at": "2026-12-03T06:40Z"
+ "updated_at": "2026-12-03T09:24Z"
 }
