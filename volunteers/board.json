@@ -126,7 +126,8 @@
   7311749902,
   7312303712,
   7332403811,
-  7333588802
+  7333588802,
+  7366554481
  ],
  "claims": [
   {
@@ -1641,7 +1642,7 @@
    "kit": "8",
    "via": "github",
    "at": "2026-12-01T12:51Z",
-   "state": "running",
+   "state": "accepted",
    "events": [
     {
      "at": "2026-12-01T12:51Z",
@@ -1666,12 +1667,35 @@
      "via": "github",
      "what": "claim=a7672166 done=55% eta=2026-12-02T14:37Z",
      "verb": "PROGRESS"
+    },
+    {
+     "at": "2026-12-03T03:25Z",
+     "via": "github",
+     "what": "claim=a7672166 sha256=70fc66f14121893e size=915MB link=https://github.com/Asynonymous/theodolite/releases/download/L57-match_things-a7672166/L57-match_things-a7672166.tar",
+     "verb": "DONE"
+    },
+    {
+     "at": "2026-12-03T06:27Z",
+     "what": "set checking: on paper whole; own bits; spot-check next"
+    },
+    {
+     "at": "2026-12-03T06:37Z",
+     "what": "set checking: spot-checked: its own card class (NVIDIA RTX PRO 6000 Blackwell Server Edition), within the kit's rules; accept next"
+    },
+    {
+     "at": "2026-12-03T06:40Z",
+     "what": "set accepted: own bits (NVIDIA RTX PRO 6000 Blackwell Server Edition), spot-checked"
     }
    ],
    "started_at": "2026-12-01T13:14Z",
    "bits": "own",
    "done": "55%",
-   "eta": "2026-12-02T14:37Z"
+   "eta": "2026-12-02T14:37Z",
+   "submitted_at": "2026-12-03T03:25Z",
+   "bundle_sha256": "70fc66f14121893e",
+   "size": "915MB",
+   "link": "https://github.com/Asynonymous/theodolite/releases/download/L57-match_things-a7672166/L57-match_things-a7672166.tar",
+   "note": "own bits (NVIDIA RTX PRO 6000 Blackwell Server Edition), spot-checked"
   }
  ],
  "layers": {
@@ -1958,8 +1982,10 @@
    "note": "30 Nov-1 Dec 2026, own bits (MIG waiver), spot-checked; read whole with PRO 6000 cols, passed 2A 2,768; 2B 5,768"
   },
   "57": {
-   "state": "open",
-   "note": "match_things; dual-control U2 rollout passed, 27 Nov 2026; twice the answers, about 30 h on a 5090"
+   "state": "done",
+   "by": "anon a7672166",
+   "card": "NVIDIA RTX PRO 6000 Blackwell Server Edition 96 GB",
+   "note": "own bits (NVIDIA RTX PRO 6000 Blackwell Server Edition), spot-checked"
   },
   "58": {
    "state": "done",
@@ -1974,5 +2000,5 @@
    "note": "28-29 Nov 2026, home bits, spot-checked; read whole with home columns, passed its trial's one track (2,633/21,504)"
   }
  },
- "updated_at": "2026-12-02T14:53Z"
+ "updated_at": "2026-12-03T06:40Z"
 }
