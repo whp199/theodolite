@@ -10,7 +10,7 @@ L7 OPEN
 L8 OPEN
 L9 OPEN
 L10 done (owner (RunPod))
-L11 checking anon 14ff83e3 NVIDIA GeForce RTX 5090 32 GB 2026-12-04T13:53Z
+L11 done (anon 14ff83e3)
 L12 done (anon 2200ba68)
 L13 done (anon dbf18203)
 L14 done (home card)
