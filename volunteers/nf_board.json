@@ -8,7 +8,10 @@
   7333481865,
   7349194522,
   7360431863,
-  7360754952
+  7360754952,
+  7367030306,
+  7395014105,
+  7395244388
  ],
  "claims": [
   {
@@ -68,7 +71,7 @@
    "kit": "nf-2",
    "via": "github",
    "at": "2026-12-02T22:29Z",
-   "state": "running",
+   "state": "checking",
    "events": [
     {
      "at": "2026-12-02T22:29Z",
@@ -81,9 +84,50 @@
      "via": "github",
      "what": "claim=2200ba68 card=NVIDIA GeForce RTX 5090 32 GB",
      "verb": "START"
+    },
+    {
+     "at": "2026-12-03T23:02Z",
+     "via": "github",
+     "what": "claim=2200ba68 sha256=ac93d350ab6968b1 size=6.3MB link=https://github.com/Zlorthishen/theodolite/releases/download/L12-natural_firing_4c-2200ba68/L12-natural_firing_4c-2200ba68.tar",
+     "verb": "DONE"
+    },
+    {
+     "at": "2026-12-04T00:05Z",
+     "what": "set checking: check passed; spot shards [0, 24] next"
     }
    ],
    "started_at": "2026-12-02T22:29Z",
+   "bits": "",
+   "submitted_at": "2026-12-03T23:02Z",
+   "bundle_sha256": "ac93d350ab6968b1",
+   "size": "6.3MB",
+   "link": "https://github.com/Zlorthishen/theodolite/releases/download/L12-natural_firing_4c-2200ba68/L12-natural_firing_4c-2200ba68.tar",
+   "note": "check passed; spot shards [0, 24] next"
+  },
+  {
+   "code": "14ff83e3",
+   "layer": 11,
+   "name": "anon",
+   "card": "NVIDIA GeForce RTX 5090 32 GB",
+   "kit": "nf-2",
+   "via": "github",
+   "at": "2026-12-03T23:12Z",
+   "state": "running",
+   "events": [
+    {
+     "at": "2026-12-03T23:12Z",
+     "via": "github",
+     "what": "claim=14ff83e3 card=NVIDIA GeForce RTX 5090 32 GB name=anon kit=nf-2",
+     "verb": "RESERVE"
+    },
+    {
+     "at": "2026-12-03T23:12Z",
+     "via": "github",
+     "what": "claim=14ff83e3 card=NVIDIA GeForce RTX 5090 32 GB",
+     "verb": "START"
+    }
+   ],
+   "started_at": "2026-12-03T23:12Z",
    "bits": ""
   }
  ],
@@ -221,5 +265,5 @@
    "note": "2 Dec 2026, whole pilot (nf-2, 3.15h wall/16.3 GPU-h); 2,221 (10.3%) emp_q<=0.05, 2,134 (9.9%) mFDP05, nullQ05=0.05%, audit wilP=5.4e-10"
   }
  },
- "updated_at": "2026-12-03T00:01Z"
+ "updated_at": "2026-12-04T00:06Z"
 }
