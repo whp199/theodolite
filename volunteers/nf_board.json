@@ -14,7 +14,10 @@
   7395244388,
   7397813261,
   7413519964,
-  7413559133
+  7413559133,
+  7417256522,
+  7437849521,
+  7437904145
  ],
  "claims": [
   {
@@ -172,7 +175,7 @@
    "kit": "nf-2",
    "via": "github",
    "at": "2026-12-04T13:55Z",
-   "state": "running",
+   "state": "checking",
    "events": [
     {
      "at": "2026-12-04T13:55Z",
@@ -185,9 +188,50 @@
      "via": "github",
      "what": "claim=6e880a02 card=NVIDIA GeForce RTX 5090 32 GB",
      "verb": "START"
+    },
+    {
+     "at": "2026-12-05T12:19Z",
+     "via": "github",
+     "what": "claim=6e880a02 sha256=f6a886af4cc46810 size=7.3MB link=https://github.com/Zlorthishen/theodolite/releases/download/L19-natural_firing_4c-6e880a02/L19-natural_firing_4c-6e880a02.tar",
+     "verb": "DONE"
+    },
+    {
+     "at": "2026-12-05T21:44Z",
+     "what": "set checking: check passed; spot shards [0, 29] next"
     }
    ],
    "started_at": "2026-12-04T13:55Z",
+   "bits": "",
+   "submitted_at": "2026-12-05T12:19Z",
+   "bundle_sha256": "f6a886af4cc46810",
+   "size": "7.3MB",
+   "link": "https://github.com/Zlorthishen/theodolite/releases/download/L19-natural_firing_4c-6e880a02/L19-natural_firing_4c-6e880a02.tar",
+   "note": "check passed; spot shards [0, 29] next"
+  },
+  {
+   "code": "87290438",
+   "layer": 18,
+   "name": "anon",
+   "card": "NVIDIA GeForce RTX 5090 32 GB",
+   "kit": "nf-2",
+   "via": "github",
+   "at": "2026-12-05T12:23Z",
+   "state": "running",
+   "events": [
+    {
+     "at": "2026-12-05T12:23Z",
+     "via": "github",
+     "what": "claim=87290438 card=NVIDIA GeForce RTX 5090 32 GB name=anon kit=nf-2",
+     "verb": "RESERVE"
+    },
+    {
+     "at": "2026-12-05T12:23Z",
+     "via": "github",
+     "what": "claim=87290438 card=NVIDIA GeForce RTX 5090 32 GB name=anon kit=nf-2",
+     "verb": "START"
+    }
+   ],
+   "started_at": "2026-12-05T12:23Z",
    "bits": ""
   }
  ],
@@ -329,5 +373,5 @@
    "note": "2 Dec 2026, whole pilot (nf-2, 3.15h wall/16.3 GPU-h); 2,221 (10.3%) emp_q<=0.05, 2,134 (9.9%) mFDP05, nullQ05=0.05%, audit wilP=5.4e-10"
   }
  },
- "updated_at": "2026-12-04T16:14Z"
+ "updated_at": "2026-12-05T21:44Z"
 }
