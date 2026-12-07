@@ -5,6 +5,7 @@
  * to see what fires; ask the scientist. Layers count from 0 in the state and the server's fields, from 1 on the page.
  *
  *   #/atlas              the atlas, as it was left in this browser
+ *   #/atlas/scientist    with the LLM Scientist panel open
  *   #/atlas/54/15491     with L54 N15491 open (the pages' count)
  *   #/atlas/54/h3        with head 3 of layer 54 open
  */
@@ -302,6 +303,13 @@ export const Atlas: React.FC<{ route: AtlasRoute }> = ({ route }) => {
   const unseen = useScientist((s) => s.unseen);
   const stageRef = useRef<HTMLDivElement>(null);
   const [insets, setInsets] = useState({ left: 0, right: 0 });
+
+  useLayoutEffect(() => {
+    if (route.panel === "scientist") {
+      useAtlas.setState({ rightOpen: true, rightTab: "scientist" });
+      useScientist.setState({ unseen: false });
+    }
+  }, [route.panel]);
 
   useEffect(() => {
     if (!useAtlas.getState().arch) void loadArch();

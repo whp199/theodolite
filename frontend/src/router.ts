@@ -5,19 +5,23 @@ import { useEffect, useState } from "react";
  * so routes live after the "#".
  *
  *   #/                         incipit (welcome and first sighting)
+ *   #/levelling                weight-space levelling (same-forward auditions & level book)
+ *   #/pad                      mind pad (Mikupad-style J-space & neuron activation viewer)
  *   #/instrument               the instrument
  *   #/layer/36                 a layer's leaf (layers counted 1-60)
  *   #/neuron/54/15491/pos      a neuron's folio (layer 1-60, neuron index, face pos|neg)
- *   #/atlas                    the atlas (every neuron at once); #/atlas/54/15491 opens a neuron, #/atlas/54/h3 a head
+ *   #/atlas                    the atlas (every neuron at once); #/atlas/scientist opens the Scientist tab, #/atlas/54/15491 a neuron, #/atlas/54/h3 a head
  *   #/landmarks #/nudge #/vault #/lexicon #/lineage
  *   #/lexicon/lens             a lexicon entry, scrolled into view
  */
 export type Route =
   | { name: "incipit" }
+  | { name: "levelling" }
+  | { name: "pad" }
   | { name: "instrument" }
   | { name: "layer"; layerNo: number }
   | { name: "neuron"; layerNo: number; neuron: number; face: 1 | -1 }
-  | { name: "atlas"; layerNo?: number; neuron?: number; head?: number }
+  | { name: "atlas"; layerNo?: number; neuron?: number; head?: number; panel?: "scientist" }
   | { name: "landmarks" }
   | { name: "nudge" }
   | { name: "vault" }
@@ -36,6 +40,10 @@ export function parseHash(hash: string): Route {
     case "":
     case "incipit":
       return { name: "incipit" };
+    case "levelling":
+      return { name: "levelling" };
+    case "pad":
+      return { name: "pad" };
     case "instrument":
       return { name: "instrument" };
     case "layer":
@@ -49,6 +57,7 @@ export function parseHash(hash: string): Route {
         face: c === "neg" || c === "negative" || c === "-" ? -1 : 1,
       };
     case "atlas": {
+      if (a === "scientist") return { name: "atlas", panel: "scientist" };
       // the atlas checks the numbers against the model the server has loaded (a stand-in has fewer layers)
       const layerNo = a !== undefined && /^\d+$/.test(a) ? parseInt(a, 10) : undefined;
       if (layerNo === undefined || layerNo < 1) return { name: "atlas" };
@@ -71,11 +80,14 @@ export function parseHash(hash: string): Route {
 
 export const href = {
   incipit: () => "#/",
+  levelling: () => "#/levelling",
+  pad: () => "#/pad",
   instrument: () => "#/instrument",
   layer: (layerNo: number) => `#/layer/${layerNo}`,
   neuron: (layerNo: number, neuron: number, face: 1 | -1 = 1) =>
     `#/neuron/${layerNo}/${neuron}/${face < 0 ? "neg" : "pos"}`,
   atlas: (layerNo?: number, neuron?: number) => (layerNo != null && neuron != null ? `#/atlas/${layerNo}/${neuron}` : "#/atlas"),
+  atlasScientist: () => "#/atlas/scientist",
   landmarks: () => "#/landmarks",
   nudge: () => "#/nudge",
   vault: () => "#/vault",

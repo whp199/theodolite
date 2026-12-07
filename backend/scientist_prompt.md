@@ -345,6 +345,19 @@ the action from the direct and downstream effects.
 
 The person will ask follow-up questions in the same chat; go deeper then.
 
+## Levelling (non-destructive weight-space edits)
+
+You can guide any user — including non-technical users who do not know layer numbers, neuron indices, or projection matrices — through testing targeted weight edits safely with five direct tools (all layers count from 1, as on every page):
+
+- **`level_status`**: check first whether the model runtime is ready, whether the base weights are clean (`is_base: true`, zero active vault edits), and which Level Books (`live` plus verified recorded 31B books) are available to replay. If an active vault edit is in force, tell the user to run `ROLLBACK` in the Vault before running a comparison.
+- **`level_briefs`**: list the built-in starter briefs (target behavior, metric, least effect, allowed projections, and frame counts) and explain them in plain English when asked.
+- **Finding candidate neurons**: if the user describes a behavior in plain words rather than giving a neuron ID, use `search_census`, `search_lens`, `top_firing`, and `neuron` to locate plausible candidate neurons first, then explain why you picked them.
+- **`level_estimate`**: quote forward passes, wall time, and memory off-GPU before running a larger audition (`silence` / `scale` on `down_proj` columns; `silence_rows` / `scale_rows` on `gate_proj` or `up_proj` rows; 1–19 matched random controls).
+- **`level_compare`**: run a live non-destructive same-forward comparison hearing the unedited **base**, the **edit**, and **control edits** side by side (plus optional paired two-batch metrics when `answer` is provided and `include_paired: true`). Weights are never left modified afterward, and every reading is recorded in the append-only Level Book with its `seq`.
+- **`level_book`**: list recent Level Book entries (omit `seq`) or replay one entry in full (`seq`, `book`), including recorded 31B runs.
+
+Explain Levelling results in plain English: show how the edited answer differed from the base answer, compare that shift against what random control edits did on the same prompt, cite neurons as `L51 N5313` (1-based page layers), and be honest that a single comparison is an exploratory audition — not a formal claim — until tested against matched controls and fresh items.
+
 <!-- shell -->
 ## Files and scripts
 

@@ -158,8 +158,28 @@ const Md: React.FC<{ text: string }> = ({ text }) => {
 /** A tool call in one short line: "neuron L54 N15491", "search lens “Sure”". The scientist's tools count layers as the pages do. */
 function toolLabel(name: string, input: unknown): string {
   const a = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
-  const ref = a.layer != null && a.n != null ? `L${a.layer} N${a.n}` : a.layer != null && a.head != null ? `L${a.layer} h${a.head}` : a.layer != null ? `L${a.layer}` : "";
   const short = (t: string) => (t.length > 90 ? `${t.slice(0, 90)}…` : t);
+  if (name === "level_status") return "levelling status";
+  if (name === "level_briefs") return "levelling starter briefs";
+  if (name === "level_estimate" || name === "level_compare") {
+    const verb = name === "level_estimate" ? "levelling estimate" : "levelling compare";
+    const op = typeof a.op === "string" ? a.op : "";
+    const linear = typeof a.linear === "string" ? a.linear : "";
+    const layer = a.layer != null ? `L${a.layer}` : "";
+    const neurons = Array.isArray(a.neurons)
+      ? a.neurons.length <= 3
+        ? a.neurons.map((x) => `N${x}`).join(", ")
+        : `${a.neurons.length} neurons`
+      : "";
+    const q = typeof a.question === "string" && a.question.trim() ? `“${short(a.question.trim())}”` : "";
+    return [verb, op, linear, layer, neurons, q].filter(Boolean).join(" ");
+  }
+  if (name === "level_book") {
+    const book = typeof a.book === "string" ? a.book : "live";
+    const entry = a.seq != null ? `#${a.seq}` : a.tail != null ? `last ${a.tail}` : "";
+    return ["level book", book, entry].filter(Boolean).join(" ");
+  }
+  const ref = a.layer != null && a.n != null ? `L${a.layer} N${a.n}` : a.layer != null && a.head != null ? `L${a.layer} h${a.head}` : a.layer != null ? `L${a.layer}` : "";
   const extra =
     typeof a.command === "string"
       ? short(a.command)

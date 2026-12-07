@@ -492,6 +492,97 @@ TOOLS: List[Dict[str, Any]] = [
      "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}, "token": {"type": "string"}}, "required": ["text"]}},
     {"name": "show_search", "description": "Run a lens search in the atlas's left panel, so the person sees the matching neurons listed.",
      "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
+    {"name": "level_status", "description": "Levelling status: runtime readiness, model shape, whether the model is cleanly at base "
+     "(no active vault edits), live Level Book integrity, replayable books (live plus verified recorded 31B books), and starter briefs summary.",
+     "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "level_briefs", "description": "List the built-in Levelling starter briefs: each brief's name, target behavior, metric, "
+     "direction, least effect, allowed weight projections, fresh-reading budget, controls per family, and practice/kept-back/near-miss frame counts.",
+     "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "level_estimate", "description": "Dry off-GPU cost quote for a Levelling side-by-side weight-edit audition (never locks the GPU "
+     "and writes nothing to the Level Book). Returns estimated forward passes, wall seconds, and peak GiB above the model. "
+     "Column ops ('silence', 'scale') target down_proj; row ops ('silence_rows', 'scale_rows') target gate_proj or up_proj. " + PAGE_NOTE,
+     "inputSchema": {"type": "object", "properties": {
+         "op": {"type": "string", "enum": ["silence", "scale", "silence_rows", "scale_rows"], "default": "silence",
+                "description": "weight operation: silence/scale on down_proj columns, or silence_rows/scale_rows on gate_proj or up_proj rows"},
+         "linear": {"type": "string", "enum": ["down_proj", "gate_proj", "up_proj"], "default": "down_proj",
+                    "description": "target projection matrix (down_proj for silence/scale; gate_proj or up_proj for silence_rows/scale_rows)"},
+         "layer": LN["layer"],
+         "neurons": {"type": "array", "items": {"type": "integer"}, "minItems": 1, "maxItems": 64,
+                     "description": "distinct neuron indices (from 0) at this layer to edit"},
+         "factor": {"type": "number", "default": 0.0, "description": "scale factor for scale/scale_rows (ignored for silence ops)"},
+         "dose": {"type": "number", "default": 1.0, "description": "non-zero edit dose multiplier (default 1.0)"},
+         "question": {"type": "string", "description": "optional prompt to price (defaults to a short sample prompt)"},
+         "answer": {"type": "string", "description": "optional reference answer for paired metrics pricing"},
+         "system": {"type": "string", "description": "optional system prompt"},
+         "controls_family": {"type": "string", "enum": ["other_sites", "other_sites_matched", "same_site"], "default": "other_sites",
+                             "description": "matched random control family"},
+         "controls_count": {"type": "integer", "minimum": 1, "maximum": 19, "default": 3,
+                            "description": "number of random control edits (1 to 19)"},
+         "controls_seed": {"type": "integer", "minimum": 0, "default": 0},
+         "match_tolerance": {"type": "number", "minimum": 1.0, "maximum": 50.0},
+         "include_paired": {"type": "boolean", "default": True,
+                            "description": "whether to include the paired two-batch-class (small & large) metrics reading"},
+         "max_new": {"type": "integer", "minimum": 4, "maximum": 256, "default": 32,
+                     "description": "max new tokens to generate in the written three-voice audition"},
+         "thinking": {"type": "boolean", "default": False},
+         "sampled": {"type": "boolean", "default": False},
+         "temperature": {"type": "number", "minimum": 0.0, "maximum": 2.0, "default": 0.8},
+         "top_p": {"type": "number", "exclusiveMinimum": 0.0, "maximum": 1.0, "default": 0.95},
+         "top_k": {"type": "integer", "minimum": 0, "maximum": 500, "default": 64},
+         "sampler_seed": {"type": "integer", "minimum": 0, "default": 1},
+         "toward_word": {"type": "string", "description": "optional single-token contrast target word for paired odds"},
+         "away_word": {"type": "string", "description": "optional single-token contrast opposite word for paired odds"},
+         "odds_at": {"type": "string", "enum": ["end", "span"], "default": "end"},
+         "name": {"type": "string", "description": "optional short label for this audition"}},
+         "required": ["layer", "neurons"]}},
+    {"name": "level_compare", "description": "Live non-destructive weight-edit audition: runs base, the proposed weight edit, and 1 to 19 "
+     "random control edits side by side in the same batched forward (plus optional paired two-batch metrics when `answer` is given and "
+     "`include_paired` is true). Leaves weights completely untouched after the call (refuses with 409 if any vault edit is active) and "
+     "records the reading in the append-only Level Book, returning three-voice outputs, paired metrics, and Level Book `seq`. " + PAGE_NOTE,
+     "inputSchema": {"type": "object", "properties": {
+         "op": {"type": "string", "enum": ["silence", "scale", "silence_rows", "scale_rows"], "default": "silence",
+                "description": "weight operation: silence/scale on down_proj columns, or silence_rows/scale_rows on gate_proj or up_proj rows"},
+         "linear": {"type": "string", "enum": ["down_proj", "gate_proj", "up_proj"], "default": "down_proj",
+                    "description": "target projection matrix (down_proj for silence/scale; gate_proj or up_proj for silence_rows/scale_rows)"},
+         "layer": LN["layer"],
+         "neurons": {"type": "array", "items": {"type": "integer"}, "minItems": 1, "maxItems": 64,
+                     "description": "distinct neuron indices (from 0) at this layer to edit"},
+         "factor": {"type": "number", "default": 0.0, "description": "scale factor for scale/scale_rows (ignored for silence ops)"},
+         "dose": {"type": "number", "default": 1.0, "description": "non-zero edit dose multiplier (default 1.0)"},
+         "question": {"type": "string", "description": "prompt to hear base, edit, and control edits answer side by side"},
+         "answer": {"type": "string", "description": "optional reference answer enabling paired two-batch metrics when include_paired is true"},
+         "system": {"type": "string", "description": "optional system prompt"},
+         "controls_family": {"type": "string", "enum": ["other_sites", "other_sites_matched", "same_site"], "default": "other_sites",
+                             "description": "matched random control family"},
+         "controls_count": {"type": "integer", "minimum": 1, "maximum": 19, "default": 3,
+                            "description": "number of random control edits (1 to 19)"},
+         "controls_seed": {"type": "integer", "minimum": 0, "default": 0},
+         "match_tolerance": {"type": "number", "minimum": 1.0, "maximum": 50.0},
+         "include_paired": {"type": "boolean", "default": True,
+                            "description": "when true and `answer` is provided, also run paired small & large batch-class metrics"},
+         "max_new": {"type": "integer", "minimum": 4, "maximum": 256, "default": 32,
+                     "description": "max new tokens to generate in the written three-voice audition"},
+         "thinking": {"type": "boolean", "default": False},
+         "sampled": {"type": "boolean", "default": False},
+         "temperature": {"type": "number", "minimum": 0.0, "maximum": 2.0, "default": 0.8},
+         "top_p": {"type": "number", "exclusiveMinimum": 0.0, "maximum": 1.0, "default": 0.95},
+         "top_k": {"type": "integer", "minimum": 0, "maximum": 500, "default": 64},
+         "sampler_seed": {"type": "integer", "minimum": 0, "default": 1},
+         "toward_word": {"type": "string", "description": "optional single-token contrast target word for paired odds"},
+         "away_word": {"type": "string", "description": "optional single-token contrast opposite word for paired odds"},
+         "odds_at": {"type": "string", "enum": ["end", "span"], "default": "end"},
+         "name": {"type": "string", "description": "optional short label for this audition"}},
+         "required": ["layer", "neurons", "question"]}},
+    {"name": "level_book", "description": "Model-free replay of the append-only Level Book. Omit `seq` to list the newest entries "
+     "(up to `tail`, default 15); pass `seq` to inspect one entry's full replay card (three-voice outputs, paired metrics, verdict, "
+     "reasons, batteries, and plan in page layers). Use `book` from `level_status` (default 'live', or a verified recorded 31B book).",
+     "inputSchema": {"type": "object", "properties": {
+         "seq": {"type": "integer", "minimum": 0, "description": "optional Level Book line number to inspect in full"},
+         "book": {"type": "string", "default": "live", "description": "book id from level_status (default 'live')"},
+         "tail": {"type": "integer", "minimum": 1, "maximum": 200, "default": 15,
+                  "description": "number of newest entries to list when seq is omitted"},
+         "redacted": {"type": "boolean", "default": False, "description": "if true, return the redacted driver view"}},
+         "required": []}},
 ]
 UI_TOOLS = {"select_neuron": "select", "select_head": "head", "open_tab": "tab", "camera": "camera", "highlight_neurons": "highlight",
             "annotate_neurons": "annotate", "show_text": "text", "show_search": "search"}
@@ -864,6 +955,66 @@ async def call(name: str, args: Optional[Dict[str, Any]], api: Any, chat: str = 
         r = await api.get("/api/atlas/neuron/heads", layer=a["layer"], n=a["n"])
         return {role: [{"head": cite_head(x["layer"], x["heads"][0]) + (f"-{x['heads'][-1]}" if len(x["heads"]) > 1 else ""), "z": x["z"]}
                        for x in rows] for role, rows in r["roles"].items()}
+    if name == "level_status":
+        return await api.get("/api/level/status")
+    if name == "level_briefs":
+        return await api.get("/api/level/briefs")
+    if name in ("level_estimate", "level_compare"):
+        _need(a, "layer", "neurons")
+        if name == "level_compare":
+            _need(a, "question")
+        if not isinstance(a["neurons"], list) or not a["neurons"]:
+            raise ToolError("Provide a non-empty list of integer neuron indices in `neurons`.")
+        keys = ("op", "linear", "layer", "neurons", "factor", "dose", "question", "answer", "system",
+                "controls_family", "controls_count", "controls_seed", "match_tolerance", "max_new",
+                "thinking", "sampled", "temperature", "top_p", "top_k", "sampler_seed", "include_paired",
+                "toward_word", "away_word", "odds_at", "name")
+        body: Dict[str, Any] = {k: a[k] for k in keys if a.get(k) is not None}
+        if name == "level_estimate":
+            if not isinstance(body.get("question"), str) or not body["question"].strip():
+                body["question"] = "Write a short reply."
+            if body.get("include_paired", True) and not (isinstance(body.get("answer"), str) and body["answer"].strip()):
+                body["answer"] = "OK."
+            r = await api.post("/api/level/estimate", body)
+            return {
+                **to_page(r),
+                "edit": {
+                    "layer": int(a["layer"]) + 1,
+                    "page_layer": int(a["layer"]) + 1,
+                    "neurons": [int(n) for n in a["neurons"]],
+                    "cited": [cite(a["layer"], n) for n in a["neurons"]],
+                    "op": body.get("op", "silence"),
+                    "linear": body.get("linear", "down_proj"),
+                    "factor": body.get("factor", 0.0),
+                    "dose": body.get("dose", 1.0),
+                },
+            }
+        r = await api.post("/api/level/compare", body)
+        out = to_page(r)
+        if isinstance(out.get("edit"), dict):
+            n_list = out["edit"].get("neurons") or [int(n) for n in a["neurons"]]
+            out["edit"]["cited"] = [cite(a["layer"], n) for n in n_list]
+            out["edit"]["tensors_count"] = "PyTorch tensor names (`layers.<k>`) count from 0: layers.<k> is page layer k + 1"
+        return out
+    if name == "level_book":
+        book = str(a.get("book") or "live")
+        redacted = bool(a.get("redacted", False))
+        if a.get("seq") is not None:
+            seq = int(a["seq"])
+            r = await api.get(f"/api/level/book/{seq}", book=book, redacted="true" if redacted else "false")
+            out_b: Dict[str, Any] = {
+                "book": r.get("book"),
+                "recorded": r.get("recorded"),
+                "verify": r.get("verify"),
+                "card": to_page(r.get("card")),
+            }
+            entry_body = (r.get("entry") or {}).get("body") if isinstance(r.get("entry"), dict) else None
+            if isinstance(entry_body, dict) and entry_body.get("plan") is not None:
+                out_b["plan"] = to_page(entry_body["plan"])
+            return out_b
+        tail = max(1, min(200, int(a.get("tail", 15))))
+        r = await api.get("/api/level/book", book=book, tail=tail, redacted="true" if redacted else "false")
+        return to_page(r)
     # the person's screen
     action = UI_TOOLS[name]
     if name in ("select_neuron",):

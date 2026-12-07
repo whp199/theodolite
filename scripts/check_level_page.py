@@ -508,12 +508,22 @@ def run_section_3() -> None:
     print("Section 3: Lexicon/Vault wiring, modern-web-guidance compliance & zero kept-out words audit", flush=True)
     vault_txt = (FRONTEND / "src" / "screens" / "Vault.tsx").read_text(encoding="utf-8")
     cmp_txt = (FRONTEND / "src" / "screens" / "vault" / "ComparePanel.tsx").read_text(encoding="utf-8")
+    lvl_txt = (FRONTEND / "src" / "screens" / "Levelling.tsx").read_text(encoding="utf-8")
+    inc_txt = (FRONTEND / "src" / "screens" / "Incipit.tsx").read_text(encoding="utf-8")
     css_txt = (FRONTEND / "src" / "index.css").read_text(encoding="utf-8")
     lex_txt = (FRONTEND / "src" / "screens" / "Lexicon.tsx").read_text(encoding="utf-8")
     ent_txt = (FRONTEND / "src" / "screens" / "lexicon" / "entries.ts").read_text(encoding="utf-8")
 
-    # Vault & modern-web-guidance compliance
-    check('"compare"' in vault_txt and "<ComparePanel />" in vault_txt, "Vault.tsx wires compare tab and ComparePanel")
+    # Vault, Levelling, Incipit & modern-web-guidance compliance
+    check('"compare"' in vault_txt and "<ComparePanel />" in vault_txt and "href.levelling()" in vault_txt,
+          "Vault.tsx wires compare tab, ComparePanel, and link to #/levelling")
+    check("export const Levelling" in lvl_txt and "<ComparePanel standalone" in lvl_txt
+          and "/api/level/status" in lvl_txt,
+          "Levelling.tsx exports Levelling, reads /api/level/status, and embeds standalone ComparePanel")
+    check("standalone?: boolean" in cmp_txt and 'role: "tabpanel"' in cmp_txt,
+          "ComparePanel.tsx supports standalone mode while preserving tabpanel semantics in Vault")
+    check("href.levelling()" in inc_txt and "href.pad()" in inc_txt,
+          "Incipit.tsx features Levelling and Mind Pad links")
     check("vault-tablist" in vault_txt and "aria-controls" not in vault_txt,
           "Vault.tsx uses single-row .vault-tablist and omits aria-controls per tabs guide")
     check('role="region"' in cmp_txt and 'tabIndex={0}' in cmp_txt and "lvl-table-wrap" in cmp_txt,
@@ -560,6 +570,7 @@ def run_section_3() -> None:
         "frontend/src/screens/vault/compare.ts",
         "frontend/src/screens/vault/compareRecorded.ts",
         "frontend/src/screens/vault/ComparePanel.tsx",
+        "frontend/src/screens/Levelling.tsx",
     ]
     for rel in audit_files:
         txt = (ROOT_DIR / rel).read_text(encoding="utf-8")

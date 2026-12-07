@@ -3,6 +3,7 @@
 Mounted by `backend/server.py` at `/api/level/*` under the shared loopback guard (`local_pages_only`) and the single
 `_GPU_LOCK`, following the exact binding pattern of `backend/atlas.py`:
 - `GET /api/level/status`          — runtime readiness, base cleanliness, ledger verification, replayable books.
+- `GET /api/level/briefs`          — safe public metadata for built-in Levelling starter briefs (never kept-back frames).
 - `POST /api/level/estimate`       — dry off-GPU cost quote for a side-by-side audition (no GPU lock).
 - `POST /api/level/compare`        — base, edit, and control edit(s) heard side by side in one batched forward, plus
                                      optional paired next-piece table in two batch classes (`small` & `large`). Never
@@ -684,6 +685,42 @@ def level_status() -> Dict[str, Any]:
         "books": books_out,
         "starter_briefs": starters,
     }
+
+
+@router.get("/briefs")
+def level_briefs() -> Dict[str, Any]:
+    """Return safe public metadata for the built-in Levelling starter briefs (never returning kept-back templates)."""
+    tok = None
+    if _get_state is not None:
+        try:
+            rt, _vault = _get_state()
+            if rt is not None:
+                tok = getattr(rt, "tokenizer", None)
+        except Exception:
+            tok = None
+
+    briefs_map = lbr.starter_briefs(tokenizer=tok)
+    items: List[Dict[str, Any]] = []
+    for b in briefs_map.values():
+        items.append(
+            {
+                "name": b.name,
+                "behavior": b.behavior,
+                "metric": b.metric,
+                "direction": int(b.direction),
+                "least_effect": float(b.least_effect),
+                "allowed_projections": list(b.allowed_tensors),
+                "budget_m": int(b.max_fresh_readings),
+                "controls_per_family": int(b.default_controls),
+                "n_practice_frames": len(b.generator.frames_for("practice")),
+                "n_kept_back_frames": len(b.generator.frames_for("kept_back")),
+                "n_near_miss_frames": len(b.near_miss_generator.frames_for("kept_back")),
+                "prompt_arms_count": len(b.prompt_arms),
+                "thinking": bool((b.chat_settings or {}).get("thinking", False)),
+                "compare_settings": bool(b.compare_settings),
+            }
+        )
+    return {"count": len(items), "briefs": items}
 
 
 @router.post("/estimate")

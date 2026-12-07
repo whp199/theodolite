@@ -246,7 +246,15 @@ export const Vault: React.FC<{ route: Route }> = ({ route }) => {
 
       {ui.tab === "find" ? <FindPanel /> : null}
       {ui.tab === "edit" ? <EditPanel /> : null}
-      {ui.tab === "compare" ? <ComparePanel /> : null}
+      {ui.tab === "compare" ? (
+        <>
+          <p style={{ margin: "18px 0 0", fontSize: 15, fontStyle: "italic", color: "var(--muted)" }}>
+            Weight-space levelling now has its dedicated home on{" "}
+            <a href={href.levelling()}>Levelling</a>; this tab keeps the same workbench inside the vault.
+          </p>
+          <ComparePanel />
+        </>
+      ) : null}
       {ui.tab === "history" ? <HistoryPanel /> : null}
       {ui.tab === "lql" ? <ConsolePanel /> : null}
     </Page>

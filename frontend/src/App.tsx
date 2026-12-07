@@ -5,6 +5,8 @@ import { Page } from "./components/kit";
 
 // each page is its own chunk: the lexicon and the lineage are long, and most visits open one page
 const Incipit = lazy(() => import("./screens/Incipit").then((m) => ({ default: m.Incipit })));
+const Levelling = lazy(() => import("./screens/Levelling").then((m) => ({ default: m.Levelling })));
+const Pad = lazy(() => import("./screens/Pad").then((m) => ({ default: m.Pad })));
 const Instrument = lazy(() => import("./screens/Instrument").then((m) => ({ default: m.Instrument })));
 const LayerLeaf = lazy(() => import("./screens/LayerLeaf").then((m) => ({ default: m.LayerLeaf })));
 const NeuronFolio = lazy(() => import("./screens/NeuronFolio").then((m) => ({ default: m.NeuronFolio })));
@@ -17,6 +19,8 @@ const Lineage = lazy(() => import("./screens/Lineage").then((m) => ({ default: m
 
 const TITLES: Record<Route["name"], string> = {
   incipit: "Theodolite",
+  levelling: "Levelling — Theodolite",
+  pad: "Mind Pad — Theodolite",
   instrument: "The Instrument — Theodolite",
   layer: "A layer’s leaf — Theodolite",
   neuron: "A neuron’s folio — Theodolite",
@@ -40,6 +44,10 @@ function screenFor(route: Route) {
   switch (route.name) {
     case "incipit":
       return <Incipit route={route} />;
+    case "levelling":
+      return <Levelling route={route} />;
+    case "pad":
+      return <Pad route={route} />;
     case "instrument":
       return <Instrument route={route} />;
     case "layer":

@@ -461,7 +461,7 @@ const ReplayInspector: React.FC<{ card: ReplayCard }> = ({ card }) => {
   );
 };
 
-export const ComparePanel: React.FC = () => {
+export const ComparePanel: React.FC<{ standalone?: boolean }> = ({ standalone = false }) => {
   const ui = useVaultUi();
   const activeEdits = useTheodoliteStore((s) => s.activeEdits);
   const form = ui.compareForm;
@@ -683,12 +683,18 @@ export const ComparePanel: React.FC = () => {
     { id: "recorded", label: `recorded 31B claim check (${RECORDED_BOOK_LAST_RUN})`, recorded: true, exists: true, entries: RECORDED_REPLAY_CARDS.length, ok: true, head: RECORDED_BOOK_HEAD },
   ];
 
+  const panelProps = standalone
+    ? {}
+    : {
+        role: "tabpanel" as const,
+        id: "panel-compare",
+        "aria-labelledby": "tab-compare",
+      };
+
   return (
     <section
-      role="tabpanel"
-      id="panel-compare"
-      aria-labelledby="tab-compare"
-      style={{ paddingTop: 34, display: "flex", flexDirection: "column", gap: 40 }}
+      {...panelProps}
+      style={{ paddingTop: standalone ? 8 : 34, display: "flex", flexDirection: "column", gap: 40 }}
     >
       {/* Single polite live region for accessible error and status announcements */}
       <div className="visually-hidden" aria-live="polite" role="status">

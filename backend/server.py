@@ -45,6 +45,7 @@ from pydantic import BaseModel, Field, StrictInt, ValidationError
 
 from backend import atlas as atlas_routes
 from backend import level_routes
+from backend import pad_routes
 from backend import scientist_chat
 from backend import w4a16_fast
 from backend import causal_check as cc
@@ -1680,6 +1681,8 @@ atlas_routes.bind(get_app_state, _GPU_LOCK)
 app.include_router(atlas_routes.router)
 level_routes.bind(get_app_state, _GPU_LOCK)
 app.include_router(level_routes.router)
+pad_routes.bind(get_app_state, _GPU_LOCK)
+app.include_router(pad_routes.router)
 # the atlas's scientist chat (backend/scientist_chat.py): an OpenAI-compatible model's tool calls come back through
 # this app's own routes
 scientist_chat.bind(app)

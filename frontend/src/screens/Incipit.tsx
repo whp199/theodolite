@@ -150,7 +150,36 @@ const TitleColumn: React.FC = () => {
         <span>a vocabulary of 262,144 word-pieces</span>
       </p>
 
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px 18px" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px 16px" }}>
+        <a
+          href={href.levelling()}
+          className="btn-primary"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            color: "var(--vellum)",
+            textDecoration: "none",
+          }}
+        >
+          open levelling →
+        </a>
+        <a
+          href={href.pad()}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            minHeight: 48,
+            padding: "12px 20px",
+            fontSize: 18,
+            ...sc("0.16em", undefined, INK),
+            textDecoration: "none",
+            background: "transparent",
+            border: "1px solid #C9BEAC",
+            borderRadius: 2,
+          }}
+        >
+          open mind pad →
+        </a>
         <a
           href="#begin"
           onClick={toBegin}
@@ -158,12 +187,12 @@ const TitleColumn: React.FC = () => {
             display: "inline-flex",
             alignItems: "center",
             minHeight: 48,
-            padding: "12px 22px",
-            fontSize: 18,
-            ...sc("0.16em", undefined, INK),
+            padding: "12px 18px",
+            fontSize: 17,
+            ...sc("0.16em", undefined, MUTED),
             textDecoration: "none",
             background: "transparent",
-            border: "1px solid #C9BEAC",
+            border: `1px solid ${HAIR}`,
             borderRadius: 2,
           }}
         >
@@ -1291,6 +1320,129 @@ const MakersMarks: React.FC = () => (
   </section>
 );
 
+/* ------------------------------------------------------------ featured showcase: Levelling & Mind Pad */
+
+const FeaturedInstruments: React.FC = () => (
+  <section aria-labelledby="featured-head" style={{ display: "flex", flexDirection: "column", gap: 20, padding: "30px 0 36px" }}>
+    <div className="row-between">
+      <h2 className="h-sec" id="featured-head">
+        main instruments · levelling &amp; the mind pad
+      </h2>
+      <span style={{ fontSize: 15, fontStyle: "italic", color: MUTED }}>
+        weight-space experiments alongside live token-by-token inspection
+      </span>
+    </div>
+
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))",
+        gap: 22,
+      }}
+    >
+      <article
+        style={{
+          border: "1px solid var(--gilt-rule)",
+          borderTop: "3px solid var(--rubric)",
+          padding: "22px 24px",
+          display: "flex",
+          flexDirection: "column",
+          gap: 12,
+          minWidth: 0,
+        }}
+      >
+        <span style={sc("0.2em", 13, "#8F2B1E")}>main capability · weight-space experiments</span>
+        <h3 style={{ margin: 0, fontSize: 30, fontWeight: 500, lineHeight: 1.15, color: INK }}>Levelling</h3>
+        <p style={{ margin: 0, fontSize: 18, lineHeight: 1.55, color: INK }}>
+          Test reproducible weight edits—silencing or scaling <span className="mono">down_proj</span> columns,{" "}
+          <span className="mono">gate_proj</span>/<span className="mono">up_proj</span> rows, or stacked recipes—in the same batched forward
+          beside the untouched base and matched control edits, without leaving the weights changed.
+        </p>
+        <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5, color: MUTED }}>
+          <strong>How to use it:</strong> run weight edits directly with presets or custom layer/neuron recipes, replay hash-chained 31B
+          Claim Gate verdicts offline, <strong>or let the built-in LLM Scientist run Levelling for you</strong>—searching for candidate
+          neurons, quoting GPU cost, running non-destructive weight comparisons, and explaining the Level Book in plain English.
+        </p>
+        <div style={{ marginTop: "auto", paddingTop: 8, display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center" }}>
+          <a
+            href={href.levelling()}
+            className="btn-primary"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              minHeight: 44,
+              padding: "0 20px",
+              fontSize: 17,
+              color: "var(--vellum)",
+              textDecoration: "none",
+            }}
+          >
+            open levelling →
+          </a>
+          <a
+            href={href.atlasScientist()}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              minHeight: 44,
+              padding: "0 14px",
+              fontSize: 15,
+              ...sc("0.14em", 14, "#7A5C28"),
+              textDecoration: "none",
+              border: "1px solid var(--gilt-rule)",
+              borderRadius: 2,
+            }}
+          >
+            ask llm scientist →
+          </a>
+        </div>
+      </article>
+
+      <article
+        style={{
+          border: `1px solid ${HAIR}`,
+          borderTop: "3px solid var(--gilt-rule)",
+          padding: "22px 24px",
+          display: "flex",
+          flexDirection: "column",
+          gap: 12,
+          minWidth: 0,
+        }}
+      >
+        <span style={sc("0.2em", 13, "#7A5C28")}>interactive trace · j-space &amp; neuron pad</span>
+        <h3 style={{ margin: 0, fontSize: 30, fontWeight: 500, lineHeight: 1.15, color: INK }}>The Mind Pad</h3>
+        <p style={{ margin: 0, fontSize: 18, lineHeight: 1.55, color: INK }}>
+          Stream or step through completions in a Mikupad-style pad with inline overlays for confidence, depth of thought, memory vs. context,
+          J-space pivots, and single-neuron spotlighting across the token stream.
+        </p>
+        <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5, color: MUTED }}>
+          <strong>How to use it:</strong> generate, continue freely until stop, or inspect any prompt; hover a word to peek and branch from
+          alternatives; or click any word to dissect its concept phases, “Why A over B?” logit attribution, active neurons, and attention.
+        </p>
+        <div style={{ marginTop: "auto", paddingTop: 8, display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center" }}>
+          <a
+            href={href.pad()}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              minHeight: 44,
+              padding: "0 18px",
+              fontSize: 17,
+              ...sc("0.16em", undefined, INK),
+              textDecoration: "none",
+              background: "transparent",
+              border: "1px solid #C9BEAC",
+              borderRadius: 2,
+            }}
+          >
+            open mind pad →
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+);
+
 /* ------------------------------------------------------------ the page */
 
 export const Incipit: React.FC<{ route: Route }> = ({ route }) => {
@@ -1326,6 +1478,8 @@ export const Incipit: React.FC<{ route: Route }> = ({ route }) => {
 
       <FrontApparatus s={sighting} geo={geo} />
 
+      <SectionDivider />
+      <FeaturedInstruments />
       <SectionDivider />
       <HowItWorks s={sighting} />
       <TwoWays />

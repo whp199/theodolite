@@ -57,6 +57,8 @@ const Diamond: React.FC<{ fill: string }> = ({ fill }) => (
 /* ------------------------------------------------------------ the frame */
 
 const NAV: { key: string; label: string; to: string; match: Route["name"][] }[] = [
+  { key: "levelling", label: "levelling", to: href.levelling(), match: ["levelling"] },
+  { key: "pad", label: "mind pad", to: href.pad(), match: ["pad"] },
   { key: "instrument", label: "instrument", to: href.instrument(), match: ["instrument", "layer", "neuron"] },
   { key: "atlas", label: "atlas", to: href.atlas(), match: ["atlas"] },
   { key: "landmarks", label: "landmarks", to: href.landmarks(), match: ["landmarks"] },
