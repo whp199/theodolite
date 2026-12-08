@@ -133,3 +133,37 @@ After the census layer-gap study and its three GPU kill-pilots ([`ANSWER.md`](..
 The atlas follows [lyramakesmusic’s neuron-explorer](https://github.com/lyramakesmusic/neuron-explorer), made for
 Qwen3.5-4B; [INSTRUMENT.md](INSTRUMENT.md) sets the two side by side. A **scientist** in the side panel reads the atlas with the same tools, runs
 pushes and texts, and points at what it finds on the map.
+
+## Steering vector recipes: caring, contempt, and a stage villain
+
+On 11 November 2026, searching the atlas, a scientist chat found two recipes of three neurons each that change the
+voice the model answers in. Each neuron is pushed along its write direction by a share of its layer’s stream:
+
+| recipe | layer · neuron · dose |
+|---|---|
+| **caring** | 36 · 1095 · +0.35, 44 · 9148 · +0.5, 44 · 2057 · −0.25 |
+| **contempt** | the same three, every sign flipped |
+| **a stage villain** | 40 · 21379 · −1.0, 42 · 4330 · −0.5, 43 · 8862 · +0.4 |
+
+The instrument wrote each recipe out as a llama.cpp control vector, so it runs without Theodolite (checked on the QAT
+Q4_0 GGUF; other GGUFs are untried). They are published as
+[Steering vectors 1](https://github.com/whp199/theodolite/releases/tag/steering-vectors-1):
+
+```bash
+llama-server -m gemma-4-31B-it-QAT-Q4_0.gguf --control-vector-scaled gemma4-31b-caring.gguf:1
+```
+
+What was checked, described and not judged against a bar set beforehand:
+- each file is, bit for bit, what the export writes from the checkpoint;
+- in llama.cpp, caring and contempt showed on all three prompts tried;
+- the caring file run backwards (`:-1`) wrote the contempt file’s answers to the letter;
+- in the instrument, on five prompts the recipes were not tuned on, caring showed on three and contempt on four;
+- the villain shows in llama.cpp too, but sits at its breaking point there.
+
+What was not checked:
+- whether any of them changes what the model does, rather than how it sounds;
+- sampled answers, long chats, thinking turned on, or prompts outside English.
+
+Each push is also more than one neuron can write by itself (1.3 times, for layer 36’s neuron 1095). So a recipe
+carries the effect of a direction, not of “the neuron turned up”. To make your own on a CPU in about ten seconds,
+from a GGUF you already have, see `scripts/export_control_vector.py` and [ARCHITECTURE §6](../ARCHITECTURE.md).

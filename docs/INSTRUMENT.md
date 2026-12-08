@@ -186,3 +186,35 @@ system prompt, keeps it under a name you give; the count beside it opens the lis
 `$THEODOLITE_SAVED_PROMPTS` if it is set, else `${XDG_DATA_HOME:-~/.local/share}/theodolite/saved_prompts.json`, outside the
 repository, so every checkout and every browser shares one list (`GET`, `POST` and `DELETE /api/saved_prompts`; refused to
 pages from any other host than this machine).
+
+## Mind Pad (`#/pad`)
+
+Mind Pad is a Mikupad-inspired interactive J-space, logit-attribution, and neuron microscope (`backend/pad_routes.py`,
+`frontend/src/screens/Pad.tsx`). It works live against the model server (`/api/pad/*`) and ships with a built-in
+60-layer curated demo session so anyone can explore the interface without a GPU.
+
+- **Streaming, Continue & Free run.** Generate with **Generate**, extend an existing response with **Continue**, advance
+  one token with **Step +1**, or toggle **Free run (until stop)** (`unbounded: true`, up to 2,048 total tokens) to let
+  the model write until its natural stop mark or until you press **Stop**. Long runs trace cleanly over the trailing
+  512-token window (`truncate_tail: true`).
+- **Manuscript overlays & instant branching.** Color every word by **Confidence (P)**, **Depth of Thought**
+  (crystallization layer), **Memory vs. Context** (FFN vs. attention share), **J-Space Pivot**, or **Neuron Spotlight**.
+  Hover any word for a quick-peek popover of competing candidates, click an alternative to fork a new branch (with
+  undo/redo and branch switching), or nudge probabilities with per-token logit bias and neuron pushes.
+- **Target-token microscope.** Click any word (or the **`+ next ?`** ghost token) to read:
+  - **Concept Phases** (early → mid → late → final J-space trajectory + plain-English synthesis);
+  - **Alternatives & Branch** (top candidates scaled to #1 with `Why not?` jump links);
+  - **Why A over B?** (60-layer Attention Δ and FFN Δ direct logit attribution + cumulative J++ margin + opposing
+    pro-A and pro-B neurons);
+  - **J-Space Ascent** (layer-by-layer J++ vs. naked-eye emergence);
+  - **Active Neurons** (top 24 writing poles ranked by write strength or activation score, with one-click **Spotlight in
+    text**, `Push +`/`−`, and direct links into `#/atlas`);
+  - **Attention** (layer/head attention weights back over the prompt and thought span).
+
+## The LLM Scientist (`#/atlas/scientist` & inline on `#/levelling`)
+
+The built-in **LLM Scientist** runs in the Atlas side panel (`#/atlas/scientist`) and inline right on **`#/levelling`**.
+It drives Claude Code by default, or Codex, Gemini (through Antigravity or the Gemini CLI), or any OpenAI-compatible
+endpoint (such as Ollama or LM Studio). Alongside its atlas, search, passage, and steering tools, it has direct
+Levelling tools (`level_status`, `level_briefs`, `level_estimate`, `level_compare`, `level_book`) so users do not need
+to know layer numbers or projection matrices to plan, run, and interpret weight-space edits.

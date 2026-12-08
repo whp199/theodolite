@@ -110,3 +110,42 @@ REPORT §3.4). Where each fault stands now:
   own, the MCP server’s tools take turns under a lock of their own, so no other call lands between an edit’s two
   answers. The voice is one question, so it shows what an edit did to that answer only; the study tested only DELETE
   by cause and effect (E6 §2.3).
+
+## Provenance, AI Assistance & Foundations
+
+**Provenance and AI assistance.** The experiments, analyses and reports in `experiments/` were designed, run and
+written by Claude Code agents (Anthropic), directed by the repository owner: parallel experiment agents, independent
+adversarial verifiers, and a separate lens-refit session. Every headline claim in `experiments/REPORT.md` was re-tested
+by an independent verifier. The verifiers that read a lens used the same base-fitted ones ([FINDINGS](FINDINGS.md)),
+and the claims that failed are listed in §4 of that report. The exception is what an Antigravity (Gemini) agent made
+in pull request 6: the two Levelling trial folders in `experiments/results/levelling_trials/`, which it registered
+and whose trials it read, and the three session transcripts of its card run of 21 November 2026 in
+`experiments/results/levelling/transcripts/` (`lvl_20261121T1741…`). They stay committed unchanged; Claude Code
+reviewed and mended the pull request.
+
+**What is built on.** Theodolite joins four recent pieces of research on one mount — the **Jacobian lens and J-space**
+of Gurnee et al. (Anthropic, 2026) [2], the **J++ lens** of Ayonrinde & Lindsey (2026) [4] hosted by Neuronpedia [6],
+**two-poled GeGLU neurons** from Cammarata’s *Neural Networks Are Already Clean* (Goodfire, 2026) [9], and the
+**LARQL / VINDEX** neuron-vault naming after Hay (chrishayuk) [10] — alongside lyramakesmusic’s
+[neuron-explorer](https://github.com/lyramakesmusic/neuron-explorer) [47] (adapted under its MIT licence; see
+[`NOTICE`](../NOTICE)), the logit lens [8], Elhage et al.’s residual-stream view [14], linear CKA [13], activation
+steering [21, 22], Löwdin symmetric orthogonalisation [33], and `interp-engine` [36]. Goodfire’s neuron atlas of
+Qwen3.6-35B-A3B [54], published on 10 November 2026 after this atlas went public, reads neurons from where they fire
+rather than by pushing them. Bracketed numbers refer to [`REFERENCES.md`](../REFERENCES.md).
+
+**What is new here.**
+- **First public neuron map of a 31B:** every one of Gemma-4-31B-it’s 1,290,240 feed-forward neurons mapped with lens
+  words, weight links, and passages (REFERENCES §J).
+- **Model-calibrated volunteer census:** random controls shaped through Gemma’s post-feed-forward norm, split-half word
+  scoring, per-neuron `p` and layer-wide FDR `q`, write-ceiling doses where needed, pre-registered layer trials, and
+  canary-verified volunteer kits pinned to a tag.
+- **Audit mends built in:** seven of nine faults found by the first study’s audit are mended or applied in the
+  interface (stream-scaled quiet-masked nudges, order-free Löwdin frames, direct-path threads, layer-41 label gate,
+  measured wiring checks, llama.cpp control-vector export, and dual Rubric/Apparatus readings).
+
+**Derived files & licensing note.** Code is licensed under the **Apache License 2.0** ([`LICENSE`](../LICENSE));
+third-party attributions and exceptions are in [`NOTICE`](../NOTICE). This repository does **not** redistribute a
+model’s weights as a whole, lens tensors or third-party corpora. Eleven small files under `experiments/results/` (two
+control vectors, nine LoRA adapters: the records of two measured runs) hold numbers derived from Gemma 4’s weights and
+are passed on under its Apache License 2.0: see [`NOTICE`](../NOTICE). Gemma is a trademark of Google LLC; this project
+is independent research, not affiliated with or endorsed by Google.
