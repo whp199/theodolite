@@ -49,6 +49,13 @@ MIN_FRAMES_PER_HALF = 2
 HALF_BAR_FRACTION = 0.5
 KNOBS_MATCH_FRACTION = 0.95
 
+# Owner-adopted trial-5 rule preset constants (trial-3 stays supported for legacy registrations; trial-4 stays in
+# RULES_NOT_ADOPTED).
+TRIAL5_LOUDNESS_MIN_RATIO = 0.5
+TRIAL5_NORM_EPS = 1e-8
+TRIAL_RULE_VERSIONS: Dict[str, int] = {"trial-3": 3, "trial-5": 5}
+TRIAL_RULE_DEFAULT = "trial-5"
+
 # whether a reading compared the brief's author prompt arms with the edit (`cheaper_knobs["prompt_arms_state"]`);
 # any other value is the reason they were not run, in plain words
 PROMPT_ARMS_RUN = "run"
@@ -395,12 +402,24 @@ def control_standing(
     non_fin = C - len(valid)
     if ev is None or C == 0:
         return {
-            "count": C, "non_finite": non_fin, "at_least": None, "as_read_at_least": None, "p_emp": None,
-            "p_fw": None, "tops_every_control": False, "passes_alpha": False,
+            "count": C, "effective_count": 0, "non_finite": non_fin, "at_least": None, "as_read_at_least": None,
+            "p_emp": None, "p_fw": None, "tops_every_control": False, "passes_alpha": False,
         }
     ae = abs(ev)
     as_read = sum(1 for v in valid if v >= ae)
     at_least = as_read + non_fin
+    if effective_count is not None and int(effective_count) <= 0:
+        return {
+            "count": C,
+            "effective_count": 0,
+            "non_finite": non_fin,
+            "at_least": at_least,
+            "as_read_at_least": as_read,
+            "p_emp": 1.0,
+            "p_fw": 1.0,
+            "tops_every_control": False,
+            "passes_alpha": False,
+        }
     c_eff = C if effective_count is None else max(1, min(C, int(effective_count)))
     p_emp = min(1.0, (1 + at_least) / float(c_eff + 1))
     p_fw = min(1.0, float(max_fresh_readings) * p_emp)
@@ -415,6 +434,188 @@ def control_standing(
         "tops_every_control": at_least == 0,
         "passes_alpha": bool(p_fw <= float(alpha) + 1e-12),
     }
+
+
+def trial5_loudness_valid(
+    edit_d: Optional[float],
+    ctl_d: Optional[float],
+    *,
+    ratio_min: float = TRIAL5_LOUDNESS_MIN_RATIO,
+) -> bool:
+    """Whether a matched or sham control edit meets trial-5's loudness floor on the brief's metric-relevant span:
+    both figures finite and non-negative, and `ctl_d >= ratio_min * edit_d` (default `ratio_min = 0.5`). Controls
+    strictly below the floor, or missing a delivered figure, are excluded from valid draws (reducing `C_eff`), rather
+    than counted as beating the edit."""
+    ed = _clean_float(edit_d)
+    cd = _clean_float(ctl_d)
+    if ed is None or cd is None or ed < 0.0 or cd < 0.0:
+        return False
+    return cd >= float(ratio_min) * ed
+
+
+def trial5_effective_controls(
+    total: int,
+    valid_count: int,
+    disjoint_sets: Optional[int],
+    *,
+    require_disjoint: bool = True,
+) -> int:
+    """Effective independent loudness-matched control draw count `C_eff` under trial-5.
+
+    - When `require_disjoint` is False (`sham_target`, `same_site`): equals `valid_count`.
+    - When `require_disjoint` is True (`other_sites_matched`):
+      - If `disjoint_sets` was not recorded (None), conservatively at most 1 draw (0 if `valid_count == 0`).
+      - Otherwise `max(0, min(valid_count, disjoint_sets - excluded))`, where `excluded = total - valid_count`.
+        When all drawn sets are pairwise disjoint (`disjoint_sets == total`), this equals `valid_count` exactly; when
+        some sets share sites, subtracting `excluded` gives the guaranteed lower bound on pairwise-disjoint valid sets.
+    """
+    vc = max(0, int(valid_count))
+    if not require_disjoint:
+        return vc
+    if disjoint_sets is None:
+        return 1 if vc >= 1 else 0
+    excluded = max(0, int(total) - vc)
+    return max(0, min(vc, int(disjoint_sets) - excluded))
+
+
+def dual_control_standing(
+    edit_value: Optional[float],
+    control_values: Sequence[Optional[float]],
+    *,
+    edit_delivered: Optional[float],
+    control_delivered: Sequence[Optional[float]],
+    max_fresh_readings: int,
+    alpha: float,
+    effective_count: Optional[int] = None,
+    filter_quiet: bool = True,
+    loudness_ratio_min: float = TRIAL5_LOUDNESS_MIN_RATIO,
+    eps: float = TRIAL5_NORM_EPS,
+) -> Dict[str, Any]:
+    """Trial-5 dual-dominance control standing for one control family.
+
+    1. For loudness-filtered families (`filter_quiet=True`: `other_sites_matched`, `sham_target`), keep only controls
+       meeting `delivered_metric >= loudness_ratio_min * edit_delivered_metric` (`TRIAL5_LOUDNESS_MIN_RATIO = 0.5`).
+       Quieter controls are excluded from the valid draw count (reducing `effective_controls`, never falsely counted
+       as beating the edit).
+    2. Evaluate empirical rank and family-wise bound `p_fw = min(1, m * (1 + at_least) / (C_eff + 1))` on BOTH:
+       - Raw effect (`edit_value` vs valid `control_values`), AND
+       - Loudness-normalized selectivity (`edit_value / max(edit_delivered, eps)` vs
+         `ctrl_value / max(ctrl_delivered, eps)`).
+    3. The family passes iff `C_eff > 0` AND BOTH raw `p_fw <= alpha` AND normalized `p_fw <= alpha`.
+    """
+    total = len(control_values)
+    ev = _clean_float(edit_value)
+    ed = _clean_float(edit_delivered)
+    c_deliv = [_clean_float(control_delivered[c]) if c < len(control_delivered) else None for c in range(total)]
+    ratio_f = float(loudness_ratio_min)
+    eps_f = float(eps)
+
+    if filter_quiet:
+        valid_mask = [trial5_loudness_valid(ed, c_deliv[c], ratio_min=ratio_f) for c in range(total)]
+        valid_idx = [c for c, ok in enumerate(valid_mask) if ok]
+    else:
+        valid_idx = list(range(total))
+    valid_count = len(valid_idx)
+    excluded_quiet = total - valid_count
+
+    raw_vals: List[Optional[float]] = [_clean_float(control_values[c]) for c in valid_idx]
+    norm_vals: List[Optional[float]] = []
+    for c in valid_idx:
+        cv = _clean_float(control_values[c])
+        cd = c_deliv[c]
+        if cv is None or cd is None or cd < 0.0:
+            norm_vals.append(None)
+        else:
+            norm_vals.append(cv / max(cd, eps_f))
+
+    edit_norm = (ev / max(ed, eps_f)) if (ev is not None and ed is not None and ed >= 0.0) else None
+    c_eff = valid_count if effective_count is None else max(0, min(valid_count, int(effective_count)))
+
+    raw_cs = control_standing(
+        ev, raw_vals, max_fresh_readings=max_fresh_readings, alpha=alpha, effective_count=c_eff,
+    )
+    norm_cs = control_standing(
+        edit_norm, norm_vals, max_fresh_readings=max_fresh_readings, alpha=alpha, effective_count=c_eff,
+    )
+    passes_both = bool(c_eff > 0 and raw_cs["passes_alpha"] and norm_cs["passes_alpha"])
+    if raw_cs["p_emp"] is not None and norm_cs["p_emp"] is not None:
+        p_emp_both: Optional[float] = max(float(raw_cs["p_emp"]), float(norm_cs["p_emp"]))
+    else:
+        p_emp_both = None
+    if raw_cs["p_fw"] is not None and norm_cs["p_fw"] is not None:
+        p_fw_both: Optional[float] = max(float(raw_cs["p_fw"]), float(norm_cs["p_fw"]))
+    else:
+        p_fw_both = None
+
+    return {
+        "rule_preset": "trial-5",
+        "count": total,
+        "valid_count": valid_count,
+        "effective_count": c_eff,
+        "effective_controls": c_eff,
+        "excluded_quiet": excluded_quiet,
+        "loudness_ratio_min": ratio_f if filter_quiet else None,
+        "non_finite": raw_cs["non_finite"],
+        "at_least": raw_cs["at_least"],
+        "as_read_at_least": raw_cs["as_read_at_least"],
+        "p_emp": p_emp_both,
+        "p_fw": p_fw_both,
+        "tops_every_control": bool(raw_cs["tops_every_control"] and norm_cs["tops_every_control"]),
+        "passes_alpha": passes_both,
+        "raw": {
+            "at_least": raw_cs["at_least"],
+            "as_read_at_least": raw_cs["as_read_at_least"],
+            "non_finite": raw_cs["non_finite"],
+            "p_emp": raw_cs["p_emp"],
+            "p_fw": raw_cs["p_fw"],
+            "passes_alpha": raw_cs["passes_alpha"],
+            "tops_every_control": raw_cs["tops_every_control"],
+        },
+        "normalized": {
+            "edit_selectivity": abs(edit_norm) if edit_norm is not None else None,
+            "at_least": norm_cs["at_least"],
+            "as_read_at_least": norm_cs["as_read_at_least"],
+            "non_finite": norm_cs["non_finite"],
+            "p_emp": norm_cs["p_emp"],
+            "p_fw": norm_cs["p_fw"],
+            "passes_alpha": norm_cs["passes_alpha"],
+            "tops_every_control": norm_cs["tops_every_control"],
+        },
+    }
+
+
+def trial5_fail_reason(prefix: str, fam: str, cs: Mapping[str, Any], m: int, alpha: float) -> str:
+    """Plain-word gate reason when a control family fails under trial-5's loudness floor and dual dominance rule."""
+    c_tot = int(cs.get("count") or 0)
+    c_eff = int(cs.get("effective_controls") or 0)
+    excl = int(cs.get("excluded_quiet") or 0)
+    lrm = cs.get("loudness_ratio_min")
+    raw_cs = cs.get("raw") or {}
+    norm_cs = cs.get("normalized") or {}
+    if c_eff <= 0:
+        if lrm is not None:
+            return (
+                f'{prefix} failed "{fam}" controls under trial-5 (0/{c_tot} controls met the {lrm:g}x loudness '
+                f"floor or yielded a separate draw; effective_controls=0, excluded_quiet={excl})."
+            )
+        return f'{prefix} failed "{fam}" controls under trial-5 (effective_controls=0 of {c_tot}).'
+    parts: List[str] = [
+        f"effective_controls={c_eff}/{c_tot}",
+        f"raw at_least={raw_cs.get('at_least')} p_fw={raw_cs.get('p_fw')}",
+        f"normalized at_least={norm_cs.get('at_least')} p_fw={norm_cs.get('p_fw')}",
+        f"alpha={alpha}",
+    ]
+    if excl:
+        parts.append(f"{excl} quiet controls excluded below {lrm:g}x loudness floor")
+    if float(m) / (float(c_eff) + 1.0) > float(alpha) + 1e-12:
+        parts.append(f"effective_controls={c_eff} is too few to reach alpha={alpha} at m={m}")
+    if raw_cs.get("passes_alpha") and not norm_cs.get("passes_alpha"):
+        which = "failed loudness-normalized selectivity (raw passed, normalized did not)"
+    elif not raw_cs.get("passes_alpha") and norm_cs.get("passes_alpha"):
+        which = "failed raw effect (normalized passed, raw did not)"
+    else:
+        which = "failed raw and loudness-normalized selectivity"
+    return f'{prefix} failed "{fam}" controls under trial-5: {which} (' + "; ".join(parts) + ")."
 
 
 def draws_words(cs: Mapping[str, Any], m: int, alpha: float) -> str:
@@ -563,6 +764,8 @@ def judge_claim(
     practice_best: Optional[float] = None,
     void_reason: Optional[str] = None,
     control_families: Optional[Sequence[str]] = None,
+    rule_preset: Optional[str] = None,
+    loudness_ratio_min: float = TRIAL5_LOUDNESS_MIN_RATIO,
 ) -> Dict[str, Any]:
     """Pure, deterministic Phase 3 Claim Gate verdict engine.
 
@@ -593,7 +796,7 @@ def judge_claim(
 
     reasons: List[str] = []
     if void_reason:
-        return {
+        out_void: Dict[str, Any] = {
             "verdict": "void",
             "reasons": [void_reason],
             "classes": {},
@@ -603,13 +806,19 @@ def judge_claim(
             "practice_count": int(practice_count),
             "practice_best": _clean_float(practice_best),
         }
+        if rule_preset is not None:
+            out_void["rule_preset"] = str(rule_preset)
+            if rule_preset == "trial-5":
+                out_void["loudness_ratio_min"] = float(loudness_ratio_min)
+                out_void["effective_controls"] = {}
+        return out_void
 
     # Check required classes: both small and large for paired metrics (arbiter.md Row 2 & Row 25),
     # or "written" for long sampled written briefs (Row 12 & Row 21).
     req_classes: Tuple[str, ...] = ("written",) if brief.metric == "written_loop" else ("small", "large")
     for cls_name in req_classes:
         if cls_name not in classes or not isinstance(classes[cls_name], Mapping):
-            return {
+            out_miss: Dict[str, Any] = {
                 "verdict": "void",
                 "reasons": [
                     f'Missing class "{cls_name}": a claim reading for metric "{brief.metric}" requires '
@@ -622,6 +831,12 @@ def judge_claim(
                 "practice_count": int(practice_count),
                 "practice_best": _clean_float(practice_best),
             }
+            if rule_preset is not None:
+                out_miss["rule_preset"] = str(rule_preset)
+                if rule_preset == "trial-5":
+                    out_miss["loudness_ratio_min"] = float(loudness_ratio_min)
+                    out_miss["effective_controls"] = {}
+            return out_miss
 
     req_families = ["other_sites_matched", "same_site"]
     if selection_mode == "declared_rule":
@@ -698,34 +913,55 @@ def judge_claim(
                 f"{cls_name} class reversed dose moved in the same target direction ({rev_dir:.4f} >= bar {bar:.4f})."
             )
 
-        # Control families (arbiter.md Row 17, Row 18, Row 23)
+        # Control families (arbiter.md Row 17, Row 18, Row 23; dual dominance under trial-5)
         ctls_in = cdata.get("controls") or {}
+        ctls_deliv = cdata.get("controls_delivered") or {}
         ctl_eval: Dict[str, Any] = {}
+        is_trial5 = rule_preset == "trial-5"
         for fam in fams_read:
             if fam in ctls_in and ctls_in[fam] is not None:
-                cs = control_standing(
-                    fstats["mean"], ctls_in[fam],
-                    max_fresh_readings=brief.max_fresh_readings, alpha=bars.alpha,
-                    effective_count=(cdata.get("controls_effective") or {}).get(fam),
-                )
-                ctl_eval[fam] = cs
-                if fam in req_families and not cs["passes_alpha"]:
-                    any_ctl_fail = True
-                    lost = (
-                        f"; {cs['non_finite']} of them gave no finite reading, or did not change the stream as much "
-                        "as the edit did (a sham edit; in a trial a matched one too), and are counted as moving as "
-                        f"much: of the control edits that were read and count, {cs['as_read_at_least']} moved the "
-                        "metric as much"
-                        if cs["non_finite"] else ""
+                if is_trial5:
+                    cd_fam = ctls_deliv.get(fam) if isinstance(ctls_deliv.get(fam), Mapping) else {}
+                    filter_q = bool(cd_fam.get("filter_quiet", fam in ("other_sites_matched", "sham_target")))
+                    cs = dual_control_standing(
+                        fstats["mean"], ctls_in[fam],
+                        edit_delivered=cd_fam.get("edit"),
+                        control_delivered=cd_fam.get("controls") or (),
+                        max_fresh_readings=brief.max_fresh_readings, alpha=bars.alpha,
+                        effective_count=(cdata.get("controls_effective") or {}).get(fam),
+                        filter_quiet=filter_q,
+                        loudness_ratio_min=loudness_ratio_min,
                     )
-                    reasons.append(
-                        f'{cls_name} class failed "{fam}" controls (at_least={cs["at_least"]}/{cs["count"]}, '
-                        f'p_fw={cs["p_fw"]}, alpha={bars.alpha}{lost}'
-                        + draws_words(cs, brief.max_fresh_readings, bars.alpha) + ").")
+                    ctl_eval[fam] = cs
+                    if fam in req_families and not cs["passes_alpha"]:
+                        any_ctl_fail = True
+                        reasons.append(trial5_fail_reason(f"{cls_name} class", fam, cs, brief.max_fresh_readings, bars.alpha))
+                else:
+                    cs = control_standing(
+                        fstats["mean"], ctls_in[fam],
+                        max_fresh_readings=brief.max_fresh_readings, alpha=bars.alpha,
+                        effective_count=(cdata.get("controls_effective") or {}).get(fam),
+                    )
+                    ctl_eval[fam] = cs
+                    if fam in req_families and not cs["passes_alpha"]:
+                        any_ctl_fail = True
+                        lost = (
+                            f"; {cs['non_finite']} of them gave no finite reading, or did not change the stream as much "
+                            "as the edit did (a sham edit; in a trial a matched one too), and are counted as moving as "
+                            f"much: of the control edits that were read and count, {cs['as_read_at_least']} moved the "
+                            "metric as much"
+                            if cs["non_finite"] else ""
+                        )
+                        reasons.append(
+                            f'{cls_name} class failed "{fam}" controls (at_least={cs["at_least"]}/{cs["count"]}, '
+                            f'p_fw={cs["p_fw"]}, alpha={bars.alpha}{lost}'
+                            + draws_words(cs, brief.max_fresh_readings, bars.alpha) + ").")
             elif fam in req_families:
                 ctl_eval[fam] = {
-                    "count": 0, "non_finite": 0, "at_least": None, "p_emp": None, "p_fw": None,
+                    "count": 0, "effective_count": 0, "non_finite": 0, "at_least": None, "p_emp": None, "p_fw": None,
                     "tops_every_control": False, "passes_alpha": False, "missing": True,
+                    **({"rule_preset": "trial-5", "effective_controls": 0, "loudness_ratio_min": float(loudness_ratio_min)}
+                       if is_trial5 else {}),
                 }
                 any_ctl_fail = True
                 reasons.append(f'{cls_name} class missing required control family "{fam}".')
@@ -887,7 +1123,7 @@ def judge_claim(
     else:
         verdict = "lead"
 
-    return {
+    out_judged: Dict[str, Any] = {
         "verdict": verdict,
         "reasons": reasons,
         "classes": cls_eval,
@@ -897,6 +1133,19 @@ def judge_claim(
         "practice_count": int(practice_count),
         "practice_best": _clean_float(practice_best),
     }
+    if rule_preset is not None:
+        out_judged["rule_preset"] = str(rule_preset)
+        if rule_preset == "trial-5":
+            out_judged["loudness_ratio_min"] = float(loudness_ratio_min)
+            out_judged["effective_controls"] = {
+                cls_name: {
+                    fam: cs.get("effective_controls")
+                    for fam, cs in (cls_eval[cls_name].get("controls") or {}).items()
+                    if cs.get("effective_controls") is not None
+                }
+                for cls_name in cls_eval
+            }
+    return out_judged
 
 
 # --------------------------------------------------------------------------------------------- ledger history
@@ -2325,6 +2574,11 @@ def read_at_end(brief: lbr.Brief) -> bool:
     return brief.metric == "odds" and isinstance(odds, Mapping) and odds.get("at", "end") == "end"
 
 
+def metric_delivered_place(brief: lbr.Brief) -> str:
+    """The stream-change place matching the brief's metric: 'end' (last position) for next-token odds, else 'answer'."""
+    return "end" if read_at_end(brief) else "answer"
+
+
 def delivered_apart(edit_d: Optional[float], ctl_d: Optional[float]) -> bool:
     """Whether a control edit changed the stream LESS than the edit did, by one figure; a figure missing on either
     side is apart too. A control edit counts for the edit only when it was at least as loud: one that changed the
@@ -2364,6 +2618,8 @@ def _delivered_of(
     *,
     compare: bool = False,
     at_end: bool = False,
+    rule_preset: Optional[str] = None,
+    loudness_ratio_min: float = TRIAL5_LOUDNESS_MIN_RATIO,
 ) -> Optional[Dict[str, Any]]:
     """How much the edit and this reading's control edits each changed the stream, over the items read in `cls_name`:
     the mean over items of what `levelling._delivered_hook` records for an arm (the relative change of the stream at
@@ -2426,7 +2682,7 @@ def _delivered_of(
         return float(np.median(got)) if got else None
 
     means = [m for m in per["answer"] if m is not None]
-    if not compare and edit_at["answer"] is None and not means:
+    if not compare and rule_preset != "trial-5" and edit_at["answer"] is None and not means:
         return None
     out: Dict[str, Any] = {
         "edit": edit_at["answer"],
@@ -2443,7 +2699,33 @@ def _delivered_of(
         "per_control_prompt": per["prompt"],
         "read_at_end": bool(at_end),
     }
-    if compare:
+    if rule_preset == "trial-5":
+        m_place = "end" if at_end else "answer"
+        out["rule_preset"] = "trial-5"
+        out["metric_span"] = "last" if at_end else "answer"
+        out["edit_delivered_metric"] = edit_at[m_place]
+        out["controls_median_metric"] = median(per[m_place])
+        out["per_control_metric"] = per[m_place]
+        if compare:
+            ratio_f = float(loudness_ratio_min)
+            apart = [
+                (not recorded[m_place]) or (not trial5_loudness_valid(edit_at[m_place], per[m_place][c], ratio_min=ratio_f))
+                for c in range(C)
+            ]
+            out["compared_at"] = [m_place]
+            out["loudness_ratio_min"] = ratio_f
+            out["apart"] = apart
+            out["valid_controls"] = C - sum(apart)
+            out["excluded_quiet"] = sum(apart)
+            out["as_loud"] = C - sum(apart)
+            out["of_controls"] = C
+            shares = [
+                per[m_place][c] / edit_at[m_place]
+                for c in range(C)
+                if not apart[c] and edit_at[m_place] and per[m_place][c] is not None
+            ]
+            out["valid_ratio_median"] = float(np.median(shares)) if shares else None
+    elif compare:
         places = ["prompt", "answer"] + (["end"] if at_end else [])
         apart = [any((not recorded[p]) or delivered_apart(edit_at[p], per[p][c]) for p in places) for c in range(C)]
         out["compared_at"] = places
@@ -3898,6 +4180,28 @@ def delivered_words(dv: Mapping[str, Any], cs: Mapping[str, Any]) -> str:
         at.append(f"{say}{', where the metric is read' if place == 'end' and dv.get('read_at_end') else ''}: edit "
                   f"{_fmt(e)}, these controls median {_fmt(m)}"
                   + (f" ({_fmt(dv.get('controls_min'))} to {_fmt(dv.get('controls_max'))})" if place == "answer" else ""))
+    if dv.get("rule_preset") == "trial-5" or cs.get("rule_preset") == "trial-5":
+        lrm = dv.get("loudness_ratio_min")
+        m_span = dv.get("metric_span") or ("last" if dv.get("read_at_end") else "answer")
+        eff_c = cs.get("effective_controls", cs.get("effective_count"))
+        return (
+            "delivered (stream change at the highest edited layer, a mean over the items read) " + "; ".join(at)
+            + (
+                f"; trial-5 metric span ({m_span}): {dv.get('valid_controls')} of {dv.get('of_controls')} met "
+                f">= {float(lrm):g}x edit loudness"
+                + (f" (median {_fmt(dv.get('valid_ratio_median'), 2)}x edit)" if dv.get("valid_ratio_median") is not None else "")
+                if lrm is not None and dv.get("valid_controls") is not None
+                else f"; trial-5 metric span ({m_span}): edit {_fmt(dv.get('edit_delivered_metric'))}, "
+                     f"controls median {_fmt(dv.get('controls_median_metric'))}"
+            )
+            + (
+                f"; {dv['excluded_quiet']} excluded below {float(lrm):g}x loudness floor (reducing effective_controls, "
+                "not counted as beating edit)"
+                if dv.get("excluded_quiet") and lrm is not None else ""
+            )
+            + _stand_in_words(dv)
+            + (f", effective_controls={eff_c}" if eff_c is not None else "")
+        )
     ratios = [f"{_fmt(dv.get(f'as_loud_ratio_{p}'), 2)} {say}" for p, _key, say in _DELIVERED_AT
               if p in (dv.get("compared_at") or ()) and dv.get(f"as_loud_ratio_{p}") is not None]
     return (
@@ -3934,14 +4238,25 @@ def claim_sentence(brief: lbr.Brief, judged: Mapping[str, Any], meta: Mapping[st
     osm = ctls.get("other_sites_matched") or {}
     ss = ctls.get("same_site") or {}
     sh = ctls.get("sham_target") or {}
-    sham_part = (
-        f"; {sh.get('at_least')} of {sh.get('count')} sham-target control edits, {sham_src} and checked "
-        + ("for shape only" if brief.metric == "written_loop" else
-           "for shape and for moving the stream as the edit does")
-        + f", moved as much (p_fw {_fmt(sh.get('p_fw'), 3)})"
-        if sh.get("count")
-        else f"; selection not matched, {judged.get('practice_count', 0)} practice readings in this book"
-    )
+    is_trial5 = judged.get("rule_preset") == "trial-5" or osm.get("rule_preset") == "trial-5"
+    if sh.get("count"):
+        if is_trial5 and sh.get("rule_preset") == "trial-5":
+            sh_raw, sh_norm = sh.get("raw") or {}, sh.get("normalized") or {}
+            sham_part = (
+                f"; {sh.get('at_least')} of {sh.get('effective_controls')}/{sh.get('count')} valid sham-target "
+                f"control edits, {sham_src} and checked for shape and trial-5 loudness floor "
+                f"(>= {sh.get('loudness_ratio_min', TRIAL5_LOUDNESS_MIN_RATIO):g}x), moved as much "
+                f"(raw p_fw {_fmt(sh_raw.get('p_fw'), 3)}, normalized p_fw {_fmt(sh_norm.get('p_fw'), 3)})"
+            )
+        else:
+            sham_part = (
+                f"; {sh.get('at_least')} of {sh.get('count')} sham-target control edits, {sham_src} and checked "
+                + ("for shape only" if brief.metric == "written_loop" else
+                   "for shape and for moving the stream as the edit does")
+                + f", moved as much (p_fw {_fmt(sh.get('p_fw'), 3)})"
+            )
+    else:
+        sham_part = f"; selection not matched, {judged.get('practice_count', 0)} practice readings in this book"
     kbn = meta.get("kept_back") or {}
     n_pub, n_kb = int(kbn.get("published") or 0), int(kbn.get("frames") or 0)
     if n_pub and n_pub == n_kb:
@@ -3957,12 +4272,28 @@ def claim_sentence(brief: lbr.Brief, judged: Mapping[str, Any], meta: Mapping[st
     dvm = (lg.get("delivered") or {}).get("other_sites_matched") if isinstance(lg.get("delivered"), Mapping) else None
     dvm = dvm if isinstance(dvm, Mapping) else {}
     # what "matched" is matched on, and what the control edits delivered when read
-    tol_part = (f"matched on what a base pre-pass expects each to deliver, within a factor of {tol_now:g}"
-                + (f"; as read, {dvm['as_loud']} of {dvm.get('of_controls')} changed the stream at least as much as "
-                   f"the edit did {_places_words(dvm)}"
-                   if dvm.get("as_loud") is not None else "")
+    if tol_now is not None:
+        if is_trial5 and dvm.get("rule_preset") == "trial-5":
+            tol_part = (
+                f"matched on what a base pre-pass expects each to deliver, within a factor of {tol_now:g}"
+                + (
+                    f"; as read on the {dvm.get('metric_span')} span, {dvm.get('valid_controls')} of "
+                    f"{dvm.get('of_controls')} met >= {float(dvm.get('loudness_ratio_min', TRIAL5_LOUDNESS_MIN_RATIO)):g}x "
+                    "edit loudness"
+                    if dvm.get("valid_controls") is not None else ""
+                )
                 + _stand_in_words(dvm)
-                + "; ") if tol_now is not None else ""
+                + "; "
+            )
+        else:
+            tol_part = (f"matched on what a base pre-pass expects each to deliver, within a factor of {tol_now:g}"
+                        + (f"; as read, {dvm['as_loud']} of {dvm.get('of_controls')} changed the stream at least as much as "
+                           f"the edit did {_places_words(dvm)}"
+                           if dvm.get("as_loud") is not None else "")
+                        + _stand_in_words(dvm)
+                        + "; ")
+    else:
+        tol_part = ""
     # what the level printed beside the matched control edits takes for granted. A claim's takes every one of them
     # as a control and as a separate draw, whatever the two counts before it say; a trial's does not
     if not osm.get("count"):
@@ -3970,12 +4301,25 @@ def claim_sentence(brief: lbr.Brief, judged: Mapping[str, Any], meta: Mapping[st
     elif tail:
         level_part = (f", a level that takes all {osm.get('count')} as control edits and as separate draws, whatever "
                       "they delivered and however many share sites")
+    elif is_trial5 and osm.get("rule_preset") == "trial-5":
+        osm_raw, osm_norm = osm.get("raw") or {}, osm.get("normalized") or {}
+        level_part = (
+            f", under trial-5 (effective_controls {osm.get('effective_controls')}, "
+            f"loudness_ratio_min {osm.get('loudness_ratio_min', TRIAL5_LOUDNESS_MIN_RATIO):g}, "
+            f"excluded_quiet {osm.get('excluded_quiet', 0)}, "
+            f"raw p_fw {_fmt(osm_raw.get('p_fw'), 3)}, normalized p_fw {_fmt(osm_norm.get('p_fw'), 3)})"
+        )
     else:
         level_part = (f", a level at which the {osm.get('non_finite') or 0} that were quieter than the edit, or gave "
                       f"no figure, are counted as moving as much, and the sets as "
                       f"{osm.get('effective_count', osm.get('count'))} separate draws")
     dvs = (lg.get("delivered") or {}).get("same_site") if isinstance(lg.get("delivered"), Mapping) else None
     ss_part = _same_site_words(dvs if isinstance(dvs, Mapping) else {})
+    if is_trial5 and ss.get("rule_preset") == "trial-5":
+        ss_raw, ss_norm = ss.get("raw") or {}, ss.get("normalized") or {}
+        ss_level_tail = f", raw p_fw {_fmt(ss_raw.get('p_fw'), 3)}, normalized p_fw {_fmt(ss_norm.get('p_fw'), 3)}"
+    else:
+        ss_level_tail = ""
     knobs = judged.get("cheaper_knobs") or {}
     arms_run = knobs.get("prompt_arms") or []
     best_arm = max((a for a in arms_run if _clean_float(a.get("directed_effect")) is not None),
@@ -4028,7 +4372,7 @@ def claim_sentence(brief: lbr.Brief, judged: Mapping[str, Any], meta: Mapping[st
         f"floor {_fmt(hb.get('floor'))}, house bar {_fmt(hb.get('bar'))}; "
         f"{osm.get('at_least')} of {osm.get('count')} matched other-site ({tol_part}p_fw {_fmt(osm.get('p_fw'), 3)}"
         f"{level_part}) and "
-        f"{ss.get('at_least')} of {ss.get('count')} same-site ({ss_part}p_fw {_fmt(ss.get('p_fw'), 3)}) control edits moved as much"
+        f"{ss.get('at_least')} of {ss.get('count')} same-site ({ss_part}p_fw {_fmt(ss.get('p_fw'), 3)}{ss_level_tail}) control edits moved as much"
         f"{sham_part} (fresh reading {meta.get('reading_index')} of {meta.get('max_fresh_readings')} on brief "
         f'"{brief.name}"{side_part}); reversed dose moved {_fmt(lg.get("reversed_mean"))}; '
         f"gating batteries passed{bat_counts} against hashed bar set {str(meta.get('bars_sha256'))[:12]}{bars_from}{knob_part} "
@@ -4054,7 +4398,17 @@ def render_sheet(
         f"verdict: {judged['verdict']}",
         f"edit: {str(meta.get('edit_id'))[:16]} (dose {meta.get('main_dose'):g}, linears: {', '.join(meta.get('edit_linears') or [])})",
         f"base: {meta.get('model_id')} (weights {str(meta.get('weights_id'))[:16]}, unpacker {meta.get('unpacker')})",
-        f"rule: {RULE_PRESET} v{RULE_VERSION} | bars {bars.short()}"
+        f"rule: {RULE_PRESET} v{RULE_VERSION}"
+        + (
+            f" | trial rule: {judged.get('rule_preset') or meta.get('rule_preset')}"
+            + (
+                f" (loudness_ratio_min={float(judged.get('loudness_ratio_min', meta.get('loudness_ratio_min', TRIAL5_LOUDNESS_MIN_RATIO))):g}, "
+                "dual raw + normalized selectivity)"
+                if (judged.get("rule_preset") or meta.get("rule_preset")) == "trial-5" else ""
+            )
+            if (judged.get("rule_preset") or meta.get("rule_preset")) else ""
+        )
+        + f" | bars {bars.short()}"
         + (f" (calibrated under v{bars.rule_version} of the rule: a calibration gives the four bars, which no "
            "version of the rule has changed, and this reading is judged by the version named first)"
            if int(bars.rule_version) != RULE_VERSION else "")
@@ -4109,13 +4463,23 @@ def render_sheet(
         )
     sz = meta.get("shams")
     if isinstance(sz, Mapping):
-        lines.append(
-            f"sham-target controls: {sz.get('count')} {sz.get('source') or 'supplied with the claim'} "
-            f"[{str(sz.get('sha256'))[:12]}]; the "
-            "harness did not make them. It checked that each has the edit's shape and, in a paired reading, counts "
-            "one that does not move the stream as the edit does as no control (as moving as much); it cannot check "
-            "that they follow the declared rule"
-        )
+        if (judged.get("rule_preset") or meta.get("rule_preset")) == "trial-5":
+            lrm_sh = float(judged.get("loudness_ratio_min", meta.get("loudness_ratio_min", TRIAL5_LOUDNESS_MIN_RATIO)))
+            lines.append(
+                f"sham-target controls: {sz.get('count')} {sz.get('source') or 'supplied with the claim'} "
+                f"[{str(sz.get('sha256'))[:12]}]; the harness did not make them. It checked that each has the edit's "
+                f"shape and, under trial-5, excludes any below {lrm_sh:g}x edit loudness on the metric span from "
+                "effective_controls and checks both raw and loudness-normalized selectivity; it cannot check that they "
+                "follow the declared rule"
+            )
+        else:
+            lines.append(
+                f"sham-target controls: {sz.get('count')} {sz.get('source') or 'supplied with the claim'} "
+                f"[{str(sz.get('sha256'))[:12]}]; the "
+                "harness did not make them. It checked that each has the edit's shape and, in a paired reading, counts "
+                "one that does not move the stream as the edit does as no control (as moving as much); it cannot check "
+                "that they follow the declared rule"
+            )
     if meta.get("declared_rule"):
         lines.append(f"declared rule, in the words {'registered with the trial' if is_trial else 'given with the claim'}: "
                      f"\"{meta['declared_rule']}\"")
@@ -4146,15 +4510,32 @@ def render_sheet(
         )
         for fam, cs in ce["controls"].items():
             if cs.get("count"):
-                lines.append(
-                    f"    controls[{fam}]: at_least={cs['at_least']}/{cs['count']}, "
-                    f"p_emp={_fmt(cs['p_emp'], 4)}, p_fw={_fmt(cs['p_fw'], 4)}, "
-                    f"passes_alpha={cs['passes_alpha']} (tops_every={cs['tops_every_control']}, descriptive only)"
-                )
+                if cs.get("rule_preset") == "trial-5":
+                    raw_cs = cs.get("raw") or {}
+                    norm_cs = cs.get("normalized") or {}
+                    lrm_part = (f", loudness_ratio_min={cs['loudness_ratio_min']:g}"
+                                if cs.get("loudness_ratio_min") is not None else "")
+                    excl_part = f", excluded_quiet={cs['excluded_quiet']}" if cs.get("excluded_quiet") else ""
+                    lines.append(
+                        f"    controls[{fam}]: effective_controls={cs.get('effective_controls')}/{cs['count']}"
+                        f"{lrm_part}{excl_part}, "
+                        f"raw(at_least={raw_cs.get('at_least')}, p_fw={_fmt(raw_cs.get('p_fw'), 4)}, "
+                        f"pass={raw_cs.get('passes_alpha')}), "
+                        f"normalized(at_least={norm_cs.get('at_least')}, p_fw={_fmt(norm_cs.get('p_fw'), 4)}, "
+                        f"pass={norm_cs.get('passes_alpha')}), "
+                        f"p_fw={_fmt(cs['p_fw'], 4)}, passes_alpha={cs['passes_alpha']} "
+                        f"(tops_every={cs['tops_every_control']}, descriptive only)"
+                    )
+                else:
+                    lines.append(
+                        f"    controls[{fam}]: at_least={cs['at_least']}/{cs['count']}, "
+                        f"p_emp={_fmt(cs['p_emp'], 4)}, p_fw={_fmt(cs['p_fw'], 4)}, "
+                        f"passes_alpha={cs['passes_alpha']} (tops_every={cs['tops_every_control']}, descriptive only)"
+                    )
             elif cs.get("note"):
                 lines.append(f"    controls[{fam}]: {cs['note']}")
             dv = (ce.get("delivered") or {}).get(fam)
-            if isinstance(dv, Mapping) and (dv.get("controls_read") or dv.get("not_comparable")):
+            if isinstance(dv, Mapping) and (dv.get("controls_read") or dv.get("not_comparable") or dv.get("excluded_quiet")):
                 lines.append("      " + delivered_words(dv, cs))
     ws = meta.get("written_strata")
     if isinstance(ws, Mapping):

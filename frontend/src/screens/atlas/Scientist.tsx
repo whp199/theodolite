@@ -159,6 +159,12 @@ const Md: React.FC<{ text: string }> = ({ text }) => {
 function toolLabel(name: string, input: unknown): string {
   const a = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const short = (t: string) => (t.length > 90 ? `${t.slice(0, 90)}…` : t);
+  if (name === "direct_logit_attribution") {
+    const t = typeof a.target_word === "string" && a.target_word.trim() ? `“${a.target_word.trim()}”` : "";
+    const f = typeof a.foil_word === "string" && a.foil_word.trim() ? `vs “${a.foil_word.trim()}”` : "";
+    const p = typeof a.prompt === "string" && a.prompt.trim() ? `on “${short(a.prompt.trim())}”` : "";
+    return ["direct logit attribution", t, f, p].filter(Boolean).join(" ");
+  }
   if (name === "level_status") return "levelling status";
   if (name === "level_briefs") return "levelling starter briefs";
   if (name === "level_estimate" || name === "level_compare") {

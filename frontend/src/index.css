@@ -4245,3 +4245,210 @@ textarea.atlas-note-box {
   color: var(--rubric);
   font-weight: 500;
 }
+
+/* ---------- Direct Logit Attribution (lens-free) on #/instrument ---------- */
+.dla-section {
+  margin-top: 38px;
+  padding-top: 26px;
+  border-top: 1px solid var(--hair);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dla-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+.dla-pill {
+  display: inline-block;
+  font-size: 12.5px;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.14em;
+  color: var(--lapis);
+  border: 1px solid var(--lapis);
+  border-radius: 2px;
+  padding: 1px 8px;
+  line-height: 1.45;
+}
+.dla-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dla-offline-note {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 2px solid var(--gilt);
+  background: rgba(160, 122, 46, 0.06);
+  font-size: 15.5px;
+  font-style: italic;
+  color: var(--muted);
+}
+.dla-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+}
+.dla-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 170px;
+  flex: 1 1 190px;
+  max-width: 260px;
+}
+.dla-word-input {
+  font-size: 18px;
+}
+.dla-swap-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+}
+.dla-run-btn {
+  font-size: 16px;
+  padding: 10px 20px;
+  min-height: 44px;
+}
+.dla-results {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 6px;
+}
+.dla-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.dla-chip {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 15px;
+}
+.dla-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.dla-kpi {
+  border: 1px solid var(--hair-soft);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: rgba(246, 240, 227, 0.72);
+}
+.dla-kpi strong {
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+.dla-kpi .muted {
+  font-size: 14px;
+}
+.dla-summary {
+  margin: 0;
+  padding: 10px 16px;
+  border-left: 2px solid var(--lapis);
+  background: rgba(46, 74, 125, 0.045);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.dla-chart-card {
+  border: 1px solid var(--hair-soft);
+  padding: 12px 14px 10px;
+  background: rgba(246, 240, 227, 0.72);
+}
+.dla-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.dla-svg-axis {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  fill: var(--muted);
+}
+.dla-svg-axis-cum {
+  fill: var(--rubric);
+}
+.dla-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.dla-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dla-line-key {
+  width: 16px;
+  height: 0;
+  border-top: 2px solid var(--rubric);
+  display: inline-block;
+}
+.dla-neurons-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+@media (max-width: 720px) {
+  .dla-neurons-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.dla-neuron-col {
+  min-width: 0;
+}
+.dla-neuron-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dla-neuron-card {
+  border: 1px solid var(--hair);
+  padding: 8px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgba(246, 240, 227, 0.72);
+}
+.dla-neuron-id {
+  font-weight: 500;
+  text-decoration: none;
+}
+.dla-neuron-id:hover {
+  text-decoration: underline;
+}
+.dla-neuron-delta {
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.dla-bar-track {
+  height: 4px;
+  background: var(--hair-faint);
+  overflow: hidden;
+}
+.dla-bar-fill {
+  height: 100%;
+}
+.dla-bar-fill.is-target {
+  background: var(--rubric);
+}
+.dla-bar-fill.is-foil {
+  background: var(--lapis);
+}

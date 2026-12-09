@@ -694,7 +694,7 @@ def direction_before(edit: we.Edit, book: Path, reg_note: Mapping[str, Any], reg
 
 
 _NO_TRIAL = {"verdict": "none given", "fresh_verdict": "none given", "reasons": "no trial given", "kind": "none",
-             "brief": "none",
+             "rule_preset": "none", "brief": "none",
              "trial_sha256": "none", "book_seq": None, "book_hash": None, "book": "no trial given",
              "judged_again": "no trial given", "applies_to_compiled_base": "no trial given",
              "book_before_it": "not given"}
@@ -750,14 +750,29 @@ def trial_standing(edit: we.Edit, dose: float, target: TargetBase, trial_result:
         raise ExportRefused(
             f"{book.name} holds no ended trial registered as {sha[:12]}: the result and the book do not belong together."
         )
-    preset = (found.get("registration") or {}).get("rule_preset")
-    if isinstance(preset, str) and preset in lcl.RULES_NOT_ADOPTED:
-        said = lcl.RULES_NOT_ADOPTED[preset]
-        raise ExportRefused(
-            f"{said[0].upper()}{said[1:]} (the trial at line {found['registration_seq']} of {book.name} was registered "
-            f"under {preset!r}): an adapter does not carry its verdict. Export with no trial result."
-        )
+    reg_note_raw = found.get("registration") if isinstance(found.get("registration"), Mapping) else {}
     note, seq = found["verdict"], int(found["verdict_seq"])
+    reg_preset = reg_note_raw.get("rule_preset")
+    verd_preset = note.get("rule_preset")
+    for p_val in (reg_preset, verd_preset):
+        if isinstance(p_val, str) and p_val in lcl.RULES_NOT_ADOPTED:
+            said = lcl.RULES_NOT_ADOPTED[p_val]
+            raise ExportRefused(
+                f"{said[0].upper()}{said[1:]} (the trial at line {found['registration_seq']} of {book.name} was registered "
+                f"under {p_val!r}): an adapter does not carry its verdict. Export with no trial result."
+            )
+    preset = reg_preset if reg_preset is not None else verd_preset
+    if preset is not None and (not isinstance(preset, str) or preset not in lcl.TRIAL_RULE_VERSIONS):
+        adopted = ", ".join(sorted(lcl.TRIAL_RULE_VERSIONS))
+        raise ExportRefused(
+            f"The trial at line {found['registration_seq']} of {book.name} names rule preset {preset!r}, which is "
+            f"not an adopted trial rule (adopted rules: {adopted}): an adapter does not carry its verdict."
+        )
+    if reg_preset is not None and verd_preset is not None and reg_preset != verd_preset:
+        raise ExportRefused(
+            f"The trial at line {found['registration_seq']} of {book.name} was registered under {reg_preset!r} "
+            f"but its verdict note names {verd_preset!r}: an adapter does not carry a mismatched trial."
+        )
     ent = next(lb.entries(book, start=seq, limit=1))
     vhash = ent["hash"]
     if bk.get("verdict_seq") not in (None, seq) or bk.get("verdict_hash") not in (None, vhash):
@@ -827,6 +842,7 @@ def trial_standing(edit: we.Edit, dose: float, target: TargetBase, trial_result:
     why = [str(r) for r in (note.get("reasons") or ()) if isinstance(r, str)]
     reasons = (" | ".join(why))[:1200] if why else "none recorded: every test was met"
     return {"verdict": str(note.get("verdict")), "fresh_verdict": str(note.get("fresh_verdict")), "kind": kind,
+            "rule_preset": str(preset) if isinstance(preset, str) else "unknown",
             "reasons": reasons,
             "brief": str(note.get("brief_name") or "unknown"), "trial_sha256": sha, "book_seq": seq,
             "book_hash": vhash, "book": f"line {seq} of {book.name} is the trial's verdict; the book verifies",
@@ -1010,6 +1026,7 @@ def export_lora_adapter(
         "levelling.trial_fresh_verdict": trial["fresh_verdict"],
         "levelling.trial_reasons": trial["reasons"],
         "levelling.trial_kind": trial["kind"],
+        "levelling.trial_rule_preset": str(trial.get("rule_preset") or "none"),
         "levelling.trial_brief": trial["brief"],
         "levelling.trial_sha256": trial["trial_sha256"],
         "levelling.trial_judged_again": trial["judged_again"],

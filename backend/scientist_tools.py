@@ -368,6 +368,24 @@ TOOLS: List[Dict[str, Any]] = [
                                                        "prefix": {"type": "string"}, "k": {"type": "integer", "default": 15},
                                                        "targets": {"type": "array", "items": {"type": "string"}},
                                                        "neurons": PUSHES, "heads": HEADS, "spare_bos": SPARE_BOS}, "required": ["text"]}},
+    {"name": "direct_logit_attribution", "description": "Live, lens-free Direct Logit Attribution (DLA): dissects why the model prefers "
+     "`target_word` over `foil_word` at the final prediction position of `prompt` by projecting each layer's Attention write, FFN write, "
+     "and individual FFN neurons directly onto the exact unembedding difference `W_U[target] - W_U[foil]` scaled through final RMSNorm "
+     "(zero J++ lens involved — bypasses base-fitted J++ Fault 9). Omit `target_word` to use the #1 next token; omit `foil_word` to "
+     "compare against the #2 competing next token (or #1 when `target_word` is not #1). Returns per-layer Attention vs FFN logit deltas "
+     "and cumulative margin in 1-based page layers, embed/Attention/FFN totals, and top pro-target and pro-foil FFN neurons cited as "
+     "`L54 N15491`. " + PAGE_NOTE,
+     "inputSchema": {"type": "object", "properties": {
+         "prompt": {"type": "string", "description": "prompt whose final prediction position to dissect"},
+         "target_word": {"type": "string", "description": "target single word-piece (omit for the model's #1 next token)"},
+         "foil_word": {"type": "string", "description": "competing foil single word-piece (omit for #2 competing token, or #1 if target is not #1)"},
+         "chat": {"type": "boolean", "default": True, "description": "wrap prompt in the chat template (true by default)"},
+         "system": {"type": "string", "description": "optional system prompt when chat is true"},
+         "assistant_prefix": {"type": "string", "description": "optional begun answer appended after the model turn header"},
+         "thinking": {"type": "boolean", "default": False, "description": "enable thinking mode in the chat template"},
+         "top_neurons": {"type": "integer", "minimum": 1, "maximum": 50, "default": 12,
+                         "description": "how many top pro-target and pro-foil FFN neurons to return"}},
+         "required": ["prompt"]}},
     {"name": "top_firing", "description": "Live: the neurons that fire hardest on a text against their usual range: each with its face, "
      "score (activation over its usual extreme there; 1 = as strong as it usually gets), raw activation, the unit where it fires "
      "and its words. Over the whole text, or at one unit (`token`: the first holding it; `at`). `layers` [lo, hi] keeps a range. "
@@ -500,12 +518,12 @@ TOOLS: List[Dict[str, Any]] = [
      "inputSchema": {"type": "object", "properties": {}}},
     {"name": "level_estimate", "description": "Dry off-GPU cost quote for a Levelling side-by-side weight-edit audition (never locks the GPU "
      "and writes nothing to the Level Book). Returns estimated forward passes, wall seconds, and peak GiB above the model. "
-     "Column ops ('silence', 'scale') target down_proj; row ops ('silence_rows', 'scale_rows') target gate_proj or up_proj. " + PAGE_NOTE,
+     "Column ops ('silence', 'scale') target down_proj or o_proj; row ops ('silence_rows', 'scale_rows') target gate_proj, up_proj, q_proj, k_proj, or v_proj. " + PAGE_NOTE,
      "inputSchema": {"type": "object", "properties": {
          "op": {"type": "string", "enum": ["silence", "scale", "silence_rows", "scale_rows"], "default": "silence",
-                "description": "weight operation: silence/scale on down_proj columns, or silence_rows/scale_rows on gate_proj or up_proj rows"},
-         "linear": {"type": "string", "enum": ["down_proj", "gate_proj", "up_proj"], "default": "down_proj",
-                    "description": "target projection matrix (down_proj for silence/scale; gate_proj or up_proj for silence_rows/scale_rows)"},
+                "description": "weight operation: silence/scale on down_proj or o_proj columns, or silence_rows/scale_rows on gate_proj/up_proj/q_proj/k_proj/v_proj rows"},
+         "linear": {"type": "string", "enum": ["down_proj", "o_proj", "gate_proj", "up_proj", "q_proj", "k_proj", "v_proj"], "default": "down_proj",
+                    "description": "target projection matrix (down_proj/o_proj for silence/scale; gate_proj/up_proj/q_proj/k_proj/v_proj for silence_rows/scale_rows)"},
          "layer": LN["layer"],
          "neurons": {"type": "array", "items": {"type": "integer"}, "minItems": 1, "maxItems": 64,
                      "description": "distinct neuron indices (from 0) at this layer to edit"},
@@ -541,9 +559,9 @@ TOOLS: List[Dict[str, Any]] = [
      "records the reading in the append-only Level Book, returning three-voice outputs, paired metrics, and Level Book `seq`. " + PAGE_NOTE,
      "inputSchema": {"type": "object", "properties": {
          "op": {"type": "string", "enum": ["silence", "scale", "silence_rows", "scale_rows"], "default": "silence",
-                "description": "weight operation: silence/scale on down_proj columns, or silence_rows/scale_rows on gate_proj or up_proj rows"},
-         "linear": {"type": "string", "enum": ["down_proj", "gate_proj", "up_proj"], "default": "down_proj",
-                    "description": "target projection matrix (down_proj for silence/scale; gate_proj or up_proj for silence_rows/scale_rows)"},
+                "description": "weight operation: silence/scale on down_proj or o_proj columns, or silence_rows/scale_rows on gate_proj/up_proj/q_proj/k_proj/v_proj rows"},
+         "linear": {"type": "string", "enum": ["down_proj", "o_proj", "gate_proj", "up_proj", "q_proj", "k_proj", "v_proj"], "default": "down_proj",
+                    "description": "target projection matrix (down_proj/o_proj for silence/scale; gate_proj/up_proj/q_proj/k_proj/v_proj for silence_rows/scale_rows)"},
          "layer": LN["layer"],
          "neurons": {"type": "array", "items": {"type": "integer"}, "minItems": 1, "maxItems": 64,
                      "description": "distinct neuron indices (from 0) at this layer to edit"},
@@ -857,6 +875,59 @@ async def call(name: str, args: Optional[Dict[str, Any]], api: Any, chat: str = 
         if "pushed" in r:
             r["pushed"] = [_cite_push(p) for p in r["pushed"]]
         return r
+    if name == "direct_logit_attribution":
+        _need(a, "prompt")
+        body = {
+            k: a[k]
+            for k in ("prompt", "target_word", "foil_word", "chat", "system", "assistant_prefix", "thinking", "top_neurons")
+            if a.get(k) is not None
+        }
+        r = await api.post("/api/instrument/dla", body)
+
+        def _fmt_dla_neuron(x: Dict[str, Any]) -> Dict[str, Any]:
+            return {
+                "neuron": cite(x["layer"], x["n"]),
+                "layer": int(x["layer"]) + 1,
+                "n": int(x["n"]),
+                "face": x["face"],
+                "act": x["act"],
+                "logit_delta": x["logit_delta"],
+                **({"name": x["name"]} if x.get("name") else {}),
+                **({"label": x["label"]} if x.get("label") else {}),
+            }
+
+        layers = [
+            {
+                "layer": int(lay["layer"]) + 1,
+                "is_global": lay["is_global"],
+                "attn_delta": lay["attn_delta"],
+                "ffn_delta": lay["ffn_delta"],
+                "total_delta": lay["total_delta"],
+                "cum_margin": lay["cum_margin"],
+            }
+            for lay in r.get("layers", [])
+        ]
+        return {
+            "lens_free": bool(r.get("lens_free", True)),
+            "prompt": r["prompt"],
+            "read_token": r.get("read_token"),
+            "n_tokens": r.get("n_tokens"),
+            "n_layers": r.get("n_layers"),
+            "target": r["target"],
+            "foil": r["foil"],
+            "final_logit_gap": r["final_logit_gap"],
+            "raw_logit_gap": r["raw_logit_gap"],
+            "target_prob": r["target_prob"],
+            "foil_prob": r["foil_prob"],
+            "attn_total": r["attn_total"],
+            "ffn_total": r["ffn_total"],
+            "embed_contrib": r["embed_contrib"],
+            "reconstruction_error": r.get("reconstruction_error"),
+            "summary": r["summary"],
+            "layers": layers,
+            "top_pro_target": [_fmt_dla_neuron(x) for x in r.get("top_pro_target", [])],
+            "top_pro_foil": [_fmt_dla_neuron(x) for x in r.get("top_pro_foil", [])],
+        }
     if name == "top_firing":
         _need(a, "text")
         r = await api.post("/api/atlas/fires", {k: a[k] for k in ("text", "token", "at", "limit", "layers", "chat") if a.get(k) is not None})

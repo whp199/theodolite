@@ -436,10 +436,11 @@ def main() -> int:
                                       n_target=4, n_neutral=2, n_near=2, n_panel=2, rows=ROWS, match_tolerance=20.0)
             n_refused = [0]
 
-            def reg_refused(says: str, *, edit: Any = None, brief_: Any = None, bars_: Any = None, **over: Any) -> bool:
+            def reg_refused(says: str, *, edit: Any = None, brief_: Any = None, bars_: Any = None, handle: Any = None,
+                            **over: Any) -> bool:
                 n_refused[0] += 1
                 folder = tmp / f"refused_{n_refused[0]}"
-                ok = refuses(lambda: lt.register_trial(folder, hP, brief_ or brief, bars_ or bars,
+                ok = refuses(lambda: lt.register_trial(folder, handle or hP, brief_ or brief, bars_ or bars,
                                                        edit or e_trial, trial_name="x", **{**KW, **over}),
                              lt.TrialRefused, says)
                 return ok and not folder.exists()
@@ -450,7 +451,12 @@ def main() -> int:
                   "3: a written brief has no trial of record, and is told so at registration")
             e_lr = build([we.lowrank(2, rng.standard_normal((2, N)).astype(np.float32) * 0.02,
                                      rng.standard_normal((D, 2)).astype(np.float32) * 0.02), we.silence(2, [1])])
-            check(reg_refused("folded form", edit=e_lr), "3: an edit with no folded form (a low-rank term) has no trial")
+            e_plain = we.build(hF.lm, [we.silence(2, [3, 7])], model_id=hF.model_id, weights_id=hF.weights_id)
+            check(we.can_fold(hP.lm, e_lr) is None and reg_refused("folded form", edit=e_plain, handle=hF),
+                  "3: an edit with no folded form on its model (plain linear without overlay) has no trial")
+            check(reg_refused("never adopted", rule_preset="trial-4")
+                  and reg_refused("unknown trial rule", rule_preset="trial-99"),
+                  "3: register_trial refuses trial-4 (never adopted) and unknown rule presets before writing anything")
             check(reg_refused("calibration reading", bars_=lcl.make_bar_set(brief.id, near_miss_abs_max=50.0)),
                   "3: bars that no calibration in the book produced are refused at registration")
             check(reg_refused("calibration reading", book_path=tmp / "another_book.jsonl"),
@@ -550,7 +556,9 @@ def main() -> int:
             v_ok = lt.verify_registration(prereg_dir)
             check(v_ok["ok"] and v_ok["trial_sha256"] == reg["trial_sha256"], "3: verify_registration passes clean folder")
             tc = reg["trial"]
-            check(tc["bars_calibration"]["book"] == cal_book.name and isinstance(tc["bars_calibration"]["seq"], int)
+            check(tc["rule_preset"] == "trial-5" and tc["v"] == 5 and tc["loudness_ratio_min"] == 0.5
+                  and reg["rule_preset"] == "trial-5"
+                  and tc["bars_calibration"]["book"] == cal_book.name and isinstance(tc["bars_calibration"]["seq"], int)
                   and tc["bars_calibration"]["settings"]["mult"] == 2.0 and tc["bars_calibration"]["settings"]["layer"] == 2
                   and set(tc["sources"]) == set(lt.source_hashes()) and all(tc["sources"].values())
                   and {"backend/atlas_ops.py", "backend/engine_runtime.py", "backend/level_trial.py",
@@ -558,8 +566,8 @@ def main() -> int:
                   and tc["implant_check"]["checked"] is True and "starter set" in tc["reworded_origin"]
                   and tc["max_fresh_readings"] == 2 and tc["priced"]["forwards"] > 0
                   and tc["reworded_marks"] == rset.marks(),
-                  "3: the registration records its calibration and how it was taken, the hashes of every backend file and "
-                  "the two command lines, the price of its readings, the implant label and where the reworded set stands")
+                  "3: the default registration is trial-5 (v5, loudness_ratio_min 0.5) and records its calibration, "
+                  "source hashes, price, implant label and reworded origin")
             rules_txt = (prereg_dir / "RULES.md").read_text()
             for needle in ("OF RECORD only when", "spends one of the brief's fresh readings",
                            "the frames every fresh reading of the", "largest gap of any one item",
@@ -567,20 +575,11 @@ def main() -> int:
                            "as public as that commit", "it is read in the level book", "only if that claim read",
                            "its registered least and `2.0` times the largest figure they gave: neutral KL",
                            "of the 4 are the least a bar can be", "at layer `2` (page layer `3`)",
-                           "on what a base pre-pass expects each to deliver", "is counted as moving as much",
+                           "on what a base pre-pass expects each to deliver",
                            "the folded forward's own repeated rows agree to the bit",
                            "in size or as a share of its own effect", "matches on its effect alone",
                            "drawn together to share as few sites as the eligible sites allow",
-                           "no more separate draws than the control edits found to share no site with one another",
                            "a site is a neuron of a layer, whatever projection a control edit changes it in",
-                           "a reading that records no such count is counted as one draw",
-                           "The same-site family is not asked this",
-                           "At this trial's level at most `0` of the `39` control edits of a family on the fresh items, "
-                           "and `0` of the reworded set's `19`, may move as much or be counted so",
-                           "As the rule stands a trial is not expected to pass it. Each stand-in is drawn from a band "
-                           "on BOTH sides",
-                           "a trial read of record is expected to spend the edit's one trial on a verdict the rule has "
-                           "settled, not the edit",
                            "when this folder is written and again before it is entered in the book",
                            "The edit is its\ndirection: any edit under any brief's name in the book whose payload, "
                            "taken over every site either edit\nchanges, is this one's up to a scale, sign included. "
@@ -599,15 +598,16 @@ def main() -> int:
                            "records nor this edit's own payload tells the two apart.",
                            "A look taken at registration, with the base alone, counted",
                            "The look sees the count alone",
-                           "counts for the edit only when, as read, it changed the stream at least as much as the edit did",
-                           "over the prompt's positions, over the positions that predict the answer, and at the last "
-                           "position, where this brief's metric is read",
-                           "and a control edit or an edit with no such figure, is counted as moving as much",
-                           "The matching factor has no part in this",
-                           "rule preset: `trial-3` (version 3)",
+                           "rule preset: `trial-5` (version 5)",
+                           "loudness_ratio_min = 0.5",
+                           "below `0.5x`",
+                           "NOT counted as beating the edit",
+                           "effective_controls",
+                           "Dual dominance test",
+                           "loudness-normalized selectivity",
                            "and no code where the runner",
                            "the look taken at registration did not say it could not pass"):
-                check(needle in rules_txt, f"3: RULES.md says \"{needle}\"")
+                check(needle in rules_txt, f"3: trial-5 RULES.md says \"{needle}\"")
             sz_reg = reg["trial"]["sizing"]
             look_note = [e for e in lb.entries(cal_book) if e["kind"] == "note"
                          and e["body"].get("note_type") == "trial_look"][-1]
@@ -621,20 +621,47 @@ def main() -> int:
                       f"`{sz_reg['matched']['fewest_eligible']}`)" in rules_txt,
                   f"3: a registration records the look taken at how many separate draws its control sets count as, and "
                   f"its rules print it ({sz_reg['matched']})")
-            check(reg["rule_stands"] == lt.RULE_STANDS_SAY + "." and lt.RULE_STANDS_SAY in rules_txt
-                  and "not expected to pass" in reg["rule_stands"] and "ROADMAP section viii" in reg["rule_stands"]
+            check(reg["rule_stands"] == lt.TRIAL5_RULE_STANDS_SAY + "." and lt.TRIAL5_RULE_STANDS_SAY in rules_txt
+                  and "trial-5" in reg["rule_stands"] and "0.5 times" in reg["rule_stands"]
                   and lt._most_aside(39, 2, 0.05) == 0 and lt._most_aside(99, 2, 0.05) == 1 and lt._most_aside(19, 1, 0.05) == 0
                   and lt._most_aside(99, 5, 0.05) == 0 and lt._most_aside(199, 2, 0.05) == 4,
-                  "3: a registration says, in its result and in its rules, that as the rule stands a trial is not "
-                  "expected to pass its matched control edits, and how many of them the level lets move as much")
+                  "3: a trial-5 registration states its loudness floor and dual dominance rule cleanly")
             check(look_note["seq"] == reg["trial"]["look_seq"] == lb.verify(cal_book)["entries"] - 1
                   and look_note["body"]["trial_name"] == "standin_rebuilt_trial" and look_note["body"]["edit_id"] == e_trial.id
+                  and look_note["body"]["rule_preset"] == "trial-5"
                   and look_note["body"]["sizing"] == sz_reg and look_note["body"]["match_tolerance"] == 20.0
                   and "counts as no reading" in look_note["body"]["says"]
                   and not any("score" in k for t in [look_note["body"]["sizing"]["matched"]] for k in t)
                   and lcl.brief_history(brief.id, cal_book, name=brief.name)["fresh_count"] == 0,
                   "3: the look leaves one line in the book the trial is registered against (counts, the design, no "
                   "score of a neuron), and that line is no reading of the brief")
+            # legacy trial-3 remains selectable and keeps its exact RULES.md and notice intact
+            prereg_t3 = tmp / "my_trial_t3" / "prereg"
+            reg_t3 = lt.register_trial(prereg_t3, hP, brief, bars, e_trial, trial_name="standin_t3_trial",
+                                       rule_preset="trial-3", **KW)
+            v_t3 = lt.verify_registration(prereg_t3)
+            rules_txt_t3 = (prereg_t3 / "RULES.md").read_text()
+            check(v_t3["ok"] and reg_t3["trial"]["rule_preset"] == "trial-3" and reg_t3["trial"]["v"] == 3
+                  and "loudness_ratio_min" not in reg_t3["trial"]
+                  and reg_t3["rule_stands"] == lt.TRIAL3_RULE_STANDS_SAY + "."
+                  and lt.TRIAL3_RULE_STANDS_SAY in rules_txt_t3
+                  and "not expected to pass" in reg_t3["rule_stands"] and "ROADMAP section viii" in reg_t3["rule_stands"],
+                  "3: legacy trial-3 stays selectable, verifies cleanly, and keeps its original notice")
+            for needle in ("rule preset: `trial-3` (version 3)",
+                           "is counted as moving as much",
+                           "The same-site family is not asked this",
+                           "At this trial's level at most `0` of the `39` control edits of a family on the fresh items, "
+                           "and `0` of the reworded set's `19`, may move as much or be counted so",
+                           "As the rule stands a trial is not expected to pass it. Each stand-in is drawn from a band "
+                           "on BOTH sides",
+                           "a trial read of record is expected to spend the edit's one trial on a verdict the rule has "
+                           "settled, not the edit",
+                           "counts for the edit only when, as read, it changed the stream at least as much as the edit did",
+                           "over the prompt's positions, over the positions that predict the answer, and at the last "
+                           "position, where this brief's metric is read",
+                           "and a control edit or an edit with no such figure, is counted as moving as much",
+                           "The matching factor has no part in this"):
+                check(needle in rules_txt_t3, f"3: legacy trial-3 RULES.md says \"{needle}\"")
             # a design that by that look could not pass: registered, said so, and not read of record
             pre_cant = tmp / "cannot_pass" / "prereg"
             reg_cant = lt.register_trial(pre_cant, hP, brief, bars, e_trial, trial_name="cannot_pass",
@@ -741,6 +768,9 @@ def main() -> int:
                     (d / "registered_at").write_text("2020-01-01T00:00:00Z\n"), lt._write_sha256sums(d)),
                 "trial.json's tolerance changed, its sums written again": lambda d: (
                     (d / "trial.json").write_text((d / "trial.json").read_text().replace('"match_tolerance": 20.0', '"match_tolerance": 50.0')),
+                    lt._write_sha256sums(d)),
+                "trial.json's loudness_ratio_min changed, its sums written again": lambda d: (
+                    (d / "trial.json").write_text((d / "trial.json").read_text().replace('"loudness_ratio_min": 0.5', '"loudness_ratio_min": 0.1')),
                     lt._write_sha256sums(d)),
             }
             for label, mutator in mutators.items():
@@ -1026,6 +1056,104 @@ def main() -> int:
                   "setting) other than the code's default, with the value")
             SHEETS.append(sent_sd)
 
+            # pure trial-5 planted cases: selective high-norm edit passes; loud-unselective, null, near-miss harm,
+            # and dead-control edits fail under trial-5
+            def _t5_classes(
+                *,
+                val: float = -1.27,
+                osm_ctls: Optional[List[float]] = None,
+                ss_ctls: Optional[List[float]] = None,
+                edit_deliv: float = 1.0,
+                osm_deliv: Optional[List[float]] = None,
+                ss_deliv: Optional[List[float]] = None,
+            ) -> Dict[str, Any]:
+                base = _good_fresh_classes()
+                d_osm = [0.70 + 0.25 * (i / 38.0) for i in range(39)] if osm_deliv is None else list(osm_deliv)
+                d_ss = [0.9] * 39 if ss_deliv is None else list(ss_deliv)
+                for cls in ("small", "large"):
+                    base[cls]["item_effects"] = [{**x, "value": val} for x in base[cls]["item_effects"]]
+                    base[cls]["controls"] = {
+                        "other_sites_matched": [-0.15] * 39 if osm_ctls is None else list(osm_ctls),
+                        "same_site": [-0.10] * 39 if ss_ctls is None else list(ss_ctls),
+                    }
+                    base[cls]["controls_delivered"] = {
+                        "other_sites_matched": {"edit": edit_deliv, "controls": d_osm, "filter_quiet": True},
+                        "same_site": {"edit": edit_deliv, "controls": d_ss, "filter_quiet": False},
+                    }
+                return base
+
+            def _t5_rw(
+                *,
+                val: float = -1.27,
+                ctls: Optional[List[float]] = None,
+                edit_deliv: float = 1.0,
+                ctl_deliv: Optional[List[float]] = None,
+            ) -> Dict[str, Any]:
+                r = rw_in(value=val, controls=[-0.15] * 19 if ctls is None else list(ctls))
+                d_rw = [0.70 + 0.25 * (i / 18.0) for i in range(19)] if ctl_deliv is None else list(ctl_deliv)
+                for cls in ("small", "large"):
+                    r[cls]["controls_delivered"] = {
+                        "other_sites_matched": {"edit": edit_deliv, "controls": d_rw, "filter_quiet": True},
+                    }
+                return r
+
+            fj_t5_sel = lcl.judge_claim(brief=b_unit, bars=bars_unit, classes=_t5_classes(), batteries=good_bats,
+                                        cheaper_knobs=knobs_none, rule_preset="trial-5")
+            fe_t5_sel = lt.judge_folded(b_unit, bars_unit, fj_t5_sel, folded_in(value=-1.27))
+            rw_t5_sel = lt.judge_reworded(b_unit, bars_unit, _t5_rw(), folded_in(value=-1.27), rule_preset="trial-5")
+            tj_t5_sel = lt.judge_trial(b_unit, bars_unit, fj_t5_sel, folded_eval=fe_t5_sel, reworded_eval=rw_t5_sel,
+                                       rule_preset="trial-5")
+            check(tj_t5_sel["verdict"] == "passed" and tj_t5_sel["rule_preset"] == "trial-5"
+                  and tj_t5_sel["loudness_ratio_min"] == 0.5
+                  and tj_t5_sel["effective_controls"]["target"]["large"]["other_sites_matched"] == 39
+                  and tj_t5_sel["effective_controls"]["reworded"]["large"]["other_sites_matched"] == 19
+                  and tj_t5_sel["control_p_fw"]["target"]["large"]["other_sites_matched"]["raw"] <= 0.05
+                  and tj_t5_sel["control_p_fw"]["target"]["large"]["other_sites_matched"]["normalized"] <= 0.05,
+                  f"4: trial-5 passes a selective high-norm edit over 0.7x-0.95x controls ({tj_t5_sel['verdict']})")
+            # loud-but-unselective (2x louder, 1.5x raw effect -> worse selectivity) fails under trial-5
+            fj_t5_loud = lcl.judge_claim(
+                brief=b_unit, bars=bars_unit,
+                classes=_t5_classes(val=-1.5, osm_ctls=[-1.0] * 39, edit_deliv=2.0, osm_deliv=[1.0] * 39, ss_deliv=[1.9] * 39),
+                batteries=good_bats, cheaper_knobs=knobs_none, rule_preset="trial-5",
+            )
+            fe_t5_loud = lt.judge_folded(b_unit, bars_unit, fj_t5_loud, folded_in(value=-1.5))
+            tj_t5_loud = lt.judge_trial(b_unit, bars_unit, fj_t5_loud, folded_eval=fe_t5_loud, reworded_eval=rw_t5_sel,
+                                        rule_preset="trial-5")
+            check(tj_t5_loud["verdict"] == "failed" and fj_t5_loud["verdict"] == "no better than control edits"
+                  and fj_t5_loud["classes"]["large"]["controls"]["other_sites_matched"]["raw"]["passes_alpha"] is True
+                  and fj_t5_loud["classes"]["large"]["controls"]["other_sites_matched"]["normalized"]["passes_alpha"] is False,
+                  f"4: trial-5 fails a 2x-louder unselective edit (raw passes, normalized fails; {tj_t5_loud['verdict']})")
+            # same-site unselective and reworded unselective also fail under trial-5
+            fj_t5_ss = lcl.judge_claim(
+                brief=b_unit, bars=bars_unit,
+                classes=_t5_classes(val=-1.5, ss_ctls=[-1.0] * 39, edit_deliv=2.0, osm_deliv=[1.8] * 39, ss_deliv=[1.0] * 39),
+                batteries=good_bats, cheaper_knobs=knobs_none, rule_preset="trial-5",
+            )
+            rw_t5_loud = lt.judge_reworded(
+                b_unit, bars_unit, _t5_rw(val=-1.5, ctls=[-1.0] * 19, edit_deliv=2.0, ctl_deliv=[1.0] * 19),
+                folded_in(value=-1.5), rule_preset="trial-5",
+            )
+            check(fj_t5_ss["verdict"] == "no better than control edits" and not rw_t5_loud["ok"]
+                  and lt.judge_trial(b_unit, bars_unit, fj_t5_sel, folded_eval=fe_t5_sel, reworded_eval=rw_t5_loud,
+                                     rule_preset="trial-5")["verdict"] == "failed",
+                  "4: trial-5 normalized selectivity also blocks unselective edits on same_site and reworded controls")
+            # null edit, near-miss-harming edit, and dead-control edit (<0.5x collapsing C_eff) all fail under trial-5
+            fj_t5_null = lcl.judge_claim(brief=b_unit, bars=bars_unit, classes=_t5_classes(val=-0.02),
+                                         batteries=good_bats, cheaper_knobs=knobs_none, rule_preset="trial-5")
+            fj_t5_harm = lcl.judge_claim(brief=b_unit, bars=bars_unit, classes=_t5_classes(),
+                                         batteries={**good_bats, "near_misses": {"mean_effect": -0.9, "abs_effect": 0.9}},
+                                         cheaper_knobs=knobs_none, rule_preset="trial-5")
+            fj_t5_dead = lcl.judge_claim(brief=b_unit, bars=bars_unit,
+                                         classes=_t5_classes(osm_deliv=[0.3] * 30 + [0.8] * 9),
+                                         batteries=good_bats, cheaper_knobs=knobs_none, rule_preset="trial-5")
+            check(fj_t5_null["verdict"] == "kept the base" and fj_t5_harm["verdict"] == "works but harms"
+                  and fj_t5_dead["verdict"] == "no better than control edits"
+                  and fj_t5_dead["effective_controls"]["large"]["other_sites_matched"] == 9
+                  and all(lt.judge_trial(b_unit, bars_unit, fj_x, folded_eval=fe_t5_sel, reworded_eval=rw_t5_sel,
+                                         rule_preset="trial-5")["verdict"] == "failed"
+                          for fj_x in (fj_t5_null, fj_t5_harm, fj_t5_dead)),
+                  "4: trial-5 fails planted null, near-miss-harming, and dead-control (<0.5x collapsing C_eff) edits")
+
             # ------------------------------------------------------------------ 5. a trial read on the packed stand-in
             section("5. A trial read: of record or refused, a dry run, read once, counted, judged again from its book")
             trial_out = tmp / "my_trial" / "result"
@@ -1137,20 +1265,26 @@ def main() -> int:
             ig_small = t_res["fresh_judged"]["classes"]["small"]["item_gate"]
             matched_plan = next(lb.entries(cal_book, start=t_res["book"]["all_seqs"][1], limit=1))["body"]
             check("driver prompt named site" not in t_res["sheet"] and "as reported with the claim:" not in t_res["sheet"]
-                  and dv_small["as_loud"] + dv_small["not_comparable"] == dv_small["of_controls"] == 39
-                  and dv_small["compared_at"] == ["prompt", "answer", "end"] and "tolerance" not in dv_small
+                  and t_res["rule_preset"] == "trial-5" and t_res["rule_version"] == 5 and t_res["loudness_ratio_min"] == 0.5
+                  and v_note["rule_preset"] == "trial-5" and v_note["loudness_ratio_min"] == 0.5
+                  and isinstance(v_note.get("effective_controls"), dict) and isinstance(v_note.get("control_p_fw"), dict)
+                  and dv_small["valid_controls"] + dv_small["excluded_quiet"] == dv_small["of_controls"] == 39
+                  and dv_small["compared_at"] == ["end"] and dv_small["metric_span"] == "last"
+                  and dv_small["loudness_ratio_min"] == 0.5 and "tolerance" not in dv_small
                   and isinstance(dv_small["fewest_eligible"], int)
                   and dv_small["read_at_end"] is True and dv_small["edit_end"] is not None and dv_small["edit_end"] > 0.0
                   and dv_small["edit_prompt"] is not None and abs(dv_small["edit_end"] - dv_small["edit"]) > 1e-6
                   and dv_small["draw"] == "spread" and dv_small["disjoint_sets"] == 39
-                  and cs_small["effective_count"] == min(39, dv_small["disjoint_sets"])
+                  and cs_small["rule_preset"] == "trial-5"
+                  and cs_small["effective_controls"] == cs_small["effective_count"] == dv_small["effective_controls"]
                   and matched_plan["plan"]["controls"].get("draw") == "spread" and matched_plan["controls"]["draw"] == "spread"
-                  and "per_control" not in dv_small and "per_control_prompt" not in dv_small and "apart" not in dv_small
-                  and f"{dv_small['as_loud']} of 39 at least as loud as the edit over the prompt, over the answer and at "
-                      "the last position" in t_res["sheet"]
+                  and "per_control" not in dv_small and "per_control_prompt" not in dv_small
+                  and "per_control_metric" not in dv_small and "apart" not in dv_small
+                  and "rule: trial-5 (version 5) | loudness_ratio_min=0.5 | dual dominance" in t_res["sheet"]
+                  and "raw p_fw" in t_res["sheet"] and "normalized p_fw" in t_res["sheet"]
+                  and f"trial-5 metric span (last): {dv_small['valid_controls']} of 39 met >= 0.5x edit loudness" in t_res["sheet"]
                   and "over the prompt: edit " in t_res["sheet"]
                   and "at the last position, where the metric is read: edit " in t_res["sheet"]
-                  and (dv_small["as_loud"] == 0 or "(those a median " in t_res["sheet"])
                   and f"; 39 of the sets share no site with one another (each neuron had at least "
                       f"{dv_small['fewest_eligible']} eligible sites), drawn to share as few sites as the pools allow" in t_res["sheet"]
                   and t_res["fresh_judged"]["batteries"]["labelled_panel"]["items"]["given"] == 2
@@ -1164,12 +1298,9 @@ def main() -> int:
                   and "calibrated under v" not in t_res["sheet"]
                   and f"(calibrated under v{bars_v1.rule_version} of the rule: a calibration gives the four bars"
                       in lcl.render_sheet(brief, bars_v1, t_res["fresh_judged"], t_res["meta"], None),
-                  "5: the sheet of a trial has no line that is a claim's alone, says what the edit and its matched control "
-                  f"edits delivered over the prompt, over the answer and at the last position, where this brief's metric "
-                  f"is read ({dv_small['as_loud']} of 39 at least as loud as the edit at all three), how many of the sets "
-                  f"share no site (39, drawn spread from {dv_small['fewest_eligible']} eligible sites a neuron), how many "
-                  f"items the kernel read under its item gate ({ig_small['under_bar']} of 4), and how many of a battery's "
-                  f"items read")
+                  "5: the trial-5 sheet audits rule_preset, loudness_ratio_min=0.5, effective_controls, raw and "
+                  f"normalized p_fw, delivered norms ({dv_small['valid_controls']} of 39 >= 0.5x on last span), "
+                  f"disjoint sets (39, fewest eligible {dv_small['fewest_eligible']}), and item gates")
             check(t_res["meta"]["book_head_before"] == next(lb.entries(cal_book, start=t_res["book"]["registration_seq"] - 1,
                                                                         limit=1))["hash"]
                   and t_res["meta"]["book_head_before"][:12] in t_res["sheet"] and t_res["meta"]["priced"]["forwards"] > 0,
@@ -1664,8 +1795,9 @@ def main() -> int:
             dv_sh, cs_sh = sh_small["delivered"]["sham_target"], sh_small["controls"]["sham_target"]
             rj_sh = lt.rejudge_trial(bk_sh, t_sh["trial_sha256"], lt.verify_registration(pre_sh))
             check(t_sh["verdict"] in lt.PASSED + ("failed",) and cs_sh["count"] == 4
-                  and dv_sh["as_loud"] + dv_sh["not_comparable"] == dv_sh["of_controls"] == 4
-                  and dv_sh["compared_at"] == ["prompt", "answer", "end"] and cs_sh["at_least"] >= dv_sh["not_comparable"]
+                  and cs_sh["rule_preset"] == "trial-5"
+                  and dv_sh["valid_controls"] + dv_sh["excluded_quiet"] == dv_sh["of_controls"] == 4
+                  and dv_sh["compared_at"] == ["end"] and cs_sh["effective_controls"] == dv_sh["valid_controls"]
                   and "sham-target controls: 4 registered with the trial" in t_sh["sheet"]
                   and 'declared rule, in the words registered with the trial: "two columns chosen by a rule, for this check"'
                       in t_sh["sheet"]
@@ -1673,9 +1805,8 @@ def main() -> int:
                   and sum(1 for k in rj_sh["figures"] if k.startswith("target:small:loud:sham_target:")) == 3 * 5
                   and sum(1 for k in rj_sh["figures"] if k.startswith("target:small:control:sham_target:")) == 4
                   and len(rj_sh["judged"]["inputs"]["classes"]["small"]["controls_aside"]["sham_target"]) == 4,
-                  f"5: a trial of a site chosen by a declared rule is read whole, its four sham edits judged as the "
-                  f"matched ones are ({dv_sh['as_loud']} of 4 at least as loud as the edit), and judged again from its book "
-                  f"({t_sh['verdict']})")
+                  f"5: a declared-rule trial under trial-5 reads its four sham edits ({dv_sh['valid_controls']} of 4 "
+                  f">= 0.5x on last span) and rejudges identically from its book ({t_sh['verdict']})")
             # an arm that alone makes an item, and behind the brief's own system turn (as it is read) does not
             sys_turn_x = " ".join(["quiet"] * 80)
             its_x = [d.item for d in brief.generator.draw("kept_back", 4, seed_bytes=b"y" * 32, tokenizer=hP.tokenizer)]
@@ -2001,6 +2132,12 @@ def main() -> int:
                                 arm[metric]["mean_over_items"] = val if key.startswith("edit:1.0") else 0.0
 
             reg_real = lt.verify_registration(pre_real)
+            # legacy trial-3 view of the same registration so we can compare trial-3 and trial-5 on identical books
+            reg_real_t3 = {
+                **reg_real,
+                "trial": {k: v for k, v in reg_real["trial"].items() if k != "loudness_ratio_min"}
+                | {"v": 3, "rule_preset": "trial-3"},
+            }
             res_real = json.loads((tmp / "rec_out" / "trial_result.json").read_text())
             pass_book = tmp / "would_pass.jsonl"
             for ent in lb.entries(real_book):
@@ -2013,13 +2150,14 @@ def main() -> int:
             sheet_live = lt.render_trial_sheet(reg_real["brief"], reg_real["bars"], reg_real["trial"], jp["fresh_judged"],
                                                jp["trial"], res_real["meta"], sent_live or None)
             check(rj_pass["verdict"] in lt.PASSED and jp["fresh_judged"]["verdict"] in lcl.LEADS
+                  and jp["trial"]["rule_preset"] == "trial-5" and jp["trial"]["loudness_ratio_min"] == 0.5
+                  and jp["trial"]["effective_controls"]["target"]["large"]["other_sites_matched"] == 39
                   and rj_pass["as_noted"] is (rj_pass["verdict"] == got.get("verdict")),
-                  f"5: a book written again with figures that would pass, judged again, reads '{rj_pass['verdict']}' "
+                  f"5: a trial-5 book written again with figures that would pass reads '{rj_pass['verdict']}' "
                   f"({(jp['trial'].get('reasons') or [''])[:2]})")
             check(sent_live.startswith('Trial of record "rec" (registration ' + reg_real["trial_sha256"][:12])
                   and "in the level book of the environment it ran in, at line 5" in sent_live and "on 4 fresh items" in sent_live
-                  and "as read, 39 of 39 changed the stream at least as much as the edit did over the prompt, over the "
-                      "answer and at the last position" in sent_live
+                  and "as read on the last span, 39 of 39 met >= 0.5x edit loudness" in sent_live
                   and "39 of the sets share no site with one another" in sent_live
                   and "gating batteries passed (items read: neutral text 2 of 2" in sent_live
                   and all(f"{nm} 2 of 2" + (f", {jp['fresh_judged']['batteries'][key]['items']['under_item_gate']} of them "
@@ -2028,9 +2166,9 @@ def main() -> int:
                           in sent_live for key, nm in (("neutral_text", "neutral text"), ("near_misses", "near misses"),
                                                        ("labelled_panel", "labelled panel")))
                   and sent_live.count("-1.5000") >= 6 and "fresh reading 1 of 2" in sent_live
-                  and "0 of 39 matched other-site" in sent_live and "0 of 19 matched control edits moved as much" in sent_live
-                  and "a level at which the 0 that were quieter than the edit, or gave no figure, are counted as moving "
-                      "as much, and the sets as 39 separate draws" in sent_live
+                  and "0 of 39 matched other-site" in sent_live and "0 of 19/19 matched control edits moved as much" in sent_live
+                  and "under trial-5 (effective_controls 39, loudness_ratio_min 0.5, excluded_quiet 0, raw p_fw" in sent_live
+                  and "normalized p_fw" in sent_live
                   and "same-site (not asked to be as loud as the edit: as read, their median change to the stream was "
                       "1.00 over the prompt, 1.00 over the answer and 1.00 at the last position times the edit's; p_fw"
                       in sent_live
@@ -2038,29 +2176,46 @@ def main() -> int:
                   and "No claim reading of this edit on this brief stands in this book" in sent_live
                   and "which no earlier fresh reading in this book had read" in sent_live
                   and (" Passed. " in sent_live or " Passed, matched by a cheaper knob. " in sent_live)
-                  # a figure that was not there prints as "none" or "None" (a stand-in has no weights id, and says so)
                   and " none" not in sent_live.replace("(none in the brief)", "")
                   and "None" not in sent_live.replace("(weights None)", ""),
-                  f"5: and the sentence of record made from that judgement holds every figure it speaks of ({sent_live})")
+                  f"5: trial-5 sentence of record holds every figure including effective_controls and raw/normalized p_fw ({sent_live})")
             check(sheet_live.startswith("=== TRIAL OF RECORD: rec ===") and f"verdict: {rj_pass['verdict']}\n" in sheet_live
+                  and "rule: trial-5 (version 5) | loudness_ratio_min=0.5 | dual dominance" in sheet_live
                   and "--- the sentence of record ---" in sheet_live and "not of record" not in sheet_live
                   and "agrees with the per-row form: True | clears the bar: True, both halves: True | ok=True" in sheet_live
                   and KEPT_OUT_RE.search(sheet_live) is None,
-                  "5: and so does its sheet, with the sentence under its own heading")
+                  "5: and so does its trial-5 sheet, with the sentence under its own heading")
             SHEETS.append(sheet_live)
+            # legacy trial-3 sentence & sheet on the same >=1.0x book remain intact
+            rj_pass_t3 = lt.rejudge_trial(pass_book, reg_real["trial_sha256"], reg_real_t3)
+            jp_t3 = rj_pass_t3["judged"]
+            sent_live_t3 = lt.trial_sentence(reg_real_t3["brief"], reg_real_t3["trial"], jp_t3["fresh_judged"],
+                                             jp_t3["trial"], res_real["meta"]) or ""
+            sheet_live_t3 = lt.render_trial_sheet(reg_real_t3["brief"], reg_real_t3["bars"], reg_real_t3["trial"],
+                                                  jp_t3["fresh_judged"], jp_t3["trial"], res_real["meta"],
+                                                  sent_live_t3 or None)
+            check(rj_pass_t3["verdict"] in lt.PASSED
+                  and "as read, 39 of 39 changed the stream at least as much as the edit did over the prompt, over the "
+                      "answer and at the last position" in sent_live_t3
+                  and "a level at which the 0 that were quieter than the edit, or gave no figure, are counted as moving "
+                      "as much, and the sets as 39 separate draws" in sent_live_t3
+                  and "rule: trial-3 (version 3)\n" in sheet_live_t3
+                  and KEPT_OUT_RE.search(sheet_live_t3) is None,
+                  "5: legacy trial-3 sentence and sheet remain intact on >=1.0x loudness readings")
+            SHEETS.append(sheet_live_t3)
 
-            # Each rule that sets a control edit aside, or counts the sets as fewer draws, decides a verdict: the book
-            # that would pass, written again with one thing changed, no longer passes, and says why.
+            # Each rule decides a verdict: test BOTH trial-5 planted scenarios AND legacy trial-3 mutations
             def judged_with(tag: str, more: Callable[[Dict[str, Any], Dict[str, Any]], None],
-                            which: str = "_matched") -> Dict[str, Any]:
+                            which: str = "_matched", *, reg_use: Any = None) -> Dict[str, Any]:
                 bk_x = tmp / f"would_pass_{tag}.jsonl"
                 for ent in lb.entries(real_book):
                     body = json.loads(json.dumps(ent["body"]))
                     would_pass(ent, body)
-                    if ent["kind"] == "paired" and str(body.get("name", "")).endswith(which):
+                    if which == "*" or (ent["kind"] == "paired" and str(body.get("name", "")).endswith(which)):
                         more(ent, body)
                     lb.append(ent["kind"], body, path=bk_x)
-                return lt.rejudge_trial(bk_x, reg_real["trial_sha256"], reg_real)
+                r_u = reg_real if reg_use is None else reg_use
+                return lt.rejudge_trial(bk_x, reg_real["trial_sha256"], r_u)
 
             def arms_in(body: Dict[str, Any], what: str) -> Any:
                 for it in body["items"]:
@@ -2069,6 +2224,122 @@ def main() -> int:
                             if str(arm["key"]).startswith(what):
                                 yield arm
 
+            # --- trial-5 key planted scenarios on the real trial book ---
+            # A. Selective high-norm edit whose matched controls sit at 0.7x-0.95x loudness:
+            #    FAILS under trial-3 (backward compat preserved!), PASSES under trial-5!
+            def high_norm_controls_07_095(ent: Dict[str, Any], body: Dict[str, Any]) -> None:
+                if ent["kind"] != "paired" or not str(body.get("name", "")).endswith(("_matched", "_reworded")):
+                    return
+                n_c = int((body.get("controls") or {}).get("count") or 0)
+                for it in body["items"]:
+                    for cb in it["classes"].values():
+                        for arm in cb["arms"]:
+                            key = str(arm["key"])
+                            if key.startswith("control:"):
+                                idx_c = int(key.split(":")[1])
+                                ratio = 0.70 + 0.25 * (idx_c / max(1, n_c - 1))
+                                for k_d in ("delivered", "delivered_end", "delivered_prompt"):
+                                    if k_d in arm:
+                                        arm[k_d] = 0.01 * ratio
+
+            bk_hi = tmp / "would_pass_high_norm_07_095.jsonl"
+            for ent in lb.entries(real_book):
+                body = json.loads(json.dumps(ent["body"]))
+                would_pass(ent, body)
+                high_norm_controls_07_095(ent, body)
+                lb.append(ent["kind"], body, path=bk_hi)
+            rj_hi_t3 = lt.rejudge_trial(bk_hi, reg_real["trial_sha256"], reg_real_t3)
+            rj_hi_t5 = lt.rejudge_trial(bk_hi, reg_real["trial_sha256"], reg_real)
+            hi_sm_t3 = rj_hi_t3["judged"]["fresh_judged"]["classes"]["small"]
+            hi_sm_t5 = rj_hi_t5["judged"]["fresh_judged"]["classes"]["small"]
+            check(rj_hi_t3["verdict"] == "failed" and rj_hi_t3["fresh_verdict"] == "no better than control edits"
+                  and hi_sm_t3["delivered"]["other_sites_matched"]["as_loud"] == 0
+                  and hi_sm_t3["delivered"]["other_sites_matched"]["not_comparable"] == 39
+                  and rj_hi_t5["verdict"] in lt.PASSED and rj_hi_t5["fresh_verdict"] in lcl.LEADS
+                  and hi_sm_t5["controls"]["other_sites_matched"]["effective_controls"] == 39
+                  and hi_sm_t5["controls"]["other_sites_matched"]["excluded_quiet"] == 0
+                  and hi_sm_t5["controls"]["other_sites_matched"]["raw"]["p_fw"] <= 0.05
+                  and hi_sm_t5["controls"]["other_sites_matched"]["normalized"]["p_fw"] <= 0.05,
+                  "5: planted selective high-norm edit (controls at 0.7x-0.95x loudness) FAILS under trial-3 "
+                  f"({rj_hi_t3['verdict']}) and PASSES under trial-5 ({rj_hi_t5['verdict']})")
+
+            # B. Planted loud-but-unselective edit (2x louder than controls, 1.5x raw effect -> worse effect-per-norm):
+            #    FAILS under trial-5 (raw passes, normalized selectivity fails)!
+            def loud_unselective_2x(ent: Dict[str, Any], body: Dict[str, Any]) -> None:
+                for it in body["items"]:
+                    for cb in it["classes"].values():
+                        for arm in cb["arms"]:
+                            key = str(arm["key"])
+                            if key == "edit:1.0":
+                                for k_d in ("delivered", "delivered_end", "delivered_prompt"):
+                                    if k_d in arm:
+                                        arm[k_d] = 0.02
+                                if "odds" in arm["metrics"]:
+                                    arm["metrics"]["odds"]["mean"] = -1.5
+                            elif key.startswith("control:"):
+                                for k_d in ("delivered", "delivered_end", "delivered_prompt"):
+                                    if k_d in arm:
+                                        arm[k_d] = 0.01  # 0.5x edit -> valid loudness floor!
+                                if "odds" in arm["metrics"]:
+                                    arm["metrics"]["odds"]["mean"] = -1.0  # 1.5x raw effect, but 75 vs 100 per-norm!
+
+            rj_t5_un = judged_with("t5_loud_unselective", loud_unselective_2x, which="_matched", reg_use=reg_real)
+            un_cs = rj_t5_un["judged"]["fresh_judged"]["classes"]["small"]["controls"]["other_sites_matched"]
+            check(rj_t5_un["verdict"] == "failed" and rj_t5_un["fresh_verdict"] == "no better than control edits"
+                  and un_cs["effective_controls"] == 39 and un_cs["excluded_quiet"] == 0
+                  and un_cs["raw"]["passes_alpha"] is True and un_cs["normalized"]["passes_alpha"] is False
+                  and un_cs["normalized"]["at_least"] == 39
+                  and any("failed loudness-normalized selectivity" in r for r in rj_t5_un["judged"]["trial"]["reasons"]),
+                  "5: planted loud-but-unselective edit (2x louder, 1.5x raw effect) FAILS under trial-5 "
+                  f"(raw p_fw={un_cs['raw']['p_fw']}, norm p_fw={un_cs['normalized']['p_fw']})")
+
+            # C. Planted null edit, near-miss-harming edit, and dead-control edit (<0.5x collapsing C_eff) FAIL under trial-5
+            def null_edit_book(ent: Dict[str, Any], body: Dict[str, Any]) -> None:
+                if ent["kind"] != "paired" or not str(body.get("name", "")).endswith(("_matched", "_same_site", "_reworded")):
+                    return
+                for it in body["items"]:
+                    for cb in it["classes"].values():
+                        for arm in cb["arms"]:
+                            if str(arm["key"]) == "edit:1.0" and "odds" in arm["metrics"]:
+                                arm["metrics"]["odds"]["mean"] = -0.02
+                        fl = cb.get("folded")
+                        if isinstance(fl, dict) and fl.get("taken") and "odds" in (fl.get("metrics") or {}):
+                            fl["metrics"]["odds"]["mean"] = -0.02
+
+            def nearmiss_harm_book(ent: Dict[str, Any], body: Dict[str, Any]) -> None:
+                if ent["kind"] != "paired" or not str(body.get("name", "")).endswith("_nearmiss"):
+                    return
+                for cb in body["summary"]["classes"].values():
+                    for key, arm in cb["arms"].items():
+                        if key.startswith("edit:1.0") and isinstance(arm.get("odds"), dict):
+                            arm["odds"]["mean_over_items"] = -0.9
+
+            def dead_controls_collapse(ent: Dict[str, Any], body: Dict[str, Any]) -> None:
+                for arm in arms_in(body, "control:"):
+                    idx_c = int(str(arm["key"]).split(":")[1])
+                    if idx_c < 25:  # 25 of 39 below 0.5x -> C_eff drops to 14 (< 39 needed for m=2)
+                        arm["delivered_end"] = 0.004
+
+            def all_dead_controls(ent: Dict[str, Any], body: Dict[str, Any]) -> None:
+                for arm in arms_in(body, "control:"):
+                    arm["delivered_end"] = 0.003
+
+            rj_t5_null = judged_with("t5_null", null_edit_book, which="*", reg_use=reg_real)
+            rj_t5_harm = judged_with("t5_harm", nearmiss_harm_book, which="*", reg_use=reg_real)
+            rj_t5_dead = judged_with("t5_dead_collapse", dead_controls_collapse, which="_matched", reg_use=reg_real)
+            rj_t5_dead0 = judged_with("t5_dead_all", all_dead_controls, which="_matched", reg_use=reg_real)
+            rj_t5_rw_dead = judged_with("t5_rw_dead", all_dead_controls, which="_reworded", reg_use=reg_real)
+            dead_cs = rj_t5_dead["judged"]["fresh_judged"]["classes"]["small"]["controls"]["other_sites_matched"]
+            dead0_cs = rj_t5_dead0["judged"]["fresh_judged"]["classes"]["small"]["controls"]["other_sites_matched"]
+            check(rj_t5_null["verdict"] == "failed" and rj_t5_null["fresh_verdict"] == "kept the base"
+                  and rj_t5_harm["verdict"] == "failed" and rj_t5_harm["fresh_verdict"] == "works but harms"
+                  and rj_t5_dead["verdict"] == "failed" and dead_cs["effective_controls"] == 14
+                  and dead_cs["excluded_quiet"] == 25 and dead_cs["raw"]["at_least"] == 0
+                  and rj_t5_dead0["verdict"] == "failed" and dead0_cs["effective_controls"] == 0
+                  and dead0_cs["excluded_quiet"] == 39 and rj_t5_rw_dead["verdict"] == "failed",
+                  "5: planted null, near-miss-harming, and dead-control (<0.5x collapsing C_eff) edits all FAIL under trial-5")
+
+            # --- legacy trial-3 mutation checks (preserved 100% against reg_real_t3) ---
             def quiet_at_end(ent: Dict[str, Any], body: Dict[str, Any]) -> None:
                 for arm in arms_in(body, "control:"):
                     arm["delivered_end"] = 0.0001  # a hundredth of the edit's at the last position; the same over the answer
@@ -2113,15 +2384,29 @@ def main() -> int:
                 for arm in arms_in(body, ""):
                     arm.pop("delivered_end", None)
 
-            in_pass = jp["inputs"]["classes"]["small"]
-            got_x = {tag: judged_with(tag, fn) for tag, fn in (
+            # trial-5 also enforces disjoint_sets and rejects missing metric-span delivered figures
+            rj_t5_few = judged_with("t5_few_stand_ins", few_stand_ins, reg_use=reg_real)
+            rj_t5_nodisj = judged_with("t5_no_disjoint", no_disjoint, reg_use=reg_real)
+            rj_t5_old = judged_with("t5_old_reading", old_reading, reg_use=reg_real)
+            rj_t5_qprompt = judged_with("t5_quiet_prompt", quiet_over_the_prompt, reg_use=reg_real)
+            check(rj_t5_few["verdict"] == "failed"
+                  and rj_t5_few["judged"]["fresh_judged"]["classes"]["small"]["controls"]["other_sites_matched"]["effective_controls"] == 18
+                  and rj_t5_nodisj["verdict"] == "failed"
+                  and rj_t5_nodisj["judged"]["fresh_judged"]["classes"]["small"]["controls"]["other_sites_matched"]["effective_controls"] == 1
+                  and rj_t5_old["verdict"] == "failed"
+                  and rj_t5_qprompt["verdict"] in lt.PASSED,
+                  "5: trial-5 keeps disjoint_sets and missing-end-span guards, while prompt-only quietness does not fail a last-span metric")
+
+            in_pass = jp_t3["inputs"]["classes"]["small"]
+            got_x = {tag: judged_with(tag, fn, reg_use=reg_real_t3) for tag, fn in (
                 ("quiet_at_end", quiet_at_end), ("few_stand_ins", few_stand_ins), ("edit_no_figure", edit_no_figure),
                 ("edit_delivered_nothing", edit_delivered_nothing), ("old_reading", old_reading), ("no_count", no_count),
                 ("no_prompt_figure", no_prompt_figure), ("quiet_over_the_prompt", quiet_over_the_prompt),
                 ("louder", louder), ("no_disjoint", no_disjoint), ("count_no_whole_number", count_no_whole_number),
                 ("count_a_truth", count_a_truth))}
 
-            got_x["reworded_quiet_at_end"] = judged_with("reworded_quiet_at_end", quiet_at_end, which="_reworded")
+            got_x["reworded_quiet_at_end"] = judged_with("reworded_quiet_at_end", quiet_at_end, which="_reworded",
+                                                         reg_use=reg_real_t3)
 
             def small_of(tag: str) -> Dict[str, Any]:
                 return got_x[tag]["judged"]["fresh_judged"]["classes"]["small"]
@@ -2139,7 +2424,7 @@ def main() -> int:
                   and small_of("quiet_at_end")["controls"]["other_sites_matched"]["at_least"] == 39
                   and got_x["quiet_at_end"]["judged"]["inputs"]["classes"]["small"]["controls_aside"]["other_sites_matched"] == [True] * 39
                   and {k: v for k, v in got_x["quiet_at_end"]["figures"].items() if ":loud:" not in k}
-                      == {k: v for k, v in rj_pass["figures"].items() if ":loud:" not in k}
+                      == {k: v for k, v in rj_pass_t3["figures"].items() if ":loud:" not in k}
                   and "did not change the stream as much as the edit did" in why_x("quiet_at_end")
                   and "of the control edits that were read and count, 0 moved the metric as much" in why_x("quiet_at_end")
                   and small_of("quiet_at_end")["controls"]["other_sites_matched"]["as_read_at_least"] == 0
@@ -2152,9 +2437,7 @@ def main() -> int:
                   and "19 of them gave no finite reading, or did not change the stream as much as the edit did, and are "
                       "counted as moving as much: of the control edits that were read and count, 0 moved the metric as "
                       "much" in why_x("reworded_quiet_at_end"),
-                  "5: control edits as loud as the edit over the answer and a hundredth as loud at the last position, "
-                  "where the metric is read, or one part in a hundred quieter over the prompt, are each counted as moving "
-                  "as much: a book that would pass then fails, with every other figure as read the same "
+                  "5: legacy trial-3 keeps strict 3-span >=1.0x rules intact "
                   f"({got_x['quiet_at_end']['verdict']}: {why_x('quiet_at_end')[:150]})")
             m_quiet: Dict[str, Any] = {}
             for ent in lb.entries(real_book):
@@ -2169,14 +2452,20 @@ def main() -> int:
             dose_real = float(reg_real["trial"]["main_dose"])
             d_span = lcl._delivered_of(m_quiet, drawn_real, "small", dose_real, compare=True, at_end=False)
             d_end = lcl._delivered_of(m_quiet, drawn_real, "small", dose_real, compare=True, at_end=True)
+            d5_span = lcl._delivered_of(m_quiet, drawn_real, "small", dose_real, compare=True, at_end=False,
+                                        rule_preset="trial-5")
+            d5_end = lcl._delivered_of(m_quiet, drawn_real, "small", dose_real, compare=True, at_end=True,
+                                       rule_preset="trial-5")
             check(lcl.read_at_end(brief) is True
                   and lcl.read_at_end(SimpleNamespace(metric="odds", readouts={"odds": {"at": "span"}})) is False
                   and lcl.read_at_end(SimpleNamespace(metric="own", readouts={"odds": {"at": "end"}})) is False
                   and d_span["compared_at"] == ["prompt", "answer"] and d_span["as_loud"] == 39
-                  and d_end["compared_at"] == ["prompt", "answer", "end"] and d_end["as_loud"] == 0,
-                  "5: where a brief's metric is read over the answer, what a control edit delivered at the last position "
-                  "is not asked of it: the same reading counts all 39 control edits there and none for a metric read at "
-                  "the end")
+                  and d_end["compared_at"] == ["prompt", "answer", "end"] and d_end["as_loud"] == 0
+                  and d5_span["compared_at"] == ["answer"] and d5_span["metric_span"] == "answer"
+                  and d5_span["valid_controls"] == 39 and d5_span["excluded_quiet"] == 0
+                  and d5_end["compared_at"] == ["end"] and d5_end["metric_span"] == "last"
+                  and d5_end["valid_controls"] == 0 and d5_end["excluded_quiet"] == 39,
+                  "5: metric-relevant span check works for both trial-3 and trial-5 (answer vs last)")
             check(got_x["louder"]["verdict"] in lt.PASSED
                   and small_of("louder")["delivered"]["other_sites_matched"]["as_loud"] == 39
                   and small_of("louder")["delivered"]["other_sites_matched"]["not_comparable"] == 0
@@ -2190,7 +2479,7 @@ def main() -> int:
                   and small_of("few_stand_ins")["controls"]["other_sites_matched"]["p_fw"] > 0.05
                   and "the 39 control edits are counted as 18 separate draws, too few to reach the level whatever they read"
                       in why_x("few_stand_ins")
-                  and jp["fresh_judged"]["classes"]["small"]["controls"]["other_sites_matched"]["effective_count"] == 39
+                  and jp_t3["fresh_judged"]["classes"]["small"]["controls"]["other_sites_matched"]["effective_count"] == 39
                   and got_x["no_count"]["verdict"] == "failed"
                   and small_of("no_count")["controls"]["other_sites_matched"]["effective_count"] == 1
                   and "counted as 1 separate draws" in why_x("no_count")
@@ -2222,8 +2511,10 @@ def main() -> int:
                   "the edit: each is counted as moving as much, and the trial fails")
 
 
-            # the command line
-            check(lt_cli.main(["verify", str(prereg_dir)]) == 0, "5: scripts/levelling_trial.py verify exits 0")
+            # the command line (including --rule trial-5 default, --rule trial-3 legacy, and refusal of --rule trial-4)
+            check(lt_cli.main(["verify", str(prereg_dir)]) == 0
+                  and lt_cli.main(["verify", str(prereg_t3)]) == 0,
+                  "5: scripts/levelling_trial.py verify exits 0 for both trial-5 and trial-3")
             rw_cli_out = tmp / "cli_reworded.json"
             check(lt_cli.main(["reworded", "pronoun_pull", "--out", str(rw_cli_out), "--stand-in"]) == 0
                   and rw_cli_out.is_file(),
@@ -2242,13 +2533,21 @@ def main() -> int:
                         "--n-neutral", "2", "--n-near", "2", "--n-panel", "2", "--rows-small", "10", "--rows-large", "16",
                         "--match-tolerance", "20", "--packed-stand-in"]
             rc_reg = lt_cli.main(reg_args + ["--name", "cli", "--reworded", str(tmp / "cli_own.json"), "--out", str(cli_pre)])
+            cli_pre_t3 = tmp / "cli_prereg_t3"
+            rc_reg_t3 = lt_cli.main(reg_args + ["--name", "cli_t3", "--rule", "trial-3",
+                                                "--reworded", str(tmp / "cli_own.json"), "--out", str(cli_pre_t3)])
+            rc_reg_t4 = lt_cli.main(reg_args + ["--name", "cli_t4", "--rule", "trial-4",
+                                                "--reworded", str(tmp / "cli_own.json"), "--out", str(tmp / "cli_prereg_t4")])
             rc_noreg = lt_cli.main(reg_args + ["--name", "cli2", "--out", str(tmp / "cli_prereg2")])
             rc_nobook = lt_cli.main(["run", str(cli_pre), "--out", str(cli_out), "--packed-stand-in"])
             rc_run = lt_cli.main(["run", str(cli_pre), "--out", str(cli_out), "--book", str(bk_cli), "--packed-stand-in"])
             rc_dry = lt_cli.main(["run", str(cli_pre), "--out", str(cli_out), "--book", str(bk_cli), "--packed-stand-in",
                                   "--dry-run"])
-            check(rc_rw == 0 and lt.load_reworded(tmp / "cli_own.json").id and rc_reg == 0 and rc_noreg == 2,
-                  "5: the command line hashes the owner's own items, registers with them, and refuses a trial without a set")
+            check(rc_rw == 0 and lt.load_reworded(tmp / "cli_own.json").id and rc_reg == 0 and rc_noreg == 2
+                  and lt.verify_registration(cli_pre)["trial"]["rule_preset"] == "trial-5"
+                  and rc_reg_t3 == 0 and lt.verify_registration(cli_pre_t3)["trial"]["rule_preset"] == "trial-3"
+                  and rc_reg_t4 == 2 and not (tmp / "cli_prereg_t4").exists(),
+                  "5: CLI defaults to trial-5, supports --rule trial-3, and refuses --rule trial-4")
             check(rc_nobook == 2 and rc_run == 2 and rc_dry == 0 and (cli_out / "TRIAL_SHEET.md").is_file(),
                   "5: the command line's run refuses a stand-in with no --book, refuses what would not be of record, and reads a dry run when asked")
 
@@ -2458,6 +2757,8 @@ def main() -> int:
                   and m_own["theodolite.levelling.trial_reasons"] == (
                       " | ".join(v_note["reasons"])[:1200] if v_note["reasons"] else "none recorded: every test was met")
                   and m_own["theodolite.levelling.trial_kind"] == "a dry run"
+                  and m_own["theodolite.levelling.trial_rule_preset"] == "trial-5"
+                  and meta_ab["theodolite.levelling.trial_rule_preset"] == "none"
                   and m_own["theodolite.levelling.trial_brief"] == brief.name
                   and m_own["theodolite.levelling.trial_judged_again"].startswith("yes: the book's readings, judged again")
                   and m_own["theodolite.levelling.trial_applies_to_compiled_base"].startswith("not shown for the whole base")
@@ -2479,6 +2780,49 @@ def main() -> int:
                   "checkpoint is not what llama.cpp serves, and which counts before it are the whole book's")
             exp_gg = lex.export_lora_adapter(e_trial, target_gguf, out_path=tmp / "owner_exports" / "own_gguf.gguf", trial_result=t_res)
             _t, m_gg = el.read_lora(Path(exp_gg["gguf_path"]))
+            # export accepts verified trial-5 passed AND verified trial-3 passed verdicts, while refusing unknown rules
+            def _make_passed_export_book(dst_bk: Path, rule_p: str, rule_v: int, rj_src: Dict[str, Any]) -> Dict[str, Any]:
+                for ent in lb.entries(real_book):
+                    body = json.loads(json.dumps(ent["body"]))
+                    would_pass(ent, body)
+                    if ent["kind"] == "note" and body.get("note_type") == "trial_registration":
+                        body["rule_preset"] = rule_p
+                        body["rule_version"] = rule_v
+                    if ent["kind"] == "note" and body.get("note_type") == lt.NOTE_OF_RECORD:
+                        body["rule_preset"] = rule_p
+                        body["rule_version"] = rule_v
+                        body["verdict"] = rj_src["verdict"]
+                        body["fresh_verdict"] = rj_src["fresh_verdict"]
+                        body["reasons"] = []
+                    lb.append(ent["kind"], body, path=dst_bk)
+                f_end = lt.find_trial(dst_bk, reg_real["trial_sha256"])
+                v_e = next(lb.entries(dst_bk, start=int(f_end["verdict_seq"]), limit=1))
+                return {"trial_sha256": reg_real["trial_sha256"],
+                        "book": {"path": str(dst_bk), "verdict_seq": int(f_end["verdict_seq"]), "verdict_hash": v_e["hash"]}}
+
+            exp_bk_t5 = tmp / "export_passed_t5.jsonl"
+            tr_t5 = _make_passed_export_book(exp_bk_t5, "trial-5", 5, rj_pass)
+            exp_bk_t3 = tmp / "export_passed_t3.jsonl"
+            tr_t3 = _make_passed_export_book(exp_bk_t3, "trial-3", 3, rj_pass_t3)
+            exp_bk_t99 = tmp / "export_bad_rule.jsonl"
+            tr_t99 = _make_passed_export_book(exp_bk_t99, "trial-99", 99, rj_pass)
+            out_exp_t5 = lex.export_lora_adapter(e_trial, target_mod, out_path=tmp / "owner_exports" / "passed_t5.gguf",
+                                                 trial_result=tr_t5, book_path=exp_bk_t5, registration=reg_real)
+            out_exp_t3 = lex.export_lora_adapter(e_trial, target_mod, out_path=tmp / "owner_exports" / "passed_t3.gguf",
+                                                 trial_result=tr_t3, book_path=exp_bk_t3, registration=reg_real_t3)
+            m_pt5 = el.read_lora(Path(out_exp_t5["gguf_path"]))[1]
+            m_pt3 = el.read_lora(Path(out_exp_t3["gguf_path"]))[1]
+            check(m_pt5["theodolite.levelling.trial_verdict"] in lt.PASSED
+                  and m_pt5["theodolite.levelling.trial_rule_preset"] == "trial-5"
+                  and m_pt5["theodolite.levelling.trial_judged_again"].startswith("yes:")
+                  and m_pt3["theodolite.levelling.trial_verdict"] in lt.PASSED
+                  and m_pt3["theodolite.levelling.trial_rule_preset"] == "trial-3"
+                  and m_pt3["theodolite.levelling.trial_judged_again"].startswith("yes:")
+                  and refuses(lambda: lex.export_lora_adapter(
+                      e_trial, target_mod, out_path=tmp / "owner_exports" / "bad_rule.gguf",
+                      trial_result=tr_t99, book_path=exp_bk_t99), lex.ExportRefused, "not an adopted trial rule"),
+                  "6: level_export accepts verified trial-5 passed and verified trial-3 passed verdicts, and refuses "
+                  "unrecognized rule presets (while continuing to refuse trial-4)")
             check(m_gg["theodolite.levelling.trial_applies_to_compiled_base"].startswith("no: the trial read")
                   and m_gg["theodolite.levelling.trial_judged_again"].startswith("no: no registration was given")
                   and m_gg["theodolite.levelling.implant_flagged"] == "not checked",
@@ -2912,7 +3256,7 @@ def main() -> int:
             aside_home = [rj["judged"]["inputs"]["classes"][c]["controls_aside"]["other_sites_matched"] for c in ("small", "large")]
             c_in = next((c for c in range(39) if not aside_home[0][c] and not aside_home[1][c]), None)
             c_out = next((c for c in range(39) if aside_home[0][c] and aside_home[1][c]), None)
-            c_flip, flip_to = (c_in, 1e-9) if c_in is not None else (c_out, 1.0)  # one that counted is made quiet, else one set aside loud
+            c_flip, flip_to = (c_in, 1e-9) if c_in is not None else (c_out, 10.0)  # one that counted is made quiet, else one set aside loud
 
             def one_control_flipped(ent: Dict[str, Any], body: Dict[str, Any]) -> None:
                 if named("_matched", ent, body):
@@ -2947,21 +3291,23 @@ def main() -> int:
                                     for key in ("delivered", "delivered_end", "delivered_prompt"):
                                         arm[key] = 3.0 * arm[key]
 
-            def thirty_draws(ent: Dict[str, Any], body: Dict[str, Any]) -> None:
+            eff_home = int(rj["figures"]["target:small:draws:other_sites_matched"])
+
+            def fewer_draws(ent: Dict[str, Any], body: Dict[str, Any]) -> None:
                 if named("_matched", ent, body):
-                    body["controls"]["coverage"]["disjoint_sets"] = 30
+                    body["controls"]["coverage"]["disjoint_sets"] = 1 if eff_home > 1 else 0
 
             iv_loud = intake_of("thrice_as_loud", written_again("thrice_as_loud", thrice_as_loud))
-            iv_draws = intake_of("thirty_draws", written_again("thirty_draws", thirty_draws))
+            iv_draws = intake_of("fewer_draws", written_again("fewer_draws", fewer_draws))
             check(iv_loud["outcome"] != "accepted" and failed(iv_loud, "figures_agree_target_small_delivered")
                   and iv_loud["class_diffs"]["target:small:delivered"]["outside_tolerance"] == 39 * 3
                   and iv_loud["class_diffs"]["target:small"]["outside_tolerance"] == 0
                   and iv_draws["outcome"] != "accepted" and failed(iv_draws, "figures_agree_target_small_other")
                   and iv_draws["class_diffs"]["target:small:other"]["outside_tolerance"] == 1
-                  and iv_ok["class_diffs"]["target:small:delivered"]["items"] == 3 * 40
-                  and any(k == "target:small:draws:other_sites_matched" and v == 39.0 for k, v in rj["figures"].items()),
-                  f"7: a returned book whose control edits delivered three times as much, or were counted as 30 draws "
-                  f"where the home's were 39, is not taken for the same figures ({iv_loud['outcome']}, {iv_draws['outcome']})")
+                  and iv_ok["class_diffs"]["target:small:delivered"]["items"] == 2 * 3 * 40
+                  and rj["figures"].get("target:small:draws:other_sites_matched") == float(cs_small["effective_controls"]),
+                  f"7: a returned book whose control edits delivered three times as much, or had fewer effective draws "
+                  f"than the home's ({eff_home}), is not taken for the same figures ({iv_loud['outcome']}, {iv_draws['outcome']})")
             # a value nested deeper than Python will walk, and a number that is no JSON number: a verdict in words
             deep = tmp / "deep_return"
             _bundle(deep, vol_book, ret_ok)
@@ -3180,7 +3526,8 @@ def main() -> int:
                 txt = (ROOT_DIR / rel).read_text(encoding="utf-8")
                 hits = [m.group(0) for m in KEPT_OUT_RE.finditer(txt)]
                 check(not hits, f"8: {rel} has zero kept-out words (found: {hits})")
-            written = "\n".join(SHEETS) + "\n" + rules_txt + "\n" + json.dumps(iv_ok) + "\n" + json.dumps(exp_own["manifest"])
+            written = ("\n".join(SHEETS) + "\n" + rules_txt + "\n" + rules_txt_t3 + "\n"
+                       + json.dumps(iv_ok) + "\n" + json.dumps(exp_own["manifest"]))
             hits = [m.group(0) for m in KEPT_OUT_RE.finditer(written)]
             check(len(SHEETS) >= 5 and not hits,
                   f"8: every sheet, sentence, rules file, intake verdict and manifest written here has zero kept-out words (found: {hits[:5]})")

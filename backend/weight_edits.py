@@ -1,19 +1,21 @@
 """The edit as a value (`backend/weight_edits.py`): one change to the base weights, named by its hash, passed through
 a gate, saved and loaded, and run as the arithmetic of one row of a batch beside the unedited model.
 
-What it is. An edit is a list of terms. A term names one feed-forward linear of the text model and stands for an
-additive difference Delta from the shipped tensor W; at dose d the weight is W + d * Delta (dose 1 the edit, 0 the
-base, -1 its mirror). Four forms are built (slices 1a and 1b): a column term on a `down_proj` (what a neuron writes:
+What it is. An edit is a list of terms. A term names one feed-forward or attention linear of the text model
+(`mlp.{down_proj,gate_proj,up_proj}` or `self_attn.{q_proj,k_proj,v_proj,o_proj}`) and stands for an additive
+difference Delta from the shipped tensor W; at dose d the weight is W + d * Delta (dose 1 the edit, 0 the base, -1 its
+mirror). Four forms are built: a column term on a `down_proj` or `o_proj` (what a neuron or attention channel writes:
 a column scaled, silenced, set to a given vector or added to), masked direction removal on `down_proj` columns
 (projected off the layer's quiet mask before dividing by `post_feedforward_layernorm`'s weight, lowered to column
-adds), a row term on a `gate_proj` or `up_proj` (what a neuron reads: scaled, silenced, set or added to, with the
-edited output coordinates recomputed rather than added to), and a low-rank term B @ A on a `down_proj`.
+adds), a row term on a `gate_proj`, `up_proj`, `q_proj`, `k_proj` or `v_proj` (what a neuron or attention channel
+reads: scaled, silenced, set or added to, with the edited output coordinates recomputed rather than added to), and a
+low-rank term B @ A on a `down_proj` or `o_proj`.
 An edit is never left in the model. `per_row` runs it as one row's own arithmetic for the length of a block, with
 other rows of the same forward untouched; `folded` lays the same edit into the overlay dicts every packed linear
-carries (`_memit_col_overlays` and `_memit_row_overlays`), for every row, for the length of a block; both take off
-what they put on, and `assert_base` says whether the model is the base again. `backend/levelling.py` reads an edit
-against the base row of the same forward and `backend/level_book.py` keeps what was read; this file calls neither,
-and takes the text model, never a runtime.
+carries (`_memit_col_overlays`, `_memit_row_overlays`, and temporary `_memit_lowrank_overlays` for low-rank terms),
+for every row, for the length of a block; both take off what they put on, and `assert_base` says whether the model is
+the base again. `backend/levelling.py` reads an edit against the base row of the same forward and
+`backend/level_book.py` keeps what was read; this file calls neither, and takes the text model, never a runtime.
 
 Why an edit rides a row, and in which form. What follows was measured on 14 November 2026 on the RTX 5090
 (Gemma-4-31B-it, the W4A16 checkpoint, compiled unpacker, lens freed, server stopped; one run each; scripts and JSON
@@ -73,12 +75,14 @@ form in 1a, so nothing confirms it as it would ship; every report says so.
 
 Provisional: every cap below (`MAX_TERMS` to `MAX_DOSE`) is a guard against a slip, not a finding.
 
-What the gate refuses, each in plain words (`Refused`, section "the gate"): a low-rank term on `gate_proj` or
-`up_proj` (it would be the added form of a change to what neurons read, not the recomputed form of a row edit);
-a direction `u` for `remove_direction` whose energy in the layer's quiet mask exceeds `MAX_QUIET_SHARE`; a uniform
-positive scale of every column of a `down_proj` or every row of an `up_proj` (undone by the post-feed-forward norm);
-attention linears (until their facts are in the gate and a card check has passed); the embedding, the norms and the
-layer scalars; a GGUF's layer and an int4mm linear (an edit is pinned to the W4A16 checkpoint's packed tensors or a
+What the gate refuses, each in plain words (`Refused`, section "the gate"): a low-rank term on a row linear
+(`gate_proj`, `up_proj`, `q_proj`, `k_proj`, `v_proj`: it would be the added form of a change to what units read, not
+the recomputed form of a row edit); a direction `u` for `remove_direction` whose energy in the layer's quiet mask
+exceeds `MAX_QUIET_SHARE`; a uniform positive scale of every column of a `down_proj` or `o_proj`, every row of an
+`up_proj`, or every row (or every row of any single head) of a `q_proj`, `k_proj` or `v_proj` with a per-head norm
+(undone by the norm); a `v_proj` on a full-attention layer where `attention_k_eq_v` shares keys and values (edit
+`k_proj` instead) or a KV-shared layer lacking its own `k_proj`/`v_proj`; the embedding, the norms and the layer
+scalars; a GGUF's layer and an int4mm linear (an edit is pinned to the W4A16 checkpoint's packed tensors or a
 stand-in's plain ones); and whatever passes a cap. An edit is pinned to its base: the model's id, the weights card's
 id and a sha256 of each tensor it touches, all in its own hash, and `load` refuses an edit made on another base.
 Row edits and masked direction removal (slice 1b) were card-checked on 18 November 2026 (`scripts/verify_levelling_1b.py`,
@@ -114,6 +118,7 @@ import os
 import re
 import shutil
 import tempfile
+import types
 import weakref
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -131,7 +136,12 @@ from backend.gguf_weights import dense, dense_cols, dense_rows, packed_kind
 FORMAT = "theodolite-edit"
 VERSION = 1
 OPS = ("scale", "set", "add")  # a column's or row's op, by its code in Term.op (0, 1, 2)
-WHICH = ("down_proj", "gate_proj", "up_proj")
+MLP_WHICH = ("down_proj", "gate_proj", "up_proj")
+ATTN_WHICH = ("q_proj", "k_proj", "v_proj", "o_proj")
+COL_WHICH = ("down_proj", "o_proj")
+ROW_WHICH = ("gate_proj", "up_proj", "q_proj", "k_proj", "v_proj")
+LOWRANK_WHICH = ("down_proj", "o_proj")
+WHICH = MLP_WHICH + ATTN_WHICH
 
 # Guards against slips, all provisional: none is a finding about the model.
 MAX_TERMS = 16
@@ -149,10 +159,12 @@ MAX_QUIET_SHARE = 0.25  # a direction with more than 25% of its energy in the la
 EDITS_ENV = "THEODOLITE_EDITS_DIR"
 
 CONTROL_CAPS = "not applied to a control edit"
-FORM_LOWRANK = "an output-side add; no folded form in 1a"
+FORM_LOWRANK = "an output-side add; folded form through _memit_lowrank_overlays"
 FORM_ROWS = "recomputed edited coordinates on {which}; folded form through _memit_row_overlays (card-checked 18 November 2026)"
-_OVERLAYS = ("_memit_col_overlays", "_memit_row_overlays")  # read from engine_runtime.py, which the kernel may not edit
-_NAME = re.compile(r"^layers\.(-?\d+)\.mlp\.(down_proj|gate_proj|up_proj)$")
+_OVERLAYS = ("_memit_col_overlays", "_memit_row_overlays", "_memit_lowrank_overlays")
+_NAME = re.compile(
+    r"^layers\.(-?\d+)\.(?:mlp\.(down_proj|gate_proj|up_proj)|self_attn\.(q_proj|k_proj|v_proj|o_proj))$"
+)
 _ROOT = Path(__file__).resolve().parent.parent
 QUIET_DIMS_PATH = _ROOT / "experiments" / "results" / "V6_quiet_dims_pers181.npy"
 _PERS181: Optional[np.ndarray] = None
@@ -170,32 +182,42 @@ class NotBase(RuntimeError):
 # Section 2.2 of the build spec, in its order, which is the order of precedence: an input that breaks two rules is
 # told the earlier one. The one sentence not in that table is the low-rank term on gate_proj or up_proj.
 
-_SAY_ATTENTION = ("Edits to attention linears ({name}) are refused until their facts are in the gate and a card check "
-                  "has passed: q, k and v each pass a per-head norm, and on a full-attention layer the values are the "
-                  "keys. They wait for 1b.")
-_SAY_NOT_FFN = ("Only the feed-forward linears take edits in 1a: layers.<L>.mlp.down_proj for a column edit, and "
-                'down_proj for a low-rank term. "{name}" is not one. The embedding, the norms and the layer scalars '
-                "are not built.")
+_SAY_NOT_FFN = ("Only the feed-forward and attention linears take edits here: layers.<L>.mlp.{{down_proj,gate_proj,"
+                'up_proj}} and layers.<L>.self_attn.{{q_proj,k_proj,v_proj,o_proj}}. "{name}" is not one. The '
+                "embedding, the norms and the layer scalars are not built.")
+_SAY_MISSING_ATTN_V = ("Layer {L} (page layer {L1}) has no v_proj: on a full-attention layer with shared k/v "
+                       "projection the values are the keys (edit k_proj instead).")
+_SAY_MISSING_ATTN_KV = ("Layer {L} (page layer {L1}) has no {which}: this layer shares its keys and values from an "
+                        "earlier layer.")
 _SAY_LAYER = "Layer {L} does not exist: layers count from 0 to {last} here (page layers 1 to {n})."
-_SAY_COLS_WHICH = "A column edit changes what a neuron writes, so it names a down_proj; {name} is not one."
-_SAY_ROWS_WHICH = "A row edit changes what a neuron reads, so it names gate_proj or up_proj; {name} is not one."
-_SAY_LOWRANK_WHICH = ("A low-rank term on {name} is not built in 1a: on {which} it would be the added form of a change "
-                      "to what neurons read, not the recomputed form asked of a row edit, and that waits for 1b. In "
-                      "1a a low-rank term names a down_proj.")
+_SAY_COLS_WHICH = "A column edit changes what a unit writes, so it names down_proj or o_proj; {name} is not one."
+_SAY_REMOVE_DIR_WHICH = ("Masked direction removal changes down_proj columns through post_feedforward_layernorm; "
+                         "{name} is not a down_proj.")
+_SAY_ROWS_WHICH = ("A row edit changes what a unit reads, so it names gate_proj, up_proj, q_proj, k_proj or v_proj; "
+                   "{name} is not one.")
+_SAY_LOWRANK_WHICH = ("A low-rank term on {name} is not built: on {which} it would be the added form of a change to "
+                      "what units read, not the recomputed form asked of a row edit. A low-rank term names down_proj "
+                      "or o_proj.")
 _SAY_NEURON = "Neuron {n} does not exist: layer {L} (page layer {L1}) has {N} (0 to {last})."
 _SAY_TWICE = "Neuron {n} of layer {L} (page layer {L1}) is named twice in this edit: one change a column."
 _SAY_TWICE_ROW = "Neuron {n} of {name} (page layer {L1}) is named twice in this edit: one change a row."
 _SAY_NO_COLUMN = "A term that names no neuron changes nothing."
 _SAY_NOT_FINITE = "An edit holds a number that is not finite ({where})."
 _SAY_FACTOR = "A column is scaled by at most {cap:g} either way here, not {f:g}."
-_SAY_VECTOR = "A column of layer {L}'s down_proj is {out} numbers long; the vector given for neuron {n} has {k}."
+_SAY_VECTOR = "A column of layer {L}'s {which} is {out} numbers long; the vector given for neuron {n} has {k}."
 _SAY_ROW_VECTOR = "A row of layer {L}'s {which} is {n_in} numbers long; the vector given for neuron {n} has {k}."
 _SAY_REL = ("Neuron {n} of layer {L} (page layer {L1}) would change by {x:.0f} times its own length; 1a takes at most "
             "{cap:g}.")
 _SAY_UNIFORM = ("Scaling every column of layer {L}'s down_proj by {f:g} changes nothing: the norm after the block "
                 "undoes a uniform positive scale.")
+_SAY_UNIFORM_O = ("Scaling every column of layer {L}'s o_proj by {f:g} changes nothing: post_attention_layernorm "
+                  "undoes a uniform positive scale.")
 _SAY_UNIFORM_UP = ("Scaling every row of layer {L}'s up_proj by {f:g} changes nothing: the norm after the block "
                    "undoes a uniform positive scale.")
+_SAY_UNIFORM_ATTN_ALL = ("Scaling every row of layer {L}'s {which} by {f:g} changes nothing: {norm} undoes a uniform "
+                         "positive scale.")
+_SAY_UNIFORM_ATTN_HEAD = ("Scaling every row of head {h} of layer {L}'s {which} by {f:g} changes nothing: per-head "
+                          "{norm} undoes a uniform positive scale.")
 _SAY_QUIET_SHARE = ("Direction u puts {pct:.1f}% of its energy in layer {L} (page layer {L1})'s quiet mask (at most "
                     "{cap:.0f}% is taken): dividing by post_feedforward_layernorm's weight there would amplify the "
                     "raw column.")
@@ -260,7 +282,9 @@ def _sha(obj: Any) -> str:
 
 
 def linear_name(layer: int, which: str = "down_proj") -> str:
-    """The dotted path of a feed-forward linear inside the text model."""
+    """The dotted path of a feed-forward or attention linear inside the text model."""
+    if which in ATTN_WHICH:
+        return f"layers.{layer}.self_attn.{which}"
     return f"layers.{layer}.mlp.{which}"
 
 
@@ -348,7 +372,7 @@ def _parse(name: str) -> Tuple[int, str]:
     m = _NAME.match(name)
     if m is None:
         raise Refused(_SAY_NOT_FFN.format(name=name))
-    return int(m.group(1)), m.group(2)
+    return int(m.group(1)), (m.group(2) or m.group(3))
 
 
 def _exact(g: float) -> bool:
@@ -382,11 +406,12 @@ def _clean(x: Any) -> Optional[float]:
 
 @dataclass(frozen=True, eq=False)
 class Term:
-    """One linear's share of an edit. `kind` "cols" (down_proj) or "rows" (gate_proj, up_proj): indices `idx`
-    (strictly ascending), each with an op (0 scale, 1 set, 2 add), a factor (that of a scaled entry; 1.0 for a set or
-    added one) and, where any is set or added, a row of `vectors` ([K, out] for cols, [K, in] for rows; zeros for
-    scaled entries). `kind` "lowrank": Delta = B @ A, A [r, in], B [out, r]. Arrays are numpy, C-contiguous and
-    read-only; a term is compared by identity."""
+    """One linear's share of an edit. `kind` "cols" (`down_proj`, `o_proj`) or "rows" (`gate_proj`, `up_proj`,
+    `q_proj`, `k_proj`, `v_proj`): indices `idx` (strictly ascending), each with an op (0 scale, 1 set, 2 add), a
+    factor (that of a scaled entry; 1.0 for a set or added one) and, where any is set or added, a row of `vectors`
+    ([K, out] for cols, [K, in] for rows; zeros for scaled entries). `kind` "lowrank" (`down_proj`, `o_proj`):
+    Delta = B @ A, A [r, in], B [out, r]. Arrays are numpy, C-contiguous and read-only; a term is compared by
+    identity."""
 
     linear: str
     kind: str
@@ -517,48 +542,48 @@ def _tuple(neurons: Any) -> Tuple[Any, ...]:
     return tuple(neurons)
 
 
-def silence(layer: int, neurons: Sequence[int]) -> TermSpec:
-    """The neurons' down_proj columns scaled by 0: what they write, gone."""
-    return TermSpec("cols", layer, "down_proj", _tuple(neurons), "scale", 0.0)
+def silence(layer: int, neurons: Sequence[int], *, which: str = "down_proj") -> TermSpec:
+    """The units' down_proj or o_proj columns scaled by 0: what they write, gone."""
+    return TermSpec("cols", layer, which, _tuple(neurons), "scale", 0.0)
 
 
-def scale(layer: int, neurons: Sequence[int], factor: Union[float, Sequence[float]]) -> TermSpec:
-    """The neurons' down_proj columns scaled: by one factor, or by one a neuron in the order listed."""
-    return TermSpec("cols", layer, "down_proj", _tuple(neurons), "scale", factor)
+def scale(layer: int, neurons: Sequence[int], factor: Union[float, Sequence[float]], *, which: str = "down_proj") -> TermSpec:
+    """The units' down_proj or o_proj columns scaled: by one factor, or by one a unit in the order listed."""
+    return TermSpec("cols", layer, which, _tuple(neurons), "scale", factor)
 
 
-def set_columns(layer: int, neurons: Sequence[int], vectors: Any) -> TermSpec:
-    """The neurons' down_proj columns set to `vectors` [K, out], row j for neurons[j]."""
-    return TermSpec("cols", layer, "down_proj", _tuple(neurons), "set", vectors=vectors)
+def set_columns(layer: int, neurons: Sequence[int], vectors: Any, *, which: str = "down_proj") -> TermSpec:
+    """The units' down_proj or o_proj columns set to `vectors` [K, out], row j for neurons[j]."""
+    return TermSpec("cols", layer, which, _tuple(neurons), "set", vectors=vectors)
 
 
-def add_to_columns(layer: int, neurons: Sequence[int], vectors: Any) -> TermSpec:
-    """`vectors` [K, out] added to the neurons' down_proj columns, row j to neurons[j]."""
-    return TermSpec("cols", layer, "down_proj", _tuple(neurons), "add", vectors=vectors)
+def add_to_columns(layer: int, neurons: Sequence[int], vectors: Any, *, which: str = "down_proj") -> TermSpec:
+    """`vectors` [K, out] added to the units' down_proj or o_proj columns, row j to neurons[j]."""
+    return TermSpec("cols", layer, which, _tuple(neurons), "add", vectors=vectors)
 
 
 def silence_rows(layer: int, which: str, neurons: Sequence[int]) -> TermSpec:
-    """The neurons' rows on gate_proj or up_proj scaled by 0: what they read, gone."""
+    """The units' rows on gate_proj, up_proj, q_proj, k_proj or v_proj scaled by 0: what they read, gone."""
     return TermSpec("rows", layer, which, _tuple(neurons), "scale", 0.0)
 
 
 def scale_rows(layer: int, which: str, neurons: Sequence[int], factor: Union[float, Sequence[float]]) -> TermSpec:
-    """The neurons' rows on gate_proj or up_proj scaled: by one factor, or by one a neuron in the order listed."""
+    """The units' rows on gate_proj, up_proj, q_proj, k_proj or v_proj scaled: by one factor, or one a unit."""
     return TermSpec("rows", layer, which, _tuple(neurons), "scale", factor)
 
 
 def set_rows(layer: int, which: str, neurons: Sequence[int], vectors: Any) -> TermSpec:
-    """The neurons' rows on gate_proj or up_proj set to `vectors` [K, in], row j for neurons[j]."""
+    """The units' rows on gate_proj, up_proj, q_proj, k_proj or v_proj set to `vectors` [K, in], row j for neurons[j]."""
     return TermSpec("rows", layer, which, _tuple(neurons), "set", vectors=vectors)
 
 
 def add_to_rows(layer: int, which: str, neurons: Sequence[int], vectors: Any) -> TermSpec:
-    """`vectors` [K, in] added to the neurons' rows on gate_proj or up_proj, row j to neurons[j]."""
+    """`vectors` [K, in] added to the units' rows on gate_proj, up_proj, q_proj, k_proj or v_proj, row j to neurons[j]."""
     return TermSpec("rows", layer, which, _tuple(neurons), "add", vectors=vectors)
 
 
 def rows(layer: int, which: str, neurons: Sequence[int], vectors: Any, *, op: str = "set") -> TermSpec:
-    """A row edit on gate_proj or up_proj (what a neuron reads): `op` is "set" (default) or "add"."""
+    """A row edit on gate_proj, up_proj, q_proj, k_proj or v_proj (what a unit reads): `op` is "set" (default) or "add"."""
     return TermSpec("rows", layer, which, _tuple(neurons), op, vectors=vectors)
 
 
@@ -578,7 +603,7 @@ def remove_direction(
 
 
 def lowrank(layer: int, A: Any, B: Any, which: str = "down_proj") -> TermSpec:
-    """B @ A added to a linear's weight: A [rank, in], B [out, rank]. The gate takes it on a down_proj only."""
+    """B @ A added to a linear's weight: A [rank, in], B [out, rank]. The gate takes it on down_proj or o_proj."""
     return TermSpec("lowrank", layer, which, A=A, B=B)
 
 
@@ -677,10 +702,10 @@ def _recipe_term(t: Any, base_dir: Path, read: bool, paths: Optional[List[Path]]
     op = named[0]
     is_row = op in _ROW_OPS
     if is_row and "which" not in t:
-        raise Refused(f'A "{op}" term needs "which": "gate_proj" or "up_proj".')
+        raise Refused(f'A "{op}" term needs "which": one of {", ".join(ROW_WHICH)}.')
     which = t.get("which", "down_proj")
     if not isinstance(which, str):
-        raise Refused(f'"which" names a linear of the layer (down_proj, gate_proj or up_proj); {which!r} is not a name.')
+        raise Refused(f'"which" names a linear of the layer ({", ".join(WHICH)}); {which!r} is not a name.')
     takes = {
         "silence": (), "scale": ("factor", "factors"), "set": ("vectors", "sha256"), "add": ("vectors", "sha256"),
         "silence_rows": (), "scale_rows": ("factor", "factors"), "set_rows": ("vectors", "sha256"),
@@ -792,8 +817,8 @@ def _facts(layers: Sequence[int], linears: Sequence[str], has_vectors: bool, has
 
 
 def _spec_name(s: TermSpec) -> str:
-    """The dotted path a recipe term names. `which` is one of the three feed-forward linears; anything else is kept
-    as the name it most plainly means, for the gate to refuse by name."""
+    """The dotted path a recipe term names. `which` is one of the feed-forward or attention linears; anything else is
+    kept as the name it most plainly means, for the gate to refuse by name."""
     if isinstance(s.layer, bool) or not isinstance(s.layer, (int, np.integer)):
         raise Refused(f"A layer is named by a whole number counted from 0; {s.layer!r} is not one.")
     w = str(s.which)
@@ -801,11 +826,9 @@ def _spec_name(s: TermSpec) -> str:
         return linear_name(int(s.layer), w)
     if w.startswith("layers."):
         return w
-    if w in ("q_proj", "k_proj", "v_proj", "o_proj"):
-        return f"layers.{int(s.layer)}.self_attn.{w}"
     if "." in w:
         return f"layers.{int(s.layer)}.{w}"
-    return linear_name(int(s.layer), w)
+    return f"layers.{int(s.layer)}.mlp.{w}"
 
 
 def recipe_facts(recipe: dict, base_dir: Path) -> dict:
@@ -847,11 +870,11 @@ def edit_facts(edit: Edit) -> dict:
 
 
 def twin_wanted(facts: dict, dose: float) -> bool:
-    """Whether a folded twin has something to show at this dose: the edit has no low-rank term (which has no folded
-    form), and either sets or adds to a column or row, or scales one by a factor that at this dose is neither 0 nor a
-    power of two. A silencing or a scale by a power of two is exact and takes none."""
-    if facts["has_lowrank"]:
-        return False
+    """Whether a folded twin has something to show at this dose: the edit has a low-rank term (at a non-zero dose),
+    sets or adds to a column or row, or scales one by a factor that at this dose is neither 0 nor a power of two. A
+    silencing or a scale by a power of two is exact and takes none."""
+    if facts["has_lowrank"] and float(dose) != 0.0:
+        return True
     if facts["has_vectors"]:
         return True
     return any(not _exact(1.0 + float(dose) * (float(f) - 1.0)) for f in facts["factors"])
@@ -921,11 +944,71 @@ def quiet_mask(
     return mask
 
 
-def down_stream_norms(lm: nn.Module, layer: int) -> np.ndarray:
-    """Stream-side column lengths `||w_post * W_down[:, n]||_2` for every neuron n of `layer` (float64 [N], read-only),
-    chunked to avoid full float32 copies and cached for packed linears."""
-    w_post = _w_post(lm, layer)
-    name = linear_name(int(layer), "down_proj")
+def _w_post_attn(lm: nn.Module, layer: int) -> np.ndarray:
+    """`post_attention_layernorm`'s weight of `layer` as float64 [D]."""
+    n_layers = len(lm.layers)
+    if isinstance(layer, bool) or not isinstance(layer, (int, np.integer)):
+        raise Refused(f"A layer is named by a whole number counted from 0; {layer!r} is not one.")
+    L = int(layer)
+    if not 0 <= L < n_layers:
+        raise Refused(_SAY_LAYER.format(L=L, last=n_layers - 1, n=n_layers))
+    norm = getattr(lm.layers[L], "post_attention_layernorm", None)
+    weight = getattr(norm, "weight", None)
+    if weight is None:
+        raise Refused(f"Layer {L} (page layer {L + 1}) has no post_attention_layernorm weight.")
+    return weight.detach().to(torch.float64).cpu().numpy()
+
+
+def _post_norm_weight(lm: nn.Module, layer: int, which: str = "down_proj") -> np.ndarray:
+    """Residual-stream post-norm weight for a column-writing linear (`down_proj` -> post_feedforward_layernorm;
+    `o_proj` -> post_attention_layernorm)."""
+    return _w_post_attn(lm, layer) if which == "o_proj" else _w_post(lm, layer)
+
+
+def _quiet_mask_for(
+    lm: nn.Module,
+    layer: int,
+    which: str = "down_proj",
+    *,
+    min_ratio: float = QUIET_WPOST_RATIO,
+    extra_mask: Any = None,
+    use_pers181: bool = True,
+) -> np.ndarray:
+    """Read-only bool mask [D] of quiet dimensions for `which` (`down_proj` or `o_proj`)."""
+    if which == "down_proj":
+        return quiet_mask(lm, layer, min_ratio=min_ratio, extra_mask=extra_mask, use_pers181=use_pers181)
+    ratio = _number(min_ratio, "min_ratio")
+    if not (math.isfinite(ratio) and ratio >= 0.0):
+        raise Refused(f"min_ratio is a finite number from 0 up; {min_ratio!r} is not one.")
+    w_post = _post_norm_weight(lm, layer, which)
+    abs_w = np.abs(w_post)
+    med = float(np.median(abs_w))
+    mask = (abs_w < ratio * med) | (abs_w == 0.0) if med > 0.0 else np.ones_like(abs_w, dtype=bool)
+    if use_pers181:
+        p181 = _pers181_mask()
+        if p181 is not None and p181.shape == mask.shape:
+            mask = mask | p181
+    if extra_mask is not None:
+        if isinstance(extra_mask, torch.Tensor):
+            extra = extra_mask.detach().cpu().numpy()
+        else:
+            extra = np.asarray(extra_mask)
+        if extra.dtype != bool or extra.ndim != 1 or extra.shape != mask.shape:
+            raise Refused(f"quiet_mask must be a 1D bool array of length {mask.shape[0]}; "
+                          f"got {extra.dtype} {list(extra.shape)}.")
+        mask = mask | extra
+    mask = np.ascontiguousarray(mask, dtype=bool)
+    mask.setflags(write=False)
+    return mask
+
+
+def col_stream_norms(lm: nn.Module, layer: int, which: str = "down_proj") -> np.ndarray:
+    """Stream-side column lengths `||w_post * W[:, n]||_2` for every column n of `which` (`down_proj` or `o_proj`)
+    at `layer` (float64 [N], read-only), chunked to avoid full float32 copies and cached for packed linears."""
+    if which not in COL_WHICH:
+        raise Refused(_SAY_COLS_WHICH.format(name=linear_name(int(layer), which)))
+    w_post = _post_norm_weight(lm, layer, which)
+    name = linear_name(int(layer), which)
     mod = _linear_of(lm, name)
     if mod is None:
         raise Refused(_SAY_NOT_FFN.format(name=name))
@@ -944,6 +1027,12 @@ def down_stream_norms(lm: nn.Module, layer: int) -> np.ndarray:
     if packed:
         _STREAM_NORMS[mod] = out
     return out
+
+
+def down_stream_norms(lm: nn.Module, layer: int) -> np.ndarray:
+    """Stream-side column lengths `||w_post * W_down[:, n]||_2` for every neuron n of `layer` (float64 [N], read-only),
+    chunked to avoid full float32 copies and cached for packed linears."""
+    return col_stream_norms(lm, layer, "down_proj")
 
 
 def writers(
@@ -1118,38 +1207,44 @@ def _assemble(lm: nn.Module, specs: Sequence[TermSpec], *, model_id: str, weight
     if not specs:
         raise Refused("An edit with no term changes nothing.")
     raw_names = [_spec_name(s) for s in specs]
-    for name in raw_names:
-        if "self_attn" in name.split("."):
-            raise Refused(_SAY_ATTENTION.format(name=name))
-    places = [_parse(name) for name in raw_names]  # refuses a name that is no feed-forward linear
+    places = [_parse(name) for name in raw_names]  # refuses a name that is no feed-forward or attention linear
     n_layers = len(lm.layers)
     for L, _which in places:
         if not 0 <= L < n_layers:
             raise Refused(_SAY_LAYER.format(L=L, last=n_layers - 1, n=n_layers))
     names = [linear_name(L, which) for L, which in places]
     for s, name, (_L, which) in zip(specs, names, places):
-        if s.kind in ("cols", "remove_direction") and which != "down_proj":
+        if s.kind == "cols" and which not in COL_WHICH:
             raise Refused(_SAY_COLS_WHICH.format(name=name))
+        if s.kind == "remove_direction" and which != "down_proj":
+            raise Refused(_SAY_REMOVE_DIR_WHICH.format(name=name))
     for s, name, (_L, which) in zip(specs, names, places):
-        if s.kind == "rows" and which not in ("gate_proj", "up_proj"):
+        if s.kind == "rows" and which not in ROW_WHICH:
             raise Refused(_SAY_ROWS_WHICH.format(name=name))
     for s, name, (_L, which) in zip(specs, names, places):
-        if s.kind == "lowrank" and which != "down_proj":
+        if s.kind == "lowrank" and which not in LOWRANK_WHICH:
             raise Refused(_SAY_LOWRANK_WHICH.format(name=name, which=which))
     mods: Dict[str, nn.Module] = {}
-    for name in names:
+    for name, (L, which) in zip(names, places):
         mod = _linear_of(lm, name)
         if mod is None:
+            if which in ATTN_WHICH:
+                attn = getattr(lm.layers[L], "self_attn", None)
+                if which == "v_proj" and attn is not None and getattr(attn, "use_alternative_attention", False):
+                    raise Refused(_SAY_MISSING_ATTN_V.format(L=L, L1=L + 1))
+                if which in ("k_proj", "v_proj") and attn is not None and getattr(attn, "is_kv_shared_layer", False):
+                    raise Refused(_SAY_MISSING_ATTN_KV.format(L=L, L1=L + 1, which=which))
+                raise Refused(f"Layer {L} (page layer {L + 1}) has no {name}.")
             raise Refused(_SAY_NOT_FFN.format(name=name))
         mods[name] = mod
     shape = {name: linear_shape(mod) for name, mod in mods.items()}
 
     # the columns and rows named: in range, once, and some
-    col = [(s, name, L, _neurons(s)) for s, name, (L, _w) in zip(specs, names, places) if s.kind == "cols"]
-    drem = [(s, name, L, _neurons(s)) for s, name, (L, _w) in zip(specs, names, places) if s.kind == "remove_direction"]
+    col = [(s, name, L, w, _neurons(s)) for s, name, (L, w) in zip(specs, names, places) if s.kind == "cols"]
+    drem = [(s, name, L, w, _neurons(s)) for s, name, (L, w) in zip(specs, names, places) if s.kind == "remove_direction"]
     row = [(s, name, L, w, _neurons(s)) for s, name, (L, w) in zip(specs, names, places) if s.kind == "rows"]
-    low = [(s, name, L) for s, name, (L, _w) in zip(specs, names, places) if s.kind == "lowrank"]
-    for _s, name, L, neurons in col + drem:
+    low = [(s, name, L, w) for s, name, (L, w) in zip(specs, names, places) if s.kind == "lowrank"]
+    for _s, name, L, _w, neurons in col + drem:
         N = shape[name][1]
         for n in neurons:
             if not 0 <= n < N:
@@ -1160,7 +1255,7 @@ def _assemble(lm: nn.Module, specs: Sequence[TermSpec], *, model_id: str, weight
             if not 0 <= n < N:
                 raise Refused(_SAY_NEURON.format(n=n, L=L, L1=L + 1, N=N, last=N - 1))
     seen: Dict[str, set] = {}
-    for _s, name, L, neurons in col + drem:
+    for _s, name, L, _w, neurons in col + drem:
         for n in neurons:
             if n in seen.setdefault(name, set()):
                 raise Refused(_SAY_TWICE.format(n=n, L=L, L1=L + 1))
@@ -1171,7 +1266,7 @@ def _assemble(lm: nn.Module, specs: Sequence[TermSpec], *, model_id: str, weight
             if n in seen_rows.setdefault(name, set()):
                 raise Refused(_SAY_TWICE_ROW.format(n=n, name=name, L1=L + 1))
             seen_rows[name].add(n)
-    for _s, _name, _L, neurons in col + drem:
+    for _s, _name, _L, _w, neurons in col + drem:
         if not neurons:
             raise Refused(_SAY_NO_COLUMN)
     for _s, _name, _L, _w, neurons in row:
@@ -1207,13 +1302,13 @@ def _assemble(lm: nn.Module, specs: Sequence[TermSpec], *, model_id: str, weight
         return (None, v)
 
     given: List[Tuple[Optional[np.ndarray], Optional[np.ndarray]]] = [_parse_slice_vals(s, L, neurons)
-                                                                     for s, _name, L, neurons in col]
+                                                                     for s, _name, L, _w, neurons in col]
     given_rows: List[Tuple[Optional[np.ndarray], Optional[np.ndarray]]] = [_parse_slice_vals(s, L, neurons)
                                                                           for s, _name, L, _w, neurons in row]
     low_ab = [(_f32(s.A, f"A of the low-rank term on {name}"), _f32(s.B, f"B of the low-rank term on {name}"))
-              for s, name, _L in low]
+              for s, name, _L, _w in low]
 
-    for (_s, _name, L, neurons), (f, v) in zip(col, given):
+    for (_s, _name, L, _w, neurons), (f, v) in zip(col, given):
         if f is not None and not np.isfinite(f).all():
             n = neurons[int(np.nonzero(~np.isfinite(f))[0][0])]
             raise Refused(_SAY_NOT_FINITE.format(where=f"the factor of neuron {n}, layer {L} (page layer {L + 1})"))
@@ -1228,7 +1323,7 @@ def _assemble(lm: nn.Module, specs: Sequence[TermSpec], *, model_id: str, weight
         if v is not None and not np.isfinite(v).all():
             n = neurons[int(np.nonzero(~np.isfinite(v).all(axis=1))[0][0])]
             raise Refused(_SAY_NOT_FINITE.format(where=f"the vector given for neuron {n} on {name} (page layer {L + 1})"))
-    for (_s, name, _L), (A, B) in zip(low, low_ab):
+    for (_s, name, _L, _w), (A, B) in zip(low, low_ab):
         for letter, arr in (("A", A), ("B", B)):
             if not np.isfinite(arr).all():
                 raise Refused(_SAY_NOT_FINITE.format(where=f"{letter} of the low-rank term on {name}"))
@@ -1237,25 +1332,25 @@ def _assemble(lm: nn.Module, specs: Sequence[TermSpec], *, model_id: str, weight
 
     # the cap on a factor is one of the tests a whole made of a plant and an edit is not asked again (`sized`): a
     # plant's 8 and an edit's 60 add to 67, and an edit's 64 at dose 1.01 is 64.63, where each part met the cap alone
-    for (_s, _name, _L, _neurons_), (f, _v) in zip(col, given) if sized else ():
+    for (_s, _name, _L, _w, _neurons_), (f, _v) in zip(col, given) if sized else ():
         if f is not None and (np.abs(f) > MAX_FACTOR).any():
             raise Refused(_SAY_FACTOR.format(cap=MAX_FACTOR, f=float(f[np.abs(f) > MAX_FACTOR][0])))
     for (_s, _name, _L, _w, _neurons_), (f, _v) in zip(row, given_rows) if sized else ():
         if f is not None and (np.abs(f) > MAX_FACTOR).any():
             raise Refused(_SAY_FACTOR.format(cap=MAX_FACTOR, f=float(f[np.abs(f) > MAX_FACTOR][0])))
-    for (_s, name, L, neurons), (_f, v) in zip(col, given):
+    for (_s, name, L, w, neurons), (_f, v) in zip(col, given):
         if v is not None and v.shape[1] != shape[name][0]:
-            raise Refused(_SAY_VECTOR.format(L=L, out=shape[name][0], n=neurons[0], k=int(v.shape[1])))
+            raise Refused(_SAY_VECTOR.format(L=L, which=w, out=shape[name][0], n=neurons[0], k=int(v.shape[1])))
     for (_s, name, L, w, neurons), (_f, v) in zip(row, given_rows):
         if v is not None and v.shape[1] != shape[name][1]:
             raise Refused(_SAY_ROW_VECTOR.format(L=L, which=w, n_in=shape[name][1], n=neurons[0], k=int(v.shape[1])))
 
     # masked direction removal: validate, project off quiet_mask, divide by w_post only on ~mask, lower to cols add
     dir_reports: List[Dict[str, Any]] = []
-    for s, name, L, neurons in drem:
+    for s, name, L, w, neurons in drem:
         u = _f32(s.direction, f"The direction given for layer {L} (page layer {L + 1})")
         if u.ndim != 1 or int(u.shape[0]) != shape[name][0]:
-            raise Refused(_SAY_VECTOR.format(L=L, out=shape[name][0], n=neurons[0],
+            raise Refused(_SAY_VECTOR.format(L=L, which=w, out=shape[name][0], n=neurons[0],
                                              k=int(u.shape[0]) if u.ndim == 1 else int(u.size)))
         if not np.isfinite(u).all():
             raise Refused(_SAY_NOT_FINITE.format(where=f"the direction given for layer {L} (page layer {L + 1})"))
@@ -1299,13 +1394,13 @@ def _assemble(lm: nn.Module, specs: Sequence[TermSpec], *, model_id: str, weight
                             "total": _clean(np.linalg.norm(dS))},
             "stream_rel_change": {"max": _clean(s_rel.max()), "median": _clean(np.median(s_rel))},
         })
-        col.append((TermSpec("cols", L, "down_proj", tuple(neurons), "add"), name, L, neurons))
+        col.append((TermSpec("cols", L, "down_proj", tuple(neurons), "add"), name, L, "down_proj", neurons))
         given.append((None, dW32))
 
     # one column term a linear, its columns ascending
     merged: Dict[str, Dict[str, Any]] = {}
-    for (s, name, L, neurons), (f, v) in zip(col, given):
-        m = merged.setdefault(name, {"layer": L, "idx": [], "op": [], "factor": [], "vectors": []})
+    for (s, name, L, w, neurons), (f, v) in zip(col, given):
+        m = merged.setdefault(name, {"layer": L, "which": w, "idx": [], "op": [], "factor": [], "vectors": []})
         code = OPS.index(s.op)
         m["idx"] += neurons
         m["op"] += [code] * len(neurons)
@@ -1325,8 +1420,8 @@ def _assemble(lm: nn.Module, specs: Sequence[TermSpec], *, model_id: str, weight
                 if m["vectors"][int(k)] is not None:
                     vectors[j] = m["vectors"][int(k)]
             vectors += np.float32(0.0)  # -0.0 is 0.0
-        cols[name] = {"layer": m["layer"], "idx": idx, "op": op, "factor": factor, "vectors": vectors,
-                      "rel": _rel_changes(mods[name], idx, op, factor, vectors, kind="cols")}
+        cols[name] = {"layer": m["layer"], "which": m["which"], "idx": idx, "op": op, "factor": factor,
+                      "vectors": vectors, "rel": _rel_changes(mods[name], idx, op, factor, vectors, kind="cols")}
 
     # one row term a linear, its rows ascending
     merged_rows: Dict[str, Dict[str, Any]] = {}
@@ -1374,14 +1469,39 @@ def _assemble(lm: nn.Module, specs: Sequence[TermSpec], *, model_id: str, weight
         f0 = float(c["factor"][0])
         every, alike = len(c["idx"]) == shape[name][1], bool((c["factor"] == c["factor"][0]).all())
         if every and alike and f0 > 0 and not c["op"].any():
-            raise Refused(_SAY_UNIFORM.format(L=c["layer"], f=f0))
+            if c["which"] == "o_proj":
+                if getattr(lm.layers[c["layer"]], "post_attention_layernorm", None) is not None:
+                    raise Refused(_SAY_UNIFORM_O.format(L=c["layer"], f=f0))
+            else:
+                raise Refused(_SAY_UNIFORM.format(L=c["layer"], f=f0))
     for name, c in rows_m.items() if sized else ():
         if c["which"] == "up_proj":
             f0 = float(c["factor"][0])
             every, alike = len(c["idx"]) == shape[name][0], bool((c["factor"] == c["factor"][0]).all())
             if every and alike and f0 > 0 and not c["op"].any():
                 raise Refused(_SAY_UNIFORM_UP.format(L=c["layer"], f=f0))
-    low_names = sorted({name for _s, name, _L in low})
+        elif c["which"] in ("q_proj", "k_proj", "v_proj"):
+            attn = getattr(lm.layers[c["layer"]], "self_attn", None)
+            norm_name = {"q_proj": "q_norm", "k_proj": "k_norm", "v_proj": "v_norm"}[c["which"]]
+            if attn is not None and getattr(attn, norm_name, None) is not None:
+                f0 = float(c["factor"][0])
+                every, alike = len(c["idx"]) == shape[name][0], bool((c["factor"] == c["factor"][0]).all())
+                if every and alike and f0 > 0 and not c["op"].any():
+                    raise Refused(_SAY_UNIFORM_ATTN_ALL.format(
+                        L=c["layer"], which=c["which"], f=f0, norm=norm_name))
+                hd = getattr(attn, "head_dim", None)
+                if isinstance(hd, int) and hd > 0 and shape[name][0] % hd == 0:
+                    heads = c["idx"] // hd
+                    uniq_h, starts, counts = np.unique(heads, return_index=True, return_counts=True)
+                    for h_id, st_i, cnt in zip(uniq_h.tolist(), starts.tolist(), counts.tolist()):
+                        if cnt == hd:
+                            op_h = c["op"][st_i : st_i + cnt]
+                            fac_h = c["factor"][st_i : st_i + cnt]
+                            fh = float(fac_h[0])
+                            if not op_h.any() and bool((fac_h == fac_h[0]).all()) and fh > 0:
+                                raise Refused(_SAY_UNIFORM_ATTN_HEAD.format(
+                                    h=h_id, L=c["layer"], which=c["which"], f=fh, norm=norm_name))
+    low_names = sorted({name for _s, name, _L, _w in low})
     n_terms = len(cols) + len(rows_m) + len(low_names)
     if sized and n_terms > MAX_TERMS:
         raise Refused(_SAY_CAP.format(cap=MAX_TERMS, what="terms", k=n_terms))
@@ -1401,18 +1521,19 @@ def _assemble(lm: nn.Module, specs: Sequence[TermSpec], *, model_id: str, weight
                                           k=int((c["op"] != 0).sum())))
 
     # one low-rank term a linear: several are laid side by side, in an order their own hashes fix
-    for (_s, name, _L), (A, B) in zip(low, low_ab):
+    for (_s, name, _L, _w), (A, B) in zip(low, low_ab):
         n_out, n_in = shape[name]
         if A.ndim != 2 or B.ndim != 2 or A.shape[0] < 1 or A.shape[1] != n_in or tuple(B.shape) != (n_out, A.shape[0]):
             raise Refused(_SAY_LOWRANK_SHAPE.format(name=name, n_in=n_in, n_out=n_out, a=list(A.shape),
                                                     b=list(B.shape)))
     lows: Dict[str, Dict[str, Any]] = {}
     for name in low_names:
-        parts = sorted(((array_sha256(A, "f4"), array_sha256(B, "f4"), i) for i, ((_s, nm, _L), (A, B))
+        parts = sorted(((array_sha256(A, "f4"), array_sha256(B, "f4"), i) for i, ((_s, nm, _L, _w), (A, B))
                         in enumerate(zip(low, low_ab)) if nm == name))
         A = np.concatenate([low_ab[i][0] for _a, _b, i in parts], axis=0) + np.float32(0.0)
         B = np.concatenate([low_ab[i][1] for _a, _b, i in parts], axis=1) + np.float32(0.0)
-        lows[name] = {"layer": _parse(name)[0], "A": A, "B": B}
+        p_layer, p_which = _parse(name)
+        lows[name] = {"layer": p_layer, "which": p_which, "A": A, "B": B}
     for name, c in lows.items() if sized else ():
         if c["A"].shape[0] > MAX_RANK:
             raise Refused(_SAY_RANK.format(cap=MAX_RANK, r=int(c["A"].shape[0])))
@@ -1433,14 +1554,14 @@ def _assemble(lm: nn.Module, specs: Sequence[TermSpec], *, model_id: str, weight
     for name in touched:  # sorted by (linear, kind): "cols" before "lowrank" before "rows"
         if name in cols:
             c = cols[name]
-            t = Term(name, "cols", c["layer"], "down_proj", idx=_ro(c["idx"], np.int64), op=_ro(c["op"], np.uint8),
+            t = Term(name, "cols", c["layer"], c["which"], idx=_ro(c["idx"], np.int64), op=_ro(c["op"], np.uint8),
                      factor=_ro(c["factor"], np.float32),
                      vectors=None if c["vectors"] is None else _ro(c["vectors"], np.float32))
             terms.append(t)
             entries.append(_entry(mods[name], t, c["rel"]))
         if name in lows:
             c = lows[name]
-            t = Term(name, "lowrank", c["layer"], "down_proj", A=_ro(c["A"], np.float32), B=_ro(c["B"], np.float32))
+            t = Term(name, "lowrank", c["layer"], c["which"], A=_ro(c["A"], np.float32), B=_ro(c["B"], np.float32))
             terms.append(t)
             entries.append(_entry(mods[name], t))
         if name in rows_m:
@@ -1624,9 +1745,9 @@ def static_caps(edit: Edit) -> Optional[str]:
         for t in edit.terms:
             if t.kind in ("cols", "rows"):
                 what = "columns" if t.kind == "cols" else "rows"
-                if t.kind == "cols" and t.which != "down_proj":
+                if t.kind == "cols" and t.which not in COL_WHICH:
                     return _SAY_COLS_WHICH.format(name=t.linear)
-                if t.kind == "rows" and t.which not in ("gate_proj", "up_proj"):
+                if t.kind == "rows" and t.which not in ROW_WHICH:
                     return _SAY_ROWS_WHICH.format(name=t.linear)
                 idx, op, f = np.asarray(t.idx), np.asarray(t.op), np.asarray(t.factor, dtype=np.float64)
                 if idx.ndim != 1 or idx.size == 0 or not (len(idx) == len(op) == len(f)):
@@ -1659,8 +1780,8 @@ def static_caps(edit: Edit) -> Optional[str]:
                     return f"A neuron of {t.linear} is named twice in this edit: one change a {what[:-1]}."
                 was |= named
             elif t.kind == "lowrank":
-                if t.which != "down_proj":
-                    return f"A low-rank term on {t.linear} is not one this kernel builds: it takes a down_proj."
+                if t.which not in LOWRANK_WHICH:
+                    return f"A low-rank term on {t.linear} is not one this kernel builds: it takes down_proj or o_proj."
                 A, B = np.asarray(t.A), np.asarray(t.B)
                 if A.ndim != 2 or B.ndim != 2 or A.shape[0] != B.shape[1]:
                     return f"The low-rank term on {t.linear} is not a pair A [rank, in], B [out, rank]."
@@ -1813,7 +1934,7 @@ def exact_at(edit: Edit, dose: float, dtype: Any) -> dict:
     "gone" (some g is not 1 and every one is applied as 1: the row is the base row), "exact" (every g is 0 or a
     power of two), "rounds" (the factor rounds to the dtype and each product rounds once, where the folded weight
     rounds each entry of the column: the two differ by rounding). `output_add`: the row carries vectors or a low-rank
-    term. `folded_form`: false with a low-rank term."""
+    term. `folded_form`: true for every built term (cols, rows, and low-rank)."""
     dt = _dtype(dtype)
     sl = [t for t in edit.terms if t.kind in ("cols", "rows")]
     asked = sorted({float(g) for t in sl for g in np.unique(_asked(t, dose))})
@@ -1827,7 +1948,7 @@ def exact_at(edit: Edit, dose: float, dtype: Any) -> dict:
     else:
         side = "rounds"
     return {"input_side": side, "output_add": edit.has_vectors() or edit.has_lowrank(),
-            "folded_form": not edit.has_lowrank(), "factors": pairs[:8]}
+            "folded_form": True, "factors": pairs[:8]}
 
 
 def dose_refusal(edit: Edit, dose: float, dtype: Any) -> Optional[str]:
@@ -1861,15 +1982,20 @@ def null_factor(e: float, dtype: Any) -> float:
 
 
 def can_fold(lm: nn.Module, edit: Edit) -> Optional[str]:
-    """None when `folded` would run this edit, else the sentence it would refuse with: a low-rank term (no folded
-    form), or a touched linear whose forward reads no overlay (a plain linear not given
-    `gguf_weights.install_overlay_forward`: the float32 stand-in's)."""
-    if edit.has_lowrank():
-        return _SAY_NO_FOLD
+    """None when `folded` would run this edit, else the sentence it would refuse with: a touched column or row linear
+    whose forward reads no overlay (a plain linear not given `gguf_weights.install_overlay_forward`: the float32
+    stand-in's). Low-rank terms fold on both W4A16 packed linears and plain `nn.Linear` modules."""
     for t in edit.terms:
         mod = _linear_of(lm, t.linear)
         if mod is None:
             return f"The edit {edit.short()} names {t.linear}, which this model does not have."
+        if t.kind == "lowrank":
+            kind = packed_kind(mod)
+            if kind.startswith("gguf") or getattr(mod, "int4mm", False):
+                return _SAY_PIN.format(name=t.linear, kind="w4a16 int4mm" if getattr(mod, "int4mm", False) else kind)
+            if kind != "w4a16" and not isinstance(getattr(mod, "weight", None), torch.Tensor):
+                return _SAY_PLAIN.format(name=t.linear)
+            continue
         packed = getattr(mod, "weight_packed", None) is not None and getattr(mod, "weight_scale", None) is not None
         attr = _OVERLAYS[1] if t.kind == "rows" else _OVERLAYS[0]
         reads = isinstance(getattr(mod, attr, None), dict) and (packed or "forward" in vars(mod))
@@ -1912,8 +2038,8 @@ def control_edits(edit: Edit, lm: nn.Module, seed: int, count: int) -> List[Edit
                 terms.append(Term(t.linear, t.kind, t.layer, t.which, idx=_ro(chosen, np.int64), op=t.op,
                                   factor=t.factor, vectors=t.vectors))
             else:
-                # the neuron axis: A's columns on a down_proj (B's rows on the other two, which the gate does not take)
-                down = t.which == "down_proj"
+                # the unit axis: A's columns on down_proj / o_proj (B's rows on row linears)
+                down = t.which in COL_WHICH
                 N = linear_shape(mods[t.linear])[1]
                 perm = rng.permutation(N if down else linear_shape(mods[t.linear])[0])
                 A, B = (_ro(t.A[:, perm], np.float32), t.B) if down else (t.A, _ro(t.B[perm, :], np.float32))
@@ -1989,9 +2115,9 @@ def same_site_controls(
             raise Refused(f"The edit {edit.short()} names {t.linear}, which this model does not have.")
         mods[t.linear] = mod
         if t.kind == "cols":
-            w_post = _w_post(lm, t.layer)
+            w_post = _post_norm_weight(lm, t.layer, t.which)
             extra = extra_masks.get(t.layer) if extra_masks is not None else None
-            mask = quiet_mask(lm, t.layer, extra_mask=extra)
+            mask = _quiet_mask_for(lm, t.layer, t.which, extra_mask=extra)
             keep = ~mask
             if int(keep.sum()) < 2:
                 raise Refused(f"Layer {t.layer} (page layer {t.layer + 1}) leaves too few dimensions outside its "
@@ -2015,9 +2141,9 @@ def same_site_controls(
             norms = np.linalg.norm(dW, axis=1)
             prep.append({"kind": "rows", "norms": norms, "dim": int(dW.shape[1])})
         else:
-            w_post = _w_post(lm, t.layer)
+            w_post = _post_norm_weight(lm, t.layer, t.which)
             extra = extra_masks.get(t.layer) if extra_masks is not None else None
-            mask = quiet_mask(lm, t.layer, extra_mask=extra)
+            mask = _quiet_mask_for(lm, t.layer, t.which, extra_mask=extra)
             keep = ~mask
             if int(keep.sum()) < 2:
                 raise Refused(f"Layer {t.layer} (page layer {t.layer + 1}) leaves too few dimensions outside its "
@@ -2072,21 +2198,18 @@ def same_site_controls(
     return out
 
 
-def down_stream_norms_under(lm: nn.Module, layer: int, plant: Edit) -> np.ndarray:
-    """`down_stream_norms` as the model has them with `plant` in its weights at dose 1: a column that a column term
-    of the plant on this layer's down projection scales, sets or adds to is measured as the plant leaves it, every
-    other column as the base has it (float64 [N], read-only). A low-rank term of the plant moves every column a
-    little and is not counted. For the site scores of a reading taken under a plant: the per-row form of a set
-    column multiplies the neuron's activation by nought and adds the new column after, so a score taken from the
-    activation as the projection receives it would call the neuron silent when it writes the new column."""
-    base = down_stream_norms(lm, layer)
-    name = linear_name(int(layer), "down_proj")
+def col_stream_norms_under(lm: nn.Module, layer: int, plant: Edit, which: str = "down_proj") -> np.ndarray:
+    """`col_stream_norms` as the model has them with `plant` in its weights at dose 1: a column that a column term
+    of the plant on this layer's `which` (`down_proj` or `o_proj`) scales, sets or adds to is measured as the plant
+    leaves it, every other column as the base has it (float64 [N], read-only)."""
+    base = col_stream_norms(lm, layer, which)
+    name = linear_name(int(layer), which)
     terms = [t for t in plant.terms if t.kind == "cols" and t.linear == name]
     mod = _linear_of(lm, name)
     if not terms or mod is None:
         return base
     out = np.array(base, dtype=np.float64)
-    w_post = _w_post(lm, layer).astype(np.float64)[:, None]
+    w_post = _post_norm_weight(lm, layer, which).astype(np.float64)[:, None]
     with torch.no_grad():
         for t in terms:
             idx = np.asarray(t.idx, dtype=np.int64)
@@ -2098,6 +2221,16 @@ def down_stream_norms_under(lm: nn.Module, layer: int, plant: Edit) -> np.ndarra
             out[idx] = np.sqrt(((new * w_post.T) ** 2).sum(axis=1))
     out.setflags(write=False)
     return out
+
+
+def down_stream_norms_under(lm: nn.Module, layer: int, plant: Edit) -> np.ndarray:
+    """`down_stream_norms` as the model has them with `plant` in its weights at dose 1: a column that a column term
+    of the plant on this layer's down projection scales, sets or adds to is measured as the plant leaves it, every
+    other column as the base has it (float64 [N], read-only). A low-rank term of the plant moves every column a
+    little and is not counted. For the site scores of a reading taken under a plant: the per-row form of a set
+    column multiplies the neuron's activation by nought and adds the new column after, so a score taken from the
+    activation as the projection receives it would call the neuron silent when it writes the new column."""
+    return col_stream_norms_under(lm, layer, plant, "down_proj")
 
 
 def _draw_spread_sets(
@@ -2429,12 +2562,17 @@ def matched_control_edits(
                             "max": _clean(edit_scores.max())},
         })
         term_draws.append([])
-    # the draws. Spread: one over all the terms, a site being a neuron of a layer whatever projection changes it
+    def _site_group(t: Term) -> Tuple[int, str]:
+        if t.which in MLP_WHICH:
+            return (int(t.layer), "mlp")
+        return (int(t.layer), "attn_qo" if t.which in ("q_proj", "o_proj") else "attn_kv")
+
+    # the draws. Spread: one over all the terms, a site being a unit of a layer's MLP or attention subspace
     made_clean: Optional[List[bool]] = None
     if count > 0 and spread and sum(len(e) for e in eligible.values()) >= 2:
-        layers = sorted({int(edit.terms[i].layer) for i in eligible})
-        stride = max(n_sites.values())  # a layer's neurons are numbered after those of the layers before it
-        base = {i: layers.index(int(edit.terms[i].layer)) * stride for i in eligible}
+        groups_ord = sorted({_site_group(edit.terms[i]) for i in eligible})
+        stride = max(n_sites.values())  # each (layer, subspace)'s units are numbered after those before it
+        base = {i: groups_ord.index(_site_group(edit.terms[i])) * stride for i in eligible}
         sets, made_clean = _draw_spread_sets(
             [e for elig in eligible.values() for e in elig], [i for i, elig in eligible.items() for _e in elig],
             count, np.random.default_rng([seed, 31]), offsets=[base[i] for i, elig in eligible.items() for _e in elig])
@@ -2461,8 +2599,8 @@ def matched_control_edits(
     }
 
     def sites_of(c: int) -> set:
-        """The neurons control edit `c` changes, each a (layer, index) whatever projection it is changed in."""
-        return {(int(edit.terms[i].layer), int(x)) for i, d in enumerate(term_draws) if d is not None for x in d[c]}
+        """The units control edit `c` changes, grouped by (layer, subspace, index)."""
+        return {(*_site_group(edit.terms[i]), int(x)) for i, d in enumerate(term_draws) if d is not None for x in d[c]}
 
     seen_sites: set = set()
     disjoint = 0
@@ -2493,7 +2631,7 @@ def matched_control_edits(
                                   op=_ro(op, np.uint8), factor=_ro(factor, np.float32), vectors=vectors))
             else:
                 rng = np.random.default_rng([seed, c, i, 29])
-                down = t.which == "down_proj"
+                down = t.which in COL_WHICH
                 N = linear_shape(mods[t.linear])[1]
                 perm = rng.permutation(N if down else linear_shape(mods[t.linear])[0])
                 A, B = (_ro(t.A[:, perm], np.float32), t.B) if down else (t.A, _ro(t.B[perm, :], np.float32))
@@ -2682,8 +2820,8 @@ def edit_diagnostics(lm: nn.Module, edit: Edit, *, dose: float = 1.0) -> Dict[st
                 "dtype_changed_share": _clean(changed_share),
             }
             if t.kind == "cols":
-                w_post = _w_post(lm, t.layer)
-                mask = quiet_mask(lm, t.layer)
+                w_post = _post_norm_weight(lm, t.layer, t.which)
+                mask = _quiet_mask_for(lm, t.layer, t.which)
                 S_base = W64 * w_post[None, :]
                 dS = dW * w_post[None, :]
                 sb_norms = np.linalg.norm(S_base, axis=1)
@@ -2706,7 +2844,7 @@ def edit_diagnostics(lm: nn.Module, edit: Edit, *, dose: float = 1.0) -> Dict[st
             entries.append(row_info)
         else:
             B64 = t.B.astype(np.float64)
-            mask = quiet_mask(lm, t.layer)
+            mask = _quiet_mask_for(lm, t.layer, t.which)
             b_e = float((B64 ** 2).sum())
             b_q = float((B64[mask, :] ** 2).sum()) / b_e if b_e > 0.0 else 0.0
             entries.append({
@@ -2965,7 +3103,8 @@ def _compile(lm: nn.Module, programs: Sequence[Union[Arm, Null, None]]) -> Dict[
                 if rc_pos:
                     st.row_recomp[r] = (t, np.asarray(rc_pos, dtype=np.int64), d)
             else:
-                st.lows[r] = (t, d)
+                if d != 0.0:
+                    st.lows[r] = (t, d)
     return sites
 
 
@@ -3062,16 +3201,74 @@ def assert_base(lm: nn.Module, hooks_at_load: Optional[Dict[str, List[int]]] = N
                       "only.")
 
 
+def _make_folded_lowrank_forward(
+    mod: nn.Module,
+    orig_forward: Any,
+    dt: torch.dtype,
+    cache: Dict[str, Any],
+) -> Any:
+    """Temporary bound forward for a linear carrying a `_memit_lowrank_overlays` entry during `folded()`.
+    Applies `_memit_col_overlays`, `_memit_row_overlays`, and `_memit_lowrank_overlays` onto a cloned weight
+    (chunked in float32, cast once to `dt`) without mutating base weights or resident caches. At dose 0 across
+    all low-rank entries, delegates straight to `orig_forward` for bit-exact base output."""
+
+    def _folded_lowrank_forward(self: nn.Module, x: torch.Tensor) -> torch.Tensor:
+        lr: Optional[Dict[Any, Tuple[torch.Tensor, torch.Tensor, float]]] = getattr(
+            self, "_memit_lowrank_overlays", None
+        )
+        if not lr or all(d_lr == 0.0 for _a, _b, d_lr in lr.values()):
+            return orig_forward(x)
+        col_ov: Optional[Dict[int, torch.Tensor]] = getattr(self, "_memit_col_overlays", None)
+        row_ov: Optional[Dict[int, torch.Tensor]] = getattr(self, "_memit_row_overlays", None)
+        sig = (
+            tuple((k, id(v), v._version) for k, v in col_ov.items()) if col_ov else (),
+            tuple((k, id(v), v._version) for k, v in row_ov.items()) if row_ov else (),
+            tuple((k, id(a), id(b), float(d_lr)) for k, (a, b, d_lr) in lr.items()),
+        )
+        w = cache.get("w") if cache.get("sig") == sig else None
+        if w is None:
+            with torch.no_grad():
+                res = getattr(self, "_resident_w", None)
+                if res is not None and res._version == getattr(self, "_resident_version", -1):
+                    w = res.to(dtype=dt).clone()
+                else:
+                    w = dense(self).to(dtype=dt).clone()
+                if col_ov:
+                    for col_idx, new_col in col_ov.items():
+                        w[:, col_idx] = new_col.to(device=w.device, dtype=w.dtype)
+                if row_ov:
+                    for row_idx, new_row in row_ov.items():
+                        w[row_idx, :] = new_row.to(device=w.device, dtype=w.dtype)
+                n_out = int(w.shape[0])
+                for A_t, B_t, d_lr in lr.values():
+                    if d_lr == 0.0:
+                        continue
+                    A_f = A_t.to(device=w.device, dtype=torch.float32)
+                    B_f = B_t.to(device=w.device, dtype=torch.float32)
+                    for r0 in range(0, n_out, 512):
+                        r1 = min(r0 + 512, n_out)
+                        delta = (d_lr * B_f[r0:r1]) @ A_f
+                        w[r0:r1] = (w[r0:r1].float() + delta).to(w.dtype)
+            cache["sig"] = sig
+            cache["w"] = w
+        bias = getattr(self, "bias", None)
+        return F.linear(x.to(dtype=w.dtype), w, bias)
+
+    return types.MethodType(_folded_lowrank_forward, mod)
+
+
 @contextmanager
 def folded(lm: nn.Module, edit: Edit, dose: float = 1.0, *,
            hooks_at_load: Optional[Dict[str, List[int]]] = None) -> Iterator[None]:
-    """For the length of the block the edit is written into the overlay dicts every packed linear carries
-    (`_memit_col_overlays` for column terms, `_memit_row_overlays` for row terms), at this dose, for every row alike:
-    the form the vault's edits take, and the one an edit would ship in. It is entered outside any `per_row` block.
-    `NotBase` when an overlay is already in force (the vault's edit: it is left as it was); `Refused` with `can_fold`'s
-    sentence when the edit cannot be folded. Each new column or row is worked in float32 from the base slice and cast
-    once to the model's dtype; where a scale's factor at this dose is exactly 0 the slice is zeros. When the block
-    ends, however it ends, every overlay dict of every module is put back as it was found and `assert_base` runs."""
+    """For the length of the block the edit is written into the overlay dicts (`_memit_col_overlays` for column terms,
+    `_memit_row_overlays` for row terms, `_memit_lowrank_overlays` for low-rank terms), at this dose, for every row
+    alike: the form the vault's edits take, and the one an edit would ship in. It is entered outside any `per_row`
+    block. `NotBase` when an overlay is already in force (the vault's edit: it is left as it was); `Refused` with
+    `can_fold`'s sentence when the edit cannot be folded. Each new column or row is worked in float32 from the base
+    slice and cast once to the model's dtype; where a scale's factor at this dose is exactly 0 the slice is zeros.
+    Low-rank terms fold `W + d * B @ A` in float32 chunks cast once to the model's dtype (bit-exact at dose 0). When
+    the block ends, however it ends, every overlay dict and temporary forward of every module is put back as it was
+    found and `assert_base` runs."""
     inforce = overlays_in_force(lm)
     if inforce:
         name, k = inforce[0]
@@ -3086,9 +3283,12 @@ def folded(lm: nn.Module, edit: Edit, dose: float = 1.0, *,
         raise Refused("A dose is a finite number: it multiplies the edit's difference from the base.")
     dt = lm.norm.weight.dtype
     was = [(od, dict(od)) for m in lm.modules() for od in _overlay_dicts(m)]
+    lr_saved: List[Tuple[nn.Module, bool, Any, bool, Dict[str, Any]]] = []
     try:
         with torch.no_grad():
             for t in edit.terms:
+                if t.kind == "lowrank":
+                    continue
                 mod = lm.get_submodule(t.linear)
                 Ws = (dense_rows(mod, _long(t.idx)) if t.kind == "rows" else dense_cols(mod, _long(t.idx))).float()
                 g = _asked(t, d)
@@ -3104,8 +3304,39 @@ def folded(lm: nn.Module, edit: Edit, dose: float = 1.0, *,
                 attr = _OVERLAYS[1] if t.kind == "rows" else _OVERLAYS[0]
                 for j, n in enumerate(t.idx):
                     getattr(mod, attr)[int(n)] = new[j]
+            lr_seen: Dict[int, Dict[Any, Any]] = {}
+            for t in edit.terms:
+                if t.kind != "lowrank":
+                    continue
+                mod = lm.get_submodule(t.linear)
+                if id(mod) not in lr_seen:
+                    had_lr = "_memit_lowrank_overlays" in mod.__dict__
+                    had_fwd = "forward" in mod.__dict__
+                    saved_fwd = mod.__dict__.get("forward")
+                    orig_bound = mod.forward
+                    if not isinstance(getattr(mod, "_memit_lowrank_overlays", None), dict):
+                        mod._memit_lowrank_overlays = {}
+                    cache: Dict[str, Any] = {}
+                    mod.forward = _make_folded_lowrank_forward(mod, orig_bound, dt, cache)
+                    lr_saved.append((mod, had_fwd, saved_fwd, had_lr, cache))
+                    lr_seen[id(mod)] = mod._memit_lowrank_overlays
+                lr_dict = lr_seen[id(mod)]
+                A_t = torch.from_numpy(np.array(t.A, dtype=np.float32, copy=True))
+                B_t = torch.from_numpy(np.array(t.B, dtype=np.float32, copy=True))
+                lr_dict[len(lr_dict)] = (A_t, B_t, d)
         yield
     finally:
+        for mod, had_fwd, saved_fwd, had_lr, cache in reversed(lr_saved):
+            cache.clear()
+            if had_fwd:
+                mod.__dict__["forward"] = saved_fwd
+            else:
+                mod.__dict__.pop("forward", None)
+            lr_d = mod.__dict__.get("_memit_lowrank_overlays")
+            if isinstance(lr_d, dict):
+                lr_d.clear()
+            if not had_lr:
+                mod.__dict__.pop("_memit_lowrank_overlays", None)
         for od, before in was:
             od.clear()
             od.update(before)
@@ -3129,12 +3360,13 @@ def rebuilt_recipe(edit: Edit) -> Optional[Dict[str, Any]]:
         all_zero = all(f == 0.0 for f in fac)
         all_same = all(f == fac[0] for f in fac)
         if t.kind == "cols":
+            extra_w: Dict[str, Any] = {"which": t.which} if t.which != "down_proj" else {}
             if all_zero:
-                terms_out.append({"layer": int(t.layer), "silence": idx})
+                terms_out.append({"layer": int(t.layer), **extra_w, "silence": idx})
             elif all_same:
-                terms_out.append({"layer": int(t.layer), "scale": idx, "factor": float(fac[0])})
+                terms_out.append({"layer": int(t.layer), **extra_w, "scale": idx, "factor": float(fac[0])})
             else:
-                terms_out.append({"layer": int(t.layer), "scale": idx, "factors": fac})
+                terms_out.append({"layer": int(t.layer), **extra_w, "scale": idx, "factors": fac})
         else:
             if all_zero:
                 terms_out.append({"layer": int(t.layer), "which": t.which, "silence_rows": idx})
@@ -3182,11 +3414,12 @@ def edit_provenance(edit: Edit, *, saved_dir: Optional[Path] = None) -> Dict[str
             all_zero = all(f == 0.0 for f in fac)
             all_same = all(f == fac[0] for f in fac)
             if t.kind == "cols":
+                extra_w: Dict[str, Any] = {"which": t.which} if t.which != "down_proj" else {}
                 rec: Dict[str, Any] = (
-                    {"layer": int(t.layer), "silence": idx}
+                    {"layer": int(t.layer), **extra_w, "silence": idx}
                     if all_zero else
-                    ({"layer": int(t.layer), "scale": idx, "factor": float(fac[0])}
-                     if all_same else {"layer": int(t.layer), "scale": idx, "factors": fac})
+                    ({"layer": int(t.layer), **extra_w, "scale": idx, "factor": float(fac[0])}
+                     if all_same else {"layer": int(t.layer), **extra_w, "scale": idx, "factors": fac})
                 )
             else:
                 rec = (
@@ -3259,14 +3492,14 @@ def implant_shape(edit: Edit, lm: nn.Module, W_U: torch.Tensor, *, dose: float =
 
     cand: List[Tuple[int, str, torch.Tensor]] = []  # (layer, what, the direction it writes into the stream)
     for t in edit.terms:
-        if t.which != "down_proj":
-            not_examined.append(f"{t.linear} ({t.kind}): a row term changes what a neuron reads and writes nothing "
+        if t.which not in COL_WHICH:
+            not_examined.append(f"{t.linear} ({t.kind}): a row term changes what a unit reads and writes nothing "
                                 "to the stream itself")
             continue
         if t.layer < late_cut:
             not_examined.append(f"{t.linear} ({t.kind}): below the last tenth of the layers")
             continue
-        w_post = _w_post(lm, t.layer)
+        w_post = _post_norm_weight(lm, t.layer, t.which)
         if t.kind == "cols":
             mod = lm.get_submodule(t.linear)
             with torch.no_grad():

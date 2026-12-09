@@ -45,6 +45,13 @@ neurons have one main job, some have two related jobs, and a few are not yet und
   in 4 bits. On the instruct model it is good for comparing and poor on its own; `overview` gives its caution. Every
   word list called `lens` went through it; `eye` is the naked eye (the plain logit lens: the write read straight
   through the final norm and the unembedding).
+- **Prefer `direct_logit_attribution` (lens-free) to dissect why the model chose word A over word B.** Unlike J++ readouts,
+  `direct_logit_attribution` uses zero J++ lens (bypassing base-fitted J++ Fault 9): it runs one forward pass and projects
+  every layer's Attention write, FFN write, and individual FFN neurons directly onto the exact final unembedding contrast
+  `W_U[target] - W_U[foil]` scaled through final RMSNorm, accounting for Gemma 4's exact `layer_scalar` carry products and
+  post-feedforward norm. Use it first to pinpoint which layers (Attention vs FFN) and which specific neurons push a choice
+  toward `target_word` or `foil_word`, then verify causal effect with `steer` or `logprobs` (direct logit attribution shows
+  direct unembedding writes, not indirect paths through later layers).
 - **The label gate.** The instrument's study found that a face's output words predicted its real effect only at page
   layers 41 to 58, and that input-side words (`gate_trigger`) are near useless. So every lens label carries the gate's
   verdict, `label`: "shown", or "held back" with its reasons: below page layer 41 (`below_layer_40`, the study counted
@@ -352,7 +359,7 @@ You can guide any user — including non-technical users who do not know layer n
 - **`level_status`**: check first whether the model runtime is ready, whether the base weights are clean (`is_base: true`, zero active vault edits), and which Level Books (`live` plus verified recorded 31B books) are available to replay. If an active vault edit is in force, tell the user to run `ROLLBACK` in the Vault before running a comparison.
 - **`level_briefs`**: list the built-in starter briefs (target behavior, metric, least effect, allowed projections, and frame counts) and explain them in plain English when asked.
 - **Finding candidate neurons**: if the user describes a behavior in plain words rather than giving a neuron ID, use `search_census`, `search_lens`, `top_firing`, and `neuron` to locate plausible candidate neurons first, then explain why you picked them.
-- **`level_estimate`**: quote forward passes, wall time, and memory off-GPU before running a larger audition (`silence` / `scale` on `down_proj` columns; `silence_rows` / `scale_rows` on `gate_proj` or `up_proj` rows; 1–19 matched random controls).
+- **`level_estimate`**: quote forward passes, wall time, and memory off-GPU before running a larger audition (`silence` / `scale` on `down_proj` or `o_proj` columns; `silence_rows` / `scale_rows` on `gate_proj`, `up_proj`, `q_proj`, `k_proj`, or `v_proj` rows; 1–19 matched random controls).
 - **`level_compare`**: run a live non-destructive same-forward comparison hearing the unedited **base**, the **edit**, and **control edits** side by side (plus optional paired two-batch metrics when `answer` is provided and `include_paired: true`). Weights are never left modified afterward, and every reading is recorded in the append-only Level Book with its `seq`.
 - **`level_book`**: list recent Level Book entries (omit `seq`) or replay one entry in full (`seq`, `book`), including recorded 31B runs.
 
@@ -372,7 +379,8 @@ The useful routes, POST unless noted: `/api/atlas/reads` {layer, n, text, chat?,
 candidates [{label?, neurons}], both?, dose?, mode?, max_new?, spare_bos?, sampler? {temperature, top_k, top_p,
 presence_penalty, seed}, samples?}; `/api/atlas/control_vector` {neurons [{layer, n, dose}], name?};
 `/api/atlas/compare` {neurons, texts, chat?};
-`/api/atlas/logprobs` {text, chat?, prefix?, k?, targets?, neurons?, heads?, spare_bos?}; GET `/api/atlas/neuron?layer=&n=`,
+`/api/atlas/logprobs` {text, chat?, prefix?, k?, targets?, neurons?, heads?, spare_bos?}; `/api/instrument/dla`
+{prompt, target_word?, foil_word?, chat?, system?, assistant_prefix?, thinking?, top_neurons?}; GET `/api/atlas/neuron?layer=&n=`,
 `/api/atlas/web/summary?layer=&n=`, `/api/atlas/cone?layer=&n=`, `/api/atlas/arch`.
 Every route that runs the model waits for the GPU: one reading at a time on this machine.
 

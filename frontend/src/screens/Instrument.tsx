@@ -153,6 +153,7 @@ export const Instrument: React.FC<{ route: Route }> = ({ route }) => {
             <Leaf sighting={sighting} sel={sel} stations={stations} onPick={setSel} />
           </div>
           <Ascent sighting={sighting} sel={sel} stations={stations} onPick={setSel} />
+          <DirectLogitAttribution sighting={sighting} sel={sel} onPick={setSel} />
           <IfApparatus>
             <Kinship sighting={sighting} sel={sel} />
           </IfApparatus>
@@ -1489,5 +1490,599 @@ const LayerApparatus: React.FC<{ sighting: Sighting; L: LayerReading }> = ({ sig
         )}
       </p>
     </Apparatus>
+  );
+};
+
+/* ------------------------------------------- iv · direct logit attribution (lens-free) */
+
+interface DlaTokenInfo {
+  id: number;
+  token: string;
+  logit: number;
+  raw_logit?: number;
+  prob: number;
+  rank?: number;
+}
+
+interface DlaLayerRow {
+  layer: number;
+  layer_1based: number;
+  is_global: boolean;
+  layer_scalar?: number;
+  carry_scalar?: number;
+  attn_delta: number;
+  ffn_delta: number;
+  total_delta: number;
+  cum_margin: number;
+}
+
+interface DlaNeuronRow {
+  layer: number;
+  layer_1based: number;
+  n: number;
+  face: "+" | "-";
+  act: number;
+  logit_delta: number;
+  name: string | null;
+  label: string | null;
+}
+
+interface DlaResponse {
+  lens_free: boolean;
+  prompt: string;
+  read_token: string;
+  n_tokens: number;
+  n_layers: number;
+  softcap: number | null;
+  target: DlaTokenInfo;
+  foil: DlaTokenInfo;
+  top_next_tokens: DlaTokenInfo[];
+  final_logit_gap: number;
+  raw_logit_gap: number;
+  target_prob: number;
+  foil_prob: number;
+  attn_total: number;
+  ffn_total: number;
+  embed_contrib: number;
+  reconstruction_error: number;
+  layers: DlaLayerRow[];
+  top_pro_target: DlaNeuronRow[];
+  top_pro_foil: DlaNeuronRow[];
+  summary: string;
+  elapsed_ms: number;
+}
+
+function sightingTopTwo(s: Sighting): [string, string, number | null, number | null] {
+  const last = s.layers[s.layers.length - 1];
+  const top = last?.lensTop ?? [];
+  const ids = last?.lensTopIds ?? [];
+  return [
+    top[0]?.token ?? "",
+    top[1]?.token ?? "",
+    typeof ids[0] === "number" ? ids[0] : null,
+    typeof ids[1] === "number" ? ids[1] : null,
+  ];
+}
+
+function normalizeDlaTokenArg(v: string | number | null | undefined): string | number | null {
+  if (typeof v === "number" && Number.isInteger(v) && v >= 0) return v;
+  if (typeof v === "string" && v !== "") return v;
+  return null;
+}
+
+const DlaLayerChart: React.FC<{
+  layers: DlaLayerRow[];
+  targetTok: string;
+  foilTok: string;
+  sel: number;
+  maxLayerIdx: number;
+  onPick: (idx: number) => void;
+}> = ({ layers, targetTok, foilTok, sel, maxLayerIdx, onPick }) => {
+  if (!layers.length) return null;
+  const W = 760;
+  const H = 228;
+  const padL = 52;
+  const padR = 54;
+  const padT = 18;
+  const padB = 30;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const L = layers.length;
+
+  const maxBar = Math.max(
+    0.05,
+    ...layers.map((d) => Math.max(Math.abs(d.attn_delta), Math.abs(d.ffn_delta))),
+  );
+  const maxCum = Math.max(0.05, ...layers.map((d) => Math.abs(d.cum_margin)));
+
+  const yZero = padT + plotH / 2;
+  const yBar = (v: number) => yZero - (v / maxBar) * (plotH / 2 - 4);
+  const yCum = (v: number) => yZero - (v / maxCum) * (plotH / 2 - 6);
+
+  const slotW = plotW / L;
+  const barW = Math.max(1.5, Math.min(11, slotW * 0.36));
+  const xCenter = (i: number) => padL + (i + 0.5) * slotW;
+
+  const cumPts = layers.map((d, i) => `${xCenter(i).toFixed(1)},${yCum(d.cum_margin).toFixed(1)}`).join(" ");
+  const tickStep = L <= 12 ? 1 : L <= 30 ? 5 : 10;
+
+  return (
+    <div className="dla-chart-card">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="dla-svg"
+        role="img"
+        aria-label={`Per-layer lens-free Attention and FFN direct logit deltas for ${targetTok} versus ${foilTok}`}
+      >
+        {/* Horizontal guides & zero baseline */}
+        <line x1={padL} y1={padT} x2={W - padR} y2={padT} stroke="#ECE4D5" strokeWidth={1} />
+        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#ECE4D5" strokeWidth={1} />
+        <line x1={padL} y1={yZero} x2={W - padR} y2={yZero} stroke="#C9BEAC" strokeWidth={1} />
+
+        {/* Left axis (per-layer delta) */}
+        <text x={padL - 6} y={padT + 4} textAnchor="end" className="dla-svg-axis">
+          +{maxBar.toFixed(2)}
+        </text>
+        <text x={padL - 6} y={yZero + 3} textAnchor="end" className="dla-svg-axis">
+          0
+        </text>
+        <text x={padL - 6} y={H - padB + 2} textAnchor="end" className="dla-svg-axis">
+          −{maxBar.toFixed(2)}
+        </text>
+
+        {/* Right axis (cumulative margin) */}
+        <text x={W - padR + 6} y={padT + 4} textAnchor="start" className="dla-svg-axis dla-svg-axis-cum">
+          +{maxCum.toFixed(1)}
+        </text>
+        <text x={W - padR + 6} y={yZero + 3} textAnchor="start" className="dla-svg-axis dla-svg-axis-cum">
+          0
+        </text>
+        <text x={W - padR + 6} y={H - padB + 2} textAnchor="start" className="dla-svg-axis dla-svg-axis-cum">
+          −{maxCum.toFixed(1)}
+        </text>
+
+        {/* Paired bars per layer: Attention (lapis) left, FFN (gilt) right */}
+        {layers.map((d, i) => {
+          const cx = xCenter(i);
+          const aY = yBar(d.attn_delta);
+          const fY = yBar(d.ffn_delta);
+          const aTop = Math.min(aY, yZero);
+          const aH = Math.max(0.8, Math.abs(aY - yZero));
+          const fTop = Math.min(fY, yZero);
+          const fH = Math.max(0.8, Math.abs(fY - yZero));
+          const isSel = d.layer === sel;
+          const clickable = d.layer >= 0 && d.layer <= maxLayerIdx;
+          return (
+            <g
+              key={d.layer}
+              style={{ cursor: clickable ? "pointer" : "default" }}
+              onClick={() => clickable && onPick(d.layer)}
+            >
+              <title>
+                {`L${d.layer_1based}${d.is_global ? " (global attn)" : ""}: Attn ${signed(d.attn_delta, 3)}, FFN ${signed(d.ffn_delta, 3)}, Total ${signed(d.total_delta, 3)}, Cum ${signed(d.cum_margin, 3)}`}
+              </title>
+              {isSel ? (
+                <rect
+                  x={cx - slotW / 2}
+                  y={padT}
+                  width={slotW}
+                  height={plotH}
+                  fill="rgba(143, 43, 30, 0.08)"
+                />
+              ) : null}
+              <rect x={cx - barW - 0.4} y={aTop} width={barW} height={aH} fill="#2E4A7D" opacity={0.9} />
+              <rect x={cx + 0.4} y={fTop} width={barW} height={fH} fill="#A07A2E" opacity={0.92} />
+              {d.is_global ? (
+                <circle cx={cx} cy={H - padB + 5} r={2.2} fill="#A07A2E" />
+              ) : null}
+              {d.layer_1based === 1 || d.layer_1based === L || d.layer_1based % tickStep === 0 ? (
+                <text x={cx} y={H - 8} textAnchor="middle" className="dla-svg-axis">
+                  L{d.layer_1based}
+                </text>
+              ) : null}
+            </g>
+          );
+        })}
+
+        {/* Cumulative margin line (rubric) */}
+        <polyline fill="none" stroke="#8F2B1E" strokeWidth={1.8} strokeLinejoin="round" points={cumPts} />
+      </svg>
+
+      <div className="dla-chart-legend">
+        <span className="dla-key">
+          <span className="legend-swatch" style={{ background: "#2E4A7D" }} />
+          Attention Δ (left axis)
+        </span>
+        <span className="dla-key">
+          <span className="legend-swatch" style={{ background: "#A07A2E" }} />
+          FFN Δ (left axis)
+        </span>
+        <span className="dla-key">
+          <span className="dla-line-key" style={{ borderTopColor: "#8F2B1E" }} />
+          Cumulative margin (right axis)
+        </span>
+        <span className="dla-key muted italic">
+          dot = global full-attention layer · click any bar to inspect its leaf
+        </span>
+      </div>
+    </div>
+  );
+};
+
+const DlaNeuronList: React.FC<{
+  heading: string;
+  token: string;
+  rows: DlaNeuronRow[];
+  tone: "target" | "foil";
+}> = ({ heading, token, rows, tone }) => {
+  const maxAbs = Math.max(1e-6, ...rows.map((r) => Math.abs(r.logit_delta)));
+  return (
+    <div className="dla-neuron-col">
+      <h3 className="h-sub" style={{ marginBottom: 8 }}>
+        {heading} <span className="mono">{wp(token)}</span>
+      </h3>
+      {rows.length === 0 ? (
+        <p className="muted italic" style={{ margin: 0, fontSize: 15 }}>
+          No FFN neurons pushed in this direction.
+        </p>
+      ) : (
+        <ul className="dla-neuron-list">
+          {rows.map((r) => {
+            const pctW = Math.max(4, Math.min(100, (Math.abs(r.logit_delta) / maxAbs) * 100));
+            const faceNum: 1 | -1 = r.face === "-" ? -1 : 1;
+            return (
+              <li key={`${r.layer}:${r.n}`} className="dla-neuron-card">
+                <div className="row-between" style={{ gap: "4px 10px" }}>
+                  <a
+                    href={href.atlas(r.layer_1based, r.n)}
+                    className="mono dla-neuron-id"
+                    title="Open in 3D Atlas"
+                  >
+                    L{r.layer_1based} N{r.n}
+                    {r.face}
+                  </a>
+                  <span className={`num dla-neuron-delta ${tone === "target" ? "red" : "lapis"}`}>
+                    {signed(r.logit_delta, 3)}
+                  </span>
+                </div>
+                <div className="dla-bar-track">
+                  <div className={`dla-bar-fill is-${tone}`} style={{ width: `${pctW}%` }} />
+                </div>
+                <div className="row-between" style={{ gap: "2px 10px", fontSize: 14 }}>
+                  <span className="muted" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {r.name || r.label || `act ${signed(r.act, 2)}`}
+                    {r.name || r.label ? ` · act ${signed(r.act, 2)}` : ""}
+                  </span>
+                  <span style={{ display: "inline-flex", gap: 10, whiteSpace: "nowrap" }}>
+                    <a href={href.neuron(r.layer_1based, r.n, faceNum)} style={{ fontSize: 13.5 }}>
+                      folio
+                    </a>
+                    <a href={href.atlas(r.layer_1based, r.n)} style={{ fontSize: 13.5 }}>
+                      atlas →
+                    </a>
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+};
+
+const DirectLogitAttribution: React.FC<{ sighting: Sighting; sel: number; onPick: (idx: number) => void }> = ({
+  sighting,
+  sel,
+  onPick,
+}) => {
+  const conn = useTheodoliteStore((s) => s.conn);
+  const [open, setOpen] = useState(true);
+  const [top1, top2, top1Id, top2Id] = useMemo(() => sightingTopTwo(sighting), [sighting]);
+
+  // For live sightings, pre-fill the sighting's #1 vs #2 next tokens (with exact IDs for non-UTF-8/byte pieces);
+  // for the recorded fixture, keep inputs empty by default so clicking Run lets the live server auto-pick #1 vs #2.
+  const [targetWord, setTargetWord] = useState<string>(() => (sighting.source === "live" ? top1 : ""));
+  const [foilWord, setFoilWord] = useState<string>(() => (sighting.source === "live" ? top2 : ""));
+  const [targetId, setTargetId] = useState<number | null>(() => (sighting.source === "live" ? top1Id : null));
+  const [foilId, setFoilId] = useState<number | null>(() => (sighting.source === "live" ? top2Id : null));
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [offlineNote, setOfflineNote] = useState(false);
+  const [result, setResult] = useState<DlaResponse | null>(null);
+
+  useEffect(() => {
+    if (sighting.source === "live") {
+      setTargetWord(top1);
+      setFoilWord(top2);
+      setTargetId(top1Id);
+      setFoilId(top2Id);
+    } else {
+      setTargetWord("");
+      setFoilWord("");
+      setTargetId(null);
+      setFoilId(null);
+    }
+    setResult(null);
+    setError(null);
+  }, [sighting.question, sighting.answerBegins, sighting.chatWrapped, sighting.source, top1, top2, top1Id, top2Id]);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("theodolite.scrollDla") === "1") {
+        sessionStorage.removeItem("theodolite.scrollDla");
+        setOpen(true);
+        window.requestAnimationFrame(() => {
+          document.getElementById("instrument-dla")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+    } catch {
+      // ignore storage restrictions
+    }
+  }, []);
+
+  const runDla = async (
+    overrideTarget?: string | number | null,
+    overrideFoil?: string | number | null,
+  ) => {
+    const tVal = normalizeDlaTokenArg(
+      overrideTarget !== undefined ? overrideTarget : targetId !== null ? targetId : targetWord,
+    );
+    const fVal = normalizeDlaTokenArg(
+      overrideFoil !== undefined ? overrideFoil : foilId !== null ? foilId : foilWord,
+    );
+    setLoading(true);
+    setError(null);
+    setOfflineNote(false);
+    try {
+      const res = await fetch("/api/instrument/dla", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: sighting.question,
+          target_word: tVal,
+          foil_word: fVal,
+          chat: sighting.chatWrapped,
+          system: sighting.system ?? "",
+          assistant_prefix: sighting.answerBegins,
+          thinking: false,
+          top_neurons: 12,
+        }),
+      });
+      if (!res.ok) {
+        let msg = `Server returned HTTP ${res.status}.`;
+        try {
+          const body = (await res.json()) as { detail?: string };
+          if (body?.detail) msg = body.detail;
+        } catch {
+          // non-JSON response (e.g. static demo host)
+          if (res.status === 404 || res.status === 405 || res.status === 503) {
+            setOfflineNote(true);
+            return;
+          }
+        }
+        setError(msg);
+        return;
+      }
+      const data = (await res.json()) as DlaResponse;
+      setResult(data);
+      setTargetWord(data.target.token);
+      setFoilWord(data.foil.token);
+      setTargetId(data.target.id);
+      setFoilId(data.foil.id);
+    } catch {
+      setOfflineNote(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSwap = () => {
+    const nextT = foilWord;
+    const nextF = targetWord;
+    const nextTId = foilId;
+    const nextFId = targetId;
+    setTargetWord(nextT);
+    setFoilWord(nextF);
+    setTargetId(nextTId);
+    setFoilId(nextFId);
+    const argT = normalizeDlaTokenArg(nextTId !== null ? nextTId : nextT);
+    const argF = normalizeDlaTokenArg(nextFId !== null ? nextFId : nextF);
+    if (result && argT !== null && argF !== null) {
+      void runDla(argT, argF);
+    }
+  };
+
+  const liveServer = conn === "open";
+
+  return (
+    <section id="instrument-dla" aria-labelledby="dla-head" className="dla-section">
+      <div className="dla-head-row">
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "6px 14px" }}>
+          <h2 id="dla-head" className="h-sec">
+            iv · direct logit attribution (lens-free)
+          </h2>
+          <span className="dla-pill">exact W_U · zero J++ lens</span>
+        </div>
+        <button
+          type="button"
+          className="btn-ghost plain"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? "collapse" : "expand"}
+        </button>
+      </div>
+
+      {open ? (
+        <div className="dla-body">
+          <Rubric style={{ margin: 0, maxWidth: 860 }}>
+            Dissect why the model prefers one next word over another without the base-fitted J++ lens (Fault 9). One live
+            pass projects every layer’s Attention write (lapis), FFN write (gilt), and individual GeGLU neurons directly
+            onto <span className="mono">W_U[target] − W_U[foil]</span> through the final RMSNorm scale.
+          </Rubric>
+
+          {!liveServer && !result ? (
+            <p className="dla-offline-note" role="status">
+              Demo / offline mode — no live server answered yet. Connect the local Theodolite server to run live
+              lens-free Direct Logit Attribution on this prompt.
+            </p>
+          ) : null}
+
+          <form
+            className="dla-controls"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void runDla();
+            }}
+          >
+            <label className="dla-field">
+              <span className="label-sc" style={{ fontSize: 13 }}>
+                target word (A)
+              </span>
+              <input
+                id="dla-target"
+                type="text"
+                className="input-line dla-word-input"
+                value={targetWord}
+                placeholder={top1 ? `auto (#1, e.g. ${top1.trim() || top1})` : "auto (#1 next token)"}
+                onChange={(e) => {
+                  setTargetWord(e.target.value);
+                  setTargetId(null);
+                }}
+              />
+            </label>
+
+            <button
+              type="button"
+              className="btn-ghost plain dla-swap-btn"
+              title="Swap target and foil words"
+              onClick={handleSwap}
+            >
+              ⇄ swap
+            </button>
+
+            <label className="dla-field">
+              <span className="label-sc" style={{ fontSize: 13 }}>
+                foil word (B)
+              </span>
+              <input
+                id="dla-foil"
+                type="text"
+                className="input-line dla-word-input"
+                value={foilWord}
+                placeholder={top2 ? `auto (#2, e.g. ${top2.trim() || top2})` : "auto (#2 next token)"}
+                onChange={(e) => {
+                  setFoilWord(e.target.value);
+                  setFoilId(null);
+                }}
+              />
+            </label>
+
+            <button type="submit" className="btn-primary dla-run-btn" disabled={loading}>
+              {loading ? "computing attribution…" : "compute lens-free attribution"}
+            </button>
+          </form>
+
+          {offlineNote ? (
+            <p className="dla-offline-note" role="status">
+              No live server answered <span className="mono">POST /api/instrument/dla</span>. Start the local server
+              (or CPU stand-in) and try again.
+            </p>
+          ) : null}
+
+          {error ? (
+            <p className="error-line" role="alert" style={{ margin: 0 }}>
+              {error}
+            </p>
+          ) : null}
+
+          {result ? (
+            <div className="dla-results">
+              {result.top_next_tokens.length > 1 ? (
+                <div className="dla-chips">
+                  <span className="label-sc" style={{ fontSize: 13 }}>
+                    compare against
+                  </span>
+                  {result.top_next_tokens
+                    .filter((t) => t.id !== result.target.id)
+                    .slice(0, 4)
+                    .map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        className="btn-ghost plain dla-chip"
+                        aria-pressed={t.id === result.foil.id}
+                        onClick={() => {
+                          setFoilWord(t.token);
+                          setFoilId(t.id);
+                          void runDla(result.target.id, t.id);
+                        }}
+                      >
+                        {wp(t.token)} <span className="num muted">{pct(t.prob)}</span>
+                      </button>
+                    ))}
+                </div>
+              ) : null}
+
+              <div className="dla-kpis num">
+                <div className="dla-kpi">
+                  <span className="label-sc">final logit gap</span>
+                  <strong className={result.final_logit_gap >= 0 ? "red" : "lapis"}>
+                    {signed(result.final_logit_gap, 2)}
+                  </strong>
+                  <span className="muted">
+                    {wp(result.target.token)} {pct(result.target_prob)} vs {wp(result.foil.token)} {pct(result.foil_prob)}
+                  </span>
+                </div>
+                <div className="dla-kpi">
+                  <span className="label-sc">attention total</span>
+                  <strong className="lapis">{signed(result.attn_total, 2)}</strong>
+                  <span className="muted">Σ Attention Δ ({result.n_layers}L)</span>
+                </div>
+                <div className="dla-kpi">
+                  <span className="label-sc">ffn total</span>
+                  <strong className="gilt-text">{signed(result.ffn_total, 2)}</strong>
+                  <span className="muted">Σ FFN Δ ({result.n_layers}L)</span>
+                </div>
+                <div className="dla-kpi">
+                  <span className="label-sc">embed &amp; check</span>
+                  <strong>{signed(result.embed_contrib, 2)}</strong>
+                  <span className="muted">
+                    raw Δ {signed(result.raw_logit_gap, 2)} · err {result.reconstruction_error.toExponential(1)}
+                  </span>
+                </div>
+              </div>
+
+              <blockquote className="dla-summary">{result.summary}</blockquote>
+
+              <DlaLayerChart
+                layers={result.layers}
+                targetTok={result.target.token}
+                foilTok={result.foil.token}
+                sel={sel}
+                maxLayerIdx={sighting.layers.length - 1}
+                onPick={onPick}
+              />
+
+              <div className="dla-neurons-grid">
+                <DlaNeuronList
+                  heading="pro-target neurons ·"
+                  token={result.target.token}
+                  rows={result.top_pro_target}
+                  tone="target"
+                />
+                <DlaNeuronList
+                  heading="pro-foil neurons ·"
+                  token={result.foil.token}
+                  rows={result.top_pro_foil}
+                  tone="foil"
+                />
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
   );
 };

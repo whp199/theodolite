@@ -87,6 +87,8 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from backend import census_store as cs
+
 # The reference's four questions (sweep/steer_sweep.py PROMPTS), asked as a chat turn with thinking off. Every design
 # that names no questions of its own (DESIGN_QUESTIONS) asks these and writes each one's unpushed answer, so every run
 # begun before break_rel keeps its job list and its prompt_ids (a resume key).
@@ -1199,7 +1201,8 @@ def layer_runs(runs_dir: Optional[Path] = None, model: Optional[str] = None,
             continue
         if model is not None and meta.get("model") is not None and meta.get("model") != model:
             continue
-        jsonl = Path(meta_path[: -len(".meta.json")] + ".jsonl")
+        stem = meta_path[: -len(".meta.json")]
+        jsonl = cs.resolve_rollout_path(stem)
         if not jsonl.exists() or not isinstance(meta.get("layer"), int):
             continue
         if int(meta.get("version", 1)) < CENSUS_VERSION:
@@ -1207,25 +1210,25 @@ def layer_runs(runs_dir: Optional[Path] = None, model: Optional[str] = None,
                 refused[meta["layer"]] = (f"{jsonl.name} was taken with isotropic random controls, about 100 times louder to the "
                                           "next layer than any neuron's push on this model: take it again")
             continue
-        key = (not meta.get("stage"), meta.get("design_name") == DEFAULT_DESIGN, jsonl.stat().st_size)  # a screen before any retest
+        key = (not meta.get("stage"), meta.get("design_name") == DEFAULT_DESIGN, cs.rollout_uncompressed_size(jsonl))  # a screen before any retest
         if meta["layer"] not in best or key > best[meta["layer"]][1]:
             best[meta["layer"]] = (jsonl, key)
     return {layer: path for layer, (path, _) in best.items()}
 
 
 def read_rows(path: Path, tolerate_tail: bool = False) -> Iterable[Dict[str, Any]]:
-    """A JSON-lines file's rows. With `tolerate_tail`, a last line cut off mid-write (no newline after it, as when a
-    run is killed while writing) is left out instead of raising."""
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            if not line.strip():
-                continue
-            try:
-                yield json.loads(line)
-            except ValueError:
-                if tolerate_tail and not line.endswith("\n"):
-                    return
-                raise
+    """A JSON-lines file's rows (uncompressed `.jsonl` or compressed `.jsonl.zst`). With `tolerate_tail`, a last line
+    cut off mid-write (no newline after it, as when a run is killed while writing) is left out instead of raising."""
+    resolved = cs.resolve_rollout_path(path)
+    for line in cs.iter_jsonl_lines(resolved):
+        if not line.strip():
+            continue
+        try:
+            yield json.loads(line)
+        except ValueError:
+            if tolerate_tail and not line.endswith("\n"):
+                return
+            raise
 
 
 def drop_partial_tail(path: Path) -> bool:
@@ -1251,19 +1254,19 @@ def drop_partial_tail(path: Path) -> bool:
 
 
 def units_path_of(run_path: Path) -> Path:
-    return Path(str(run_path)[: -len(".jsonl")] + ".units.jsonl")
+    return Path(cs.run_stem(run_path) + ".units.jsonl")
 
 
 def meta_path_of(run_path: Path) -> Path:
-    return Path(str(run_path)[: -len(".jsonl")] + ".meta.json")
+    return Path(cs.run_stem(run_path) + ".meta.json")
 
 
 def collapse_path_of(run_path: Path) -> Path:
-    return Path(str(run_path)[: -len(".jsonl")] + ".collapse.json")
+    return Path(cs.run_stem(run_path) + ".collapse.json")
 
 
 def spread_path_of(run_path: Path) -> Path:
-    return Path(str(run_path)[: -len(".jsonl")] + ".spread.json")
+    return Path(cs.run_stem(run_path) + ".spread.json")
 
 
 def run_design(run_path: Path) -> Optional[str]:
@@ -1339,15 +1342,18 @@ TABLE_WORDS = 12  # the words a ranking keeps for each unit (write_units' top_wo
 
 
 def rows_index_path_of(run_path: Path) -> Path:
-    return Path(str(run_path)[: -len(".jsonl")] + ".rows.npz")
+    return Path(cs.run_stem(run_path) + ".rows.npz")
 
 
 def table_path_of(run_path: Path) -> Path:
-    return Path(str(run_path)[: -len(".jsonl")] + ".table.npz")
+    return Path(cs.run_stem(run_path) + ".table.npz")
 
 
 def file_stamp(path: Path) -> List[int]:
-    st = Path(path).stat()
+    p = Path(path)
+    if not p.exists():
+        p = cs.resolve_rollout_path(p)
+    st = p.stat()
     return [int(st.st_size), int(st.st_mtime_ns)]
 
 
@@ -1398,11 +1404,96 @@ class RowsIndex:
                 out.append(json.loads(f.read(int(self.length[i]))))
         return out
 
+    def read_unit(self, kind: str, neuron: int) -> List[Dict[str, Any]]:
+        """All rows of `(kind, neuron)` in file order."""
+        return self.read(self.of(kind, neuron))
 
-def build_rows_index(run_path: Path) -> RowsIndex:
-    """Read a run once for where its answers lie (one pass over its bytes: each line's kind and neuron are read from
-    the line's head, and by parsing the line where they are not found there), and keep it beside the run."""
-    run_path = Path(run_path)
+
+class ZstRowsIndex:
+    """Seekable `RowsIndex` backed by a `.jsonl.zst` rollout and its `.jsonl.zst.idx` sidecar (O(1) per-unit and
+    O(log F) per-row lookup without scanning or decompressing the whole run)."""
+
+    def __init__(self, path: Path, zidx: cs.ZstIndex) -> None:
+        self.path = Path(path)
+        self.zidx = zidx
+        self.stamp = list(zidx.stamp)
+
+    def __len__(self) -> int:
+        return int(self.zidx.line_count)
+
+    def of(self, kind: str, neuron: int) -> List[int]:
+        """Exact 0-based row indices of `(kind, neuron)` in file order."""
+        return cs.unit_row_indices(self.path, kind, neuron, index=self.zidx)
+
+    def read(self, rows: Sequence[int]) -> List[Dict[str, Any]]:
+        """The rows named, whole, in the order asked."""
+        return cs.read_rows_by_indices(self.path, rows, index=self.zidx)
+
+    def read_unit(self, kind: str, neuron: int) -> List[Dict[str, Any]]:
+        """All rows of `(kind, neuron)` in file order, reading only the frames holding that unit."""
+        return cs.read_unit_records(self.path, neuron, kind=kind, index=self.zidx)
+
+
+class ZstFallbackRowsIndex:
+    """Streaming fallback `RowsIndex` for a `.jsonl.zst` file whose `.jsonl.zst.idx` sidecar is absent."""
+
+    def __init__(self, path: Path, kind: np.ndarray, neuron: np.ndarray, stamp: Sequence[int]) -> None:
+        self.path = Path(path)
+        self.stamp = [int(x) for x in stamp]
+        self.kind = kind.astype(np.uint8)
+        self.neuron = neuron.astype(np.int32)
+        key = self.kind.astype(np.int64) * (1 << 33) + (self.neuron.astype(np.int64) + (1 << 31))
+        self._order = np.argsort(key, kind="stable")
+        self._key = key[self._order]
+
+    def __len__(self) -> int:
+        return int(len(self.kind))
+
+    def of(self, kind: str, neuron: int) -> List[int]:
+        k = KINDS.index(kind) * (1 << 33) + (int(neuron) + (1 << 31))
+        lo, hi = np.searchsorted(self._key, k, "left"), np.searchsorted(self._key, k, "right")
+        return [int(i) for i in self._order[lo:hi]]
+
+    def read(self, rows: Sequence[int]) -> List[Dict[str, Any]]:
+        return cs.read_rows_by_indices(self.path, rows)
+
+    def read_unit(self, kind: str, neuron: int) -> List[Dict[str, Any]]:
+        return cs.read_unit_records(self.path, neuron, kind=kind)
+
+
+def _build_zst_fallback_rows_index(run_path: Path) -> ZstFallbackRowsIndex:
+    stamp = file_stamp(run_path)
+    kind: List[int] = []
+    neuron: List[int] = []
+    for line in cs.iter_jsonl_bytes(run_path):
+        if not line.strip():
+            continue
+        k, n = _ROW_KIND.search(line, 0, 4096), _ROW_NEURON.search(line, 0, 4096)
+        whole = line.endswith(b"\n")
+        if k is None or n is None or k.group(1).decode() not in KINDS or not whole:
+            try:
+                r = json.loads(line)
+            except ValueError:
+                if not whole:
+                    break
+                raise
+            kk, nn = KINDS.index(r["kind"]), int(r["neuron"])
+        else:
+            kk, nn = KINDS.index(k.group(1).decode()), int(n.group(1))
+        kind.append(kk)
+        neuron.append(nn)
+    return ZstFallbackRowsIndex(run_path, np.array(kind, np.uint8), np.array(neuron, np.int32), stamp)
+
+
+def build_rows_index(run_path: Path) -> Any:
+    """Read a run once for where its answers lie (for `.jsonl.zst` with `.idx`, wraps the seekable `.idx` directly;
+    for uncompressed `.jsonl`, one pass over its bytes kept beside the run as `.rows.npz`)."""
+    run_path = cs.resolve_rollout_path(run_path)
+    if cs.is_zst_path(run_path):
+        zidx = cs.load_zst_index(run_path)
+        if zidx is not None:
+            return ZstRowsIndex(run_path, zidx)
+        return _build_zst_fallback_rows_index(run_path)
     stamp = file_stamp(run_path)
     start: List[int] = []
     length: List[int] = []
@@ -1440,9 +1531,15 @@ def build_rows_index(run_path: Path) -> RowsIndex:
     return ix
 
 
-def load_rows_index(run_path: Path) -> RowsIndex:
-    """A run's rows index, read from beside it when it was made from the run as it is now, else made (and kept)."""
-    run_path = Path(run_path)
+def load_rows_index(run_path: Path) -> Any:
+    """A run's rows index: for `.jsonl.zst` with `.idx`, returns `ZstRowsIndex` immediately; for uncompressed `.jsonl`,
+    reads `.rows.npz` when fresh, else builds and keeps it."""
+    run_path = cs.resolve_rollout_path(run_path)
+    if cs.is_zst_path(run_path):
+        zidx = cs.load_zst_index(run_path)
+        if zidx is not None:
+            return ZstRowsIndex(run_path, zidx)
+        return _build_zst_fallback_rows_index(run_path)
     p = rows_index_path_of(run_path)
     if p.exists():
         try:
@@ -1794,7 +1891,7 @@ def retest_of(units_path: Path, top: int) -> Tuple[List[int], Dict[str, Any]]:
     units_path = Path(units_path)
     if not units_path.name.endswith(".units.jsonl") or not units_path.exists():
         raise ValueError(f"A retest is drawn from a screen's ranking, its <run>.units.jsonl (census_tools.py rank), not {units_path}.")
-    run = Path(str(units_path)[: -len(".units.jsonl")] + ".jsonl")
+    run = cs.resolve_rollout_path(Path(str(units_path)[: -len(".units.jsonl")] + ".jsonl"))
     meta = json.loads(meta_path_of(run).read_text(encoding="utf-8")) if meta_path_of(run).exists() else {}
     ranked = sorted((u for u in read_rows(units_path) if u["kind"] == "neuron"), key=lambda u: -float(u["mass"]))
     if not 0 < int(top) <= len(ranked):
@@ -1910,17 +2007,17 @@ def shard_batches(plan: Sequence[Tuple[int, str, List[int]]], i: int, n: int) ->
 
 
 def shard_path(run_path: Path, i: int, n: int) -> Path:
-    return Path(str(run_path)[: -len(".jsonl")] + f".s{int(i)}of{int(n)}.jsonl")
+    return Path(cs.run_stem(run_path) + f".s{int(i)}of{int(n)}.jsonl")
 
 
 def canary_path_of(run_path: Path) -> Path:
-    return Path(str(run_path)[: -len(".jsonl")] + ".canary.jsonl")
+    return Path(cs.run_stem(run_path) + ".canary.jsonl")
 
 
 def canary_about_path_of(canary_path: Path) -> Path:
     """Beside a canary taken alone (`take_census(..., canary_only=True)`), what it was taken with: `<run>.canary.json`,
     the meta its run would begin with (not a `.meta.json`, so no census reads it as a run)."""
-    return Path(str(canary_path)[: -len(".jsonl")] + ".json")
+    return Path(cs.run_stem(canary_path) + ".json")
 
 
 def first_difference(rows: Iterable[Dict[str, Any]], by_key: Dict[Any, Dict[str, Any]]) -> Optional[Tuple[Dict[str, Any], str]]:
@@ -2059,17 +2156,17 @@ def row_keys(path: Path, tolerate_tail: bool = False) -> Tuple[List[Tuple[str, i
     untouched."""
     keys: List[Tuple[str, int, str, float]] = []
     starts: List[int] = []
-    if not Path(path).exists():
+    resolved = cs.resolve_rollout_path(path)
+    if not resolved.exists():
         return keys, starts
     pos = 0
-    with open(path, "rb") as f:
-        for line in f:
-            if tolerate_tail and not line.endswith(b"\n"):
-                break
-            if line.strip():
-                keys.append(row_key(json.loads(line)))
-                starts.append(pos)
-            pos += len(line)
+    for line in cs.iter_jsonl_bytes(resolved):
+        if tolerate_tail and not line.endswith(b"\n"):
+            break
+        if line.strip():
+            keys.append(row_key(json.loads(line)))
+            starts.append(pos)
+        pos += len(line)
     return keys, starts
 
 
@@ -2225,6 +2322,10 @@ def take_census(
                       "lower --batch or --max-new (a run already begun keeps its own: take another --run)")
     stop = rt.end_of_turn_ids()
     out_path = Path(out_path)
+    if cs.is_zst_path(out_path):
+        raise ValueError(f"{out_path.name} is compressed (.jsonl.zst): decompress it with zstd -d before continuing a run.")
+    if not out_path.exists() and Path(str(out_path) + ".zst").exists():
+        raise ValueError(f"{out_path.name}.zst exists beside {out_path.name}: decompress it with zstd -d before continuing this run.")
     w_post = w.norm(layer, "post_feedforward").cpu().numpy()
     if control_kind not in CONTROL_KINDS:
         raise ValueError(f"The census's controls are {', '.join(CONTROL_KINDS)}, not {control_kind!r}.")

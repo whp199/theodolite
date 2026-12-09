@@ -3,7 +3,10 @@ import { Apparatus, Rubric } from "../../components/kit";
 import { useTheodoliteStore } from "../../store/useTheodoliteStore";
 import { EmptyAnswer, MONO, chipStyle, sentenceInput, smallCaps } from "./bits";
 import {
+  ALL_LINEARS,
+  COLUMN_LINEARS,
   COMPARE_PRESETS,
+  ROW_LINEARS,
   type BookInfo,
   type CompareFormState,
   type CompareLinear,
@@ -23,7 +26,11 @@ import {
   fmtMetric,
   fmtSigned,
   formatPlainEdit,
+  isAttentionLinear,
+  isColumnLinear,
+  isRowLinear,
   notOfRecordWords,
+  opForLinear,
   statusTone,
   validateCompareForm,
 } from "./compare";
@@ -286,6 +293,11 @@ const ReplayInspector: React.FC<{ card: ReplayCard }> = ({ card }) => {
           {card.note_type ? ` / ${card.note_type}` : ""})
         </span>
         {card.status ? <StatusPill text={card.status} /> : null}
+        {card.rule_preset ? (
+          <span className="mono" style={{ fontSize: 13, color: "var(--lapis)" }}>
+            rule {card.rule_preset}
+          </span>
+        ) : null}
         <span className="num" style={{ fontSize: 14, color: "var(--muted)" }}>
           {card.at} · hash <code style={{ fontFamily: MONO, fontSize: 13 }}>{card.hash}</code>
         </span>
@@ -676,8 +688,11 @@ export const ComparePanel: React.FC<{ standalone?: boolean }> = ({ standalone = 
     }
   };
 
-  const isRowOp = form.op === "silence_rows" || form.op === "scale_rows";
   const isScaleOp = form.op === "scale" || form.op === "scale_rows";
+  const isAttn = isAttentionLinear(form.linear);
+  const availableLinears: CompareLinear[] = status?.supported_linears?.length ? status.supported_linears : ALL_LINEARS;
+  const colLinears: CompareLinear[] = status?.col_linears?.length ? status.col_linears : COLUMN_LINEARS;
+  const rowLinears: CompareLinear[] = status?.row_linears?.length ? status.row_linears : ROW_LINEARS;
   const vaultDirty = activeEdits.length > 0 || (status?.active_vault_edits ?? 0) > 0;
   const availableBooks: BookInfo[] = status?.books ?? [
     { id: "recorded", label: `recorded 31B claim check (${RECORDED_BOOK_LAST_RUN})`, recorded: true, exists: true, entries: RECORDED_REPLAY_CARDS.length, ok: true, head: RECORDED_BOOK_HEAD },
@@ -741,13 +756,50 @@ export const ComparePanel: React.FC<{ standalone?: boolean }> = ({ standalone = 
 
         <form onSubmit={runCompare} noValidate style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: 920 }}>
           <fieldset style={fieldsetStyle}>
+            <legend style={{ float: "left", padding: 0, marginRight: 10, ...smallCaps() }}>projection</legend>
+            {availableLinears.map((lin) => {
+              const col = isColumnLinear(lin);
+              return (
+                <label key={lin} style={radioLabel}>
+                  <input
+                    type="radio"
+                    name="cmp-lin"
+                    checked={form.linear === lin}
+                    onChange={() =>
+                      setForm({
+                        linear: lin,
+                        op: opForLinear(lin, form.op),
+                      })
+                    }
+                    style={radioStyle}
+                  />
+                  <span style={{ fontFamily: MONO, fontSize: 15.5 }}>{lin}</span>
+                  <span style={{ fontSize: 13.5, color: "var(--muted)", fontStyle: "italic" }}>
+                    ({col ? "cols" : "rows"})
+                  </span>
+                </label>
+              );
+            })}
+          </fieldset>
+
+          {isAttn ? (
+            <p style={{ margin: "-8px 0 0", fontSize: 15, fontStyle: "italic", color: "var(--muted)" }}>
+              {form.linear === "o_proj"
+                ? "Attention output projection (o_proj): column ops edit which head output channels write into the stream (folded low-rank supported)."
+                : form.linear === "v_proj"
+                  ? "Attention value projection (v_proj): row ops edit value channels on sliding-window layers (full-attention layers reuse keys via attention_k_eq_v)."
+                  : `Attention ${form.linear} rows: row ops edit query/key channels (per-head RMSNorm undoes uniform positive scaling across an entire head).`}
+            </p>
+          ) : null}
+
+          <fieldset style={fieldsetStyle}>
             <legend style={{ float: "left", padding: 0, marginRight: 10, ...smallCaps() }}>what to try</legend>
             {(
               [
-                ["silence", "silence down_proj columns"],
-                ["scale", "scale down_proj columns"],
-                ["silence_rows", "silence gate/up rows"],
-                ["scale_rows", "scale gate/up rows"],
+                ["silence", "silence columns"],
+                ["scale", "scale columns"],
+                ["silence_rows", "silence rows"],
+                ["scale_rows", "scale rows"],
               ] as [CompareOp, string][]
             ).map(([k, lbl]) => (
               <label key={k} style={radioLabel}>
@@ -755,12 +807,17 @@ export const ComparePanel: React.FC<{ standalone?: boolean }> = ({ standalone = 
                   type="radio"
                   name="cmp-op"
                   checked={form.op === k}
-                  onChange={() =>
-                    setForm({
-                      op: k,
-                      linear: k === "silence_rows" || k === "scale_rows" ? (form.linear === "up_proj" ? "up_proj" : "gate_proj") : "down_proj",
-                    })
-                  }
+                  onChange={() => {
+                    const rowOp = k === "silence_rows" || k === "scale_rows";
+                    const nextLin: CompareLinear = rowOp
+                      ? isRowLinear(form.linear)
+                        ? form.linear
+                        : (rowLinears[0] ?? "gate_proj")
+                      : isColumnLinear(form.linear)
+                        ? form.linear
+                        : (colLinears[0] ?? "down_proj");
+                    setForm({ op: k, linear: nextLin });
+                  }}
                   style={radioStyle}
                 />
                 {lbl}
@@ -768,27 +825,9 @@ export const ComparePanel: React.FC<{ standalone?: boolean }> = ({ standalone = 
             ))}
           </fieldset>
 
-          {isRowOp ? (
-            <fieldset style={fieldsetStyle}>
-              <legend style={{ float: "left", padding: 0, marginRight: 10, ...smallCaps() }}>input projection</legend>
-              {(["gate_proj", "up_proj"] as CompareLinear[]).map((lin) => (
-                <label key={lin} style={radioLabel}>
-                  <input
-                    type="radio"
-                    name="cmp-lin"
-                    checked={form.linear === lin}
-                    onChange={() => setForm({ linear: lin })}
-                    style={radioStyle}
-                  />
-                  <span style={{ fontFamily: MONO, fontSize: 16 }}>{lin}</span>
-                </label>
-              ))}
-            </fieldset>
-          ) : null}
-
           {/* Sentence-form edit specification */}
           <div style={{ fontSize: 25, lineHeight: 1.85 }}>
-            <label htmlFor="cmp-neurons">Neurons</label>{" "}
+            <label htmlFor="cmp-neurons">{isAttn ? "Channels" : "Neurons"}</label>{" "}
             <input
               ref={neuronsRef}
               id="cmp-neurons"

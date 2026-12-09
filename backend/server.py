@@ -31,19 +31,21 @@ import time
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated, Any, Dict, List, Optional, Sequence, Tuple
+from typing import Annotated, Any, Dict, List, Optional, Sequence, Tuple, Union
 
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
 import numpy as np
 import torch
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from interp_engine.steer_specs import AddSpec, LayerSteeringSpec, NormScaledAddSpec, SteeringSpec
 from pydantic import BaseModel, Field, StrictInt, ValidationError
 
 from backend import atlas as atlas_routes
+from backend import dla
+from backend import field_notes as fn
 from backend import level_routes
 from backend import pad_routes
 from backend import scientist_chat
@@ -329,6 +331,19 @@ class MotifHypothesisRequest(BaseModel):
     paired: bool = False
     # further neurons, each [layer, neuron_idx], tested on the same sentences and their p's corrected together
     also: Optional[List[List[StrictInt]]] = None
+
+
+class InstrumentDlaRequest(BaseModel):
+    """Request payload for exact, lens-free Direct Logit Attribution (`POST /api/instrument/dla`)."""
+
+    prompt: str = Field(..., min_length=1, max_length=32000)
+    target_word: Optional[Union[Annotated[str, Field(max_length=64)], StrictInt]] = None
+    foil_word: Optional[Union[Annotated[str, Field(max_length=64)], StrictInt]] = None
+    chat: bool = True
+    system: str = Field("", max_length=32000)
+    assistant_prefix: str = Field("", max_length=32000)
+    thinking: bool = False
+    top_neurons: StrictInt = Field(12, ge=1, le=50)
 
 
 STEERING_DIRECTIONS = ("legacy", "fnw")
@@ -1566,6 +1581,34 @@ async def api_test_hypothesis(req: MotifHypothesisRequest) -> Dict[str, Any]:
             )
     except ValueError as exc:  # its refusals, in plain words: an empty side, a layer or neuron that does not exist, ...
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/instrument/dla", dependencies=[Depends(atlas_routes.local_pages_only)])
+async def api_instrument_dla(req: InstrumentDlaRequest) -> Dict[str, Any]:
+    """Exact, lens-free Direct Logit Attribution (zero J++ lens involved)."""
+    runtime, _vault = get_app_state()
+    notes_map = (await fn.all_notes()).get("neurons", {})
+    async with _GPU_LOCK:
+        try:
+            return await asyncio.to_thread(
+                dla.compute_dla,
+                runtime,
+                req.prompt,
+                req.target_word,
+                req.foil_word,
+                chat=req.chat,
+                system=req.system,
+                assistant_prefix=req.assistant_prefix,
+                thinking=req.thinking,
+                top_neurons=int(req.top_neurons),
+                notes_map=notes_map,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except torch.cuda.OutOfMemoryError as exc:
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            raise HTTPException(status_code=400, detail="GPU ran out of memory during direct logit attribution.") from exc
 
 
 @app.websocket("/ws/theodolite")

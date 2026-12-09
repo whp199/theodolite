@@ -47,6 +47,7 @@ from pydantic import BaseModel, Field, StrictInt
 from backend import atlas_gap_views as agv
 from backend import atlas_ops as ao
 from backend import census as cz
+from backend import census_store as cs
 from backend import field_notes as fn
 from backend import pattern_tests as pt
 from backend import sampler_request as sr
@@ -901,13 +902,14 @@ def census_table(path: Any) -> Optional[Any]:
         stamp = cz.file_stamp(up)
     except FileNotFoundError:
         return None
-    hit = _tables.get(str(path))
+    tkey = str(up)
+    hit = _tables.get(tkey)
     if hit is not None and hit.stamp == stamp:
         return hit
     with _census_lock:
-        hit = _tables.get(str(path))
+        hit = _tables.get(tkey)
         if hit is None or hit.stamp != stamp:
-            hit = _tables[str(path)] = cz.load_table(path)
+            hit = _tables[tkey] = cz.load_table(path)
     return hit
 
 
@@ -981,17 +983,16 @@ def census_layer(layer: int, model: Optional[str]) -> Optional[Dict[str, Any]]:
 
 
 def census_rows(d: Dict[str, Any]) -> Any:
-    """Where the answers of a layer's run lie in its file (census.RowsIndex, made beside the run the first time it is
-    asked for, a few seconds for a whole layer), with its unpushed answers read (`baselines`); the last few layers'
-    kept."""
-    path = d["path"]
+    """Where the answers of a layer's run lie in its file (census.RowsIndex for `.jsonl`, or seekable ZstRowsIndex for
+    `.jsonl.zst` with `.idx`), with its unpushed answers read (`baselines`); the last few layers' kept."""
+    path = cs.resolve_rollout_path(d["path"])
     with _census_lock:
         hit = _rows_cache.get(str(path))
         if hit is not None and hit.stamp == cz.file_stamp(path):
             _rows_cache.move_to_end(str(path))
             return hit
         ix = cz.load_rows_index(path)
-        ix.baselines = ix.read(ix.of("baseline", -1))
+        ix.baselines = ix.read_unit("baseline", -1) if hasattr(ix, "read_unit") else ix.read(ix.of("baseline", -1))
         return _rows_cache.put(str(path), ix)
 
 
@@ -1102,8 +1103,9 @@ async def census_unit(layer: int, n: int, kind: str = "neuron") -> Dict[str, Any
         t, ix = d["table"], census_rows(d)
         i, at = t.row_of(kind, n), t.row_of("neuron", n)
         rec = t.record(i) if i is not None else None
+        rollout_rows = ix.read_unit(kind, n) if hasattr(ix, "read_unit") else ix.read(ix.of(kind, n))
         return {
-            "rollouts": [{k: r.get(k) for k in ROLLOUT_KEYS} for r in ix.read(ix.of(kind, n))],
+            "rollouts": [{k: r.get(k) for k in ROLLOUT_KEYS} for r in rollout_rows],
             "baselines": [{k: r.get(k) for k in ROLLOUT_KEYS} for r in ix.baselines],
             "stats": cz.shown_unit(rec) if rec else None,
             "rank": int(t.rank[at]) if rec and at is not None else None,

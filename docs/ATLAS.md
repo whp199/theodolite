@@ -1,6 +1,6 @@
 # The atlas and its census
 
-*Every feed-forward neuron of Gemma-4-31B-it on one map, and the census that measures what a layer’s neurons do when pushed, as the README told it, with the census’s state layer by layer up to 16 November 2026. The live state is the [census board](https://github.com/whp199/theodolite/issues/1); every figure is in [ROADMAP §vi](../ROADMAP.md#vi--the-atlas).*
+*Every feed-forward neuron of Gemma-4-31B-it on one map, and the census that measures what a layer’s neurons do when pushed (upper half `L30–L59`) or when they fire naturally (lower half `L0–L29`). Live boards: [upper Push board](https://github.com/whp199/theodolite/issues/1) ([`volunteers/BOARD.md`](../volunteers/BOARD.md), **30/30 complete**) · [lower Natural-Firing board](https://github.com/whp199/theodolite/issues/13) ([`volunteers/NF_BOARD.md`](../volunteers/NF_BOARD.md), **10/30 complete, L17 running**). Active roadmap: [ROADMAP §vi](../ROADMAP.md#vi--the-atlas); historical logs: [ROADMAP_ARCHIVE §vi](ROADMAP_ARCHIVE.md#vi--the-atlas).*
 
 <sub>Moved out of the [README](../README.md) on 16 November 2026, word for word but for its links and headings, when the README was cut down. Layers count 1–60, as the pages count them; the census board and the commands count 0–59.</sub>
 
@@ -98,7 +98,21 @@ and 4,254 beat all 2,048, and its strongest random directions stand 6 deviations
 The steer lens agrees with it, now the highest layer it has been checked at. None is being taken and 56–60 (55–59 on
 the board) are open under kit 8, closing the upper half. Every figure is in ROADMAP §vi.
 
-After the census layer-gap study and its three GPU kill-pilots ([`ANSWER.md`](../experiments/results/census_layer_gap/ANSWER.md)), layers 31–55 (0–based 30–54, keeping `.units.jsonl`'s 29,265 page-described neurons) remain the twenty-five taken census layers until 56–60 arrive, and layers 1–30 (0–based 0–29) remain shut / not taken. Where supplementary files are present, the atlas surfaces exploratory readings on those un-taken layers strictly beside always-visible red caveats: pushed on set text (`forced_odd`, 0.25-nat uncalibrated doses) at layers 56–60 and document-disjoint causal `(-1, 0)` corpus firing (`input_census`, read on the existing `passages.d` index without storing passages) at layers 1–30; neither is served as a taken census, and `fdr_rescue` / `circuit_mediated` are not shown in the interface.
+After the census layer-gap study and its three GPU kill-pilots ([`ANSWER.md`](../experiments/results/census_layer_gap/ANSWER.md)), all thirty upper Push census layers (`L30–L59`, page layers 31–60) have since been completed and accepted under Kit 8 ([`volunteers/BOARD.md`](../volunteers/BOARD.md) · [Issue #1](https://github.com/whp199/theodolite/issues/1)), while Push census remains shut on the lower half (`L0–L29`, page layers 1–30). Instead, the lower half runs a separate input-side **Natural-Firing Census** (`natural_firing_4c`, kit `nf-2`, zero raw corpus text, `< 5 MB` bundles — [`VOLUNTEERS_LOWER.md`](../VOLUNTEERS_LOWER.md) · [`volunteers/NF_BOARD.md`](../volunteers/NF_BOARD.md) · [Issue #13](https://github.com/whp199/theodolite/issues/13)), with **10/30 layers complete** (`L2, L10–L14, L18–L20, L29`), **`L17` running**, and 19 open. Where supplementary exploratory files (`forced_odd`, `input_census`) are present, the atlas surfaces them strictly beside always-visible red caveats and never exposes `fdr_rescue` or `circuit_mediated`.
+
+## Seekable Census Rollout Compression (`.jsonl.zst`)
+
+Uncompressed rollout logs for all 30 upper Push census layers (`atlas_data/census/runs/L*-*.jsonl`) take ~100 GB on disk. Theodolite supports transparent, lossless, O(1)-seekable Zstandard compression via `backend/census_store.py` and `scripts/compress_census_runs.py`:
+
+- **Multi-frame standard `.jsonl.zst` + sidecar `.jsonl.zst.idx`:** Each rollout file is compressed as concatenated standard Zstandard frames (256 lines/frame, level 3 by default — 100% readable by standard `zstd -d` / `zstd -t` via `libzstd.so.1`, `zstandard`, or the `zstd` CLI). The tiny sidecar `.jsonl.zst.idx` records `original_sha256`, byte/line counts, per-frame byte ranges, and `neurons`/`controls`/`baselines` → frame maps, so `GET /api/atlas/census/unit` and `/rollout` decompress only the single frame needed (with graceful streaming fallback if `.idx` is absent, and full backwards compatibility with uncompressed `.jsonl`). Small `*.units.jsonl` summary files stay uncompressed by default so layer tables load instantly.
+- **Measured 31B storage & latency:** Across all 30 upper census layers in `atlas_data/census/runs/`, lossless compression shrinks disk usage from **100 GB → 28 GB** (rollouts **98.94 GiB → 26.83 GiB** + **19.60 MiB** of `.idx` files — **3.69×** reduction, saving **~72.1 GiB**), with warm per-neuron lookup latency of **~5.9–6.7 ms** median and single-row seeks in **~1.5–1.8 ms** (measured on L45 and L59).
+- **CLI usage & safety invariant:**
+  ```bash
+  .venv/bin/python -I scripts/compress_census_runs.py --runs-dir atlas_data/census/runs --dry-run
+  .venv/bin/python -I scripts/compress_census_runs.py --runs-dir atlas_data/census/runs --delete-original --jobs 4
+  .venv/bin/python -I scripts/compress_census_runs.py --runs-dir atlas_data/census/runs --verify-only
+  ```
+  Writes atomically (`.tmp` → rename) and **never** deletes an original `.jsonl` unless full-stream byte-for-byte SHA-256 verification and random unit/row lookup spot-checks pass 100%. Supports `--keep-original`, `--level`, `--lines-per-frame`, `--pattern`, `--force`, and `--include-units`.
 
 <table>
   <tr>

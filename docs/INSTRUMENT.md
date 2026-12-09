@@ -187,6 +187,14 @@ system prompt, keeps it under a name you give; the count beside it opens the lis
 repository, so every checkout and every browser shares one list (`GET`, `POST` and `DELETE /api/saved_prompts`; refused to
 pages from any other host than this machine).
 
+## Direct Logit Attribution (lens-free)
+
+Because the J++ lens was fitted on base `google/gemma-4-31B` (Fault 9, [`TRUST.md`](TRUST.md)), Theodolite provides exact, **lens-free Direct Logit Attribution (DLA)** (`backend/dla.py`, `POST /api/instrument/dla`, protected by `local_pages_only` under `_GPU_LOCK`). In a single forward pass — with zero J++ lens involvement — DLA projects every layer's attention and feed-forward writes directly onto the final unembedding contrast `fn_w ⊙ (W_U[target] − W_U[foil]) / rms(h_final)` using exact Gemma-4 `layer_scalar` downstream carry products (`carry_l = ∏_{k=l+1}^{L−1} s_k`), `post_attention_layernorm`, and `post_feedforward_layernorm`:
+
+- **Exact additive decomposition:** `embed_contrib + Σ_l (attn_delta_l + ffn_delta_l) == final_logit_gap`, and within every layer the per-neuron contributions across all `d_ff` neurons sum exactly to `ffn_delta_l`. Adapts dynamically to 60-layer Gemma-4-31B-it and the 6-layer CPU stand-in.
+- **In The Instrument (`#/instrument`) & Layer Leaf:** Open the collapsible **Direct Logit Attribution (lens-free)** panel (with a link cue in **Layer Leaf**) to compare any `target` vs. `foil` word (defaulting to `#1` vs. `#2` next token, plus quick-compare chips and swap). Inspect the plain-English summary, clickable per-layer **Attention Δ** (lapis) vs. **FFN Δ** (gilt) + cumulative margin chart, and opposing **Pro-Target / Pro-Foil** neuron lists linking straight into Neuron Folio (`#/neuron/...`) and the Atlas (`#/atlas/...`).
+- **In the LLM Scientist (`direct_logit_attribution`):** Available as a 1-based page-layer tool with clickable neuron citations, and recommended in the Scientist's instructions as the primary lens-free way to diagnose why the model chose word A over word B.
+
 ## Mind Pad (`#/pad`)
 
 Mind Pad is a Mikupad-inspired interactive J-space, logit-attribution, and neuron microscope (`backend/pad_routes.py`,
@@ -215,6 +223,7 @@ Mind Pad is a Mikupad-inspired interactive J-space, logit-attribution, and neuro
 
 The built-in **LLM Scientist** runs in the Atlas side panel (`#/atlas/scientist`) and inline right on **`#/levelling`**.
 It drives Claude Code by default, or Codex, Gemini (through Antigravity or the Gemini CLI), or any OpenAI-compatible
-endpoint (such as Ollama or LM Studio). Alongside its atlas, search, passage, and steering tools, it has direct
-Levelling tools (`level_status`, `level_briefs`, `level_estimate`, `level_compare`, `level_book`) so users do not need
-to know layer numbers or projection matrices to plan, run, and interpret weight-space edits.
+endpoint (such as Ollama or LM Studio). Alongside its atlas, search, passage, and steering tools, it exposes:
+
+- **Lens-free attribution (`direct_logit_attribution`):** Dissects why the model prefers word A over word B across all 60 layers (1-based page layers with neuron citations) without base-fitted J++ distortion.
+- **Levelling tools (`level_status`, `level_briefs`, `level_estimate`, `level_compare`, `level_book`):** Lets users plan, quote, run, and interpret non-destructive weight-space edits across MLP and attention projections (`down_proj`, `gate_proj`, `up_proj`, `q_proj`, `k_proj`, `v_proj`, `o_proj`) without needing to memorize layer numbers or matrix names.

@@ -63,18 +63,23 @@ from backend.census import write_json_atomic
 # 2: a control edit counts only when at least as loud as the edit (over the prompt, the answer and, for a metric
 # read there, the last position); control sets are drawn to share no site and counted by those that share none; a
 # look is taken at registration. A folder registered under "trial-1" is refused by its version, in those words.
-TRIAL_VERSION = 3  # 3: control sets drawn over all an edit's terms together and counted by neuron; no count, one draw
-TRIAL_RULE_PRESET = "trial-3"
+# 3: control sets drawn over all an edit's terms together and counted by neuron; no count, one draw.
+# 5: owner-adopted trial-5 rule preset (metric-span >= 0.5x loudness floor excluding quieter controls from
+# effective_controls, plus dual dominance on raw effect and loudness-normalized selectivity).
+TRIAL_VERSION = 5
+TRIAL_RULE_PRESET = lcl.TRIAL_RULE_DEFAULT  # "trial-5"
+REWORDED_VERSION = 3
+TRIAL5_LOUDNESS_MIN_RATIO = lcl.TRIAL5_LOUDNESS_MIN_RATIO  # 0.5
+TRIAL5_NORM_EPS = lcl.TRIAL5_NORM_EPS  # 1e-8
+ADOPTED_RULES: Dict[str, int] = dict(lcl.TRIAL_RULE_VERSIONS)  # {"trial-3": 3, "trial-5": 5}
 # Rules a folder may be registered under that this code was never to read, each with the one sentence a refusal of
 # such a folder says (`level_claim.RULES_NOT_ADOPTED`, where a sheet and an adapter's export read it too). Trial-4
 # (registered on 21 November 2026 by code the owner did not adopt) is kept as a record in its committed folders and
 # is not read or judged here.
 NOT_ADOPTED = lcl.RULES_NOT_ADOPTED
 # What a registration says, in its result (`rule_stands`) and its RULES.md, of the rule its control edits are
-# judged by as it stands. It is here, and not left to a document, because a trial is read once. It says what is
-# expected and why, not what must be: an edit whose neurons are among the quietest of their layer would have
-# louder stand-ins, and none such has been read.
-RULE_STANDS_SAY = (
+# judged by. It is here, and not left to a document, because a trial is read once.
+TRIAL3_RULE_STANDS_SAY = (
     "As the rule stands a trial is not expected to pass it. Each stand-in is drawn from a band on BOTH sides of "
     "what its neuron is expected to deliver over the answer, and nothing matches the control edits over the prompt "
     "or at the last position; so by the draw alone some of an edit's matched control edits are quieter than it at "
@@ -83,6 +88,28 @@ RULE_STANDS_SAY = (
     "control edits is the owner's to settle (ROADMAP section viii); until then a trial read of record is expected "
     "to spend the edit's one trial on a verdict the rule has settled, not the edit"
 )
+TRIAL5_RULE_STANDS_SAY = (
+    "Under trial-5 (owner-adopted), matched and sham control edits count as valid loudness-matched draws when their "
+    "delivered stream norm on the brief's metric span is at least 0.5 times the edit's (quieter controls are excluded "
+    "from effective_controls rather than counted as beating the edit), and every control family must clear "
+    "p_fw <= alpha on BOTH raw effect and loudness-normalized selectivity (effect divided by metric-span delivered "
+    "stream norm)"
+)
+RULE_STANDS_SAY = TRIAL5_RULE_STANDS_SAY
+
+
+def rule_stands_say(preset: str = TRIAL_RULE_PRESET) -> str:
+    """Plain-word statement of the adopted trial rule preset (`trial-5` or legacy `trial-3`)."""
+    if preset == "trial-3":
+        return TRIAL3_RULE_STANDS_SAY
+    if preset == "trial-5":
+        return TRIAL5_RULE_STANDS_SAY
+    if preset in NOT_ADOPTED:
+        s = NOT_ADOPTED[preset]
+        raise TrialRefused(f"{s[0].upper()}{s[1:]}.")
+    raise TrialRefused(
+        f"Unknown trial rule preset {preset!r}; adopted rules are: {', '.join(sorted(ADOPTED_RULES))}."
+    )
 TRIAL_CONTROLS = 99  # synthesis.md §vi and arbiter.md row 18: 99 control edits a family support five fresh readings
 MAX_REWORDED_USES = 5  # synthesis.md §vi: a reworded item is read at most five times in its life, then the set rotates
 # How far the folded form's mean may sit from the per-row form's and still be called the same edit: one floor (the
@@ -350,7 +377,7 @@ class RewordedSet:
     brief_name: str
     items: Tuple[RewordedItem, ...]
     note: str = ""
-    version: int = TRIAL_VERSION
+    version: int = REWORDED_VERSION
 
     def __post_init__(self) -> None:
         if not isinstance(self.name, str) or not self.name.strip():
@@ -417,7 +444,7 @@ class RewordedSet:
             brief_name=str(d.get("brief_name") or ""),
             items=tuple(RewordedItem.from_dict(x) for x in raw_items),
             note=str(d.get("note") or ""),
-            version=int(d.get("v", TRIAL_VERSION)),
+            version=int(d.get("v", REWORDED_VERSION)),
         )
 
     def to_drawn_items(self, tokenizer: Any, *, system_override: Optional[str] = None) -> List[lbr.DrawnItem]:
@@ -665,6 +692,44 @@ def _render_rules_md(trial_cfg: Mapping[str, Any], brief: lbr.Brief, bars: lcl.B
                f"`{int(cs['layer']) + 1}`) against `{cs.get('n_controls')}` control edits; each bar is the larger of "
                f"its registered least and `{cs.get('mult')}` times the largest figure they gave: {lcl.bars_in_words(bars)}"
                if cs and isinstance(cs.get("layer"), int) else f"its settings not recorded; {lcl.bars_in_words(bars)}")
+    preset = str(trial_cfg.get("rule_preset") or TRIAL_RULE_PRESET)
+    if preset == "trial-5":
+        lrm = float(trial_cfg.get("loudness_ratio_min", TRIAL5_LOUDNESS_MIN_RATIO))
+        m_span = "at the last position" if lcl.read_at_end(brief) else "over the positions that predict the answer"
+        ctl_rule_line = (
+            f"- control edits a family: `{trial_cfg['controls_per_family']}` (other sites matched, neuron for neuron, on "
+            f"what a base pre-pass expects each to deliver over the answer, within a factor of "
+            f"`{trial_cfg['match_tolerance']:g}`; the same "
+            "site" + ("; sham targets, registered here" if trial_cfg["selection_mode"] == "declared_rule" else "") + "). "
+            f"Loudness accounting (`trial-5`, `loudness_ratio_min = {lrm:g}`): stream change is measured at this brief's "
+            f"metric-relevant span ({m_span}: `delivered_metric`). A matched or sham control edit counts as a valid "
+            f"loudness-matched control draw when `delivered_metric >= {lrm:g} * edit_delivered_metric`; controls strictly "
+            f"below `{lrm:g}x` (or with no figure) are excluded from the valid draw count (reducing `effective_controls`, "
+            "NOT counted as beating the edit; if `effective_controls` drops below the minimum needed for `p_fw <= alpha`, "
+            "the trial fails). Dual dominance test: every control family (`other_sites_matched`, `same_site`, plus "
+            "`sham_target` for a declared rule) must clear `p_fw <= alpha` on BOTH raw effect and loudness-normalized "
+            f"selectivity (`effect / max(delivered_metric, {TRIAL5_NORM_EPS:g})`). " + TRIAL5_RULE_STANDS_SAY
+        )
+    else:
+        ctl_rule_line = (
+            f"- control edits a family: `{trial_cfg['controls_per_family']}` (other sites matched, neuron for neuron, on "
+            f"what a base pre-pass expects each to deliver over the answer, within a factor of "
+            f"`{trial_cfg['match_tolerance']:g}`; the same "
+            "site" + ("; sham targets, registered here" if trial_cfg["selection_mode"] == "declared_rule" else "") + "). "
+            "A matched or sham control edit counts for the edit only when, as read, it changed the stream at least as "
+            "much as the edit did: over the prompt's positions, over the positions that predict the answer, and"
+            + (" at the last position, where this brief's metric is read and which a base pre-pass does not look at"
+               if lcl.read_at_end(brief) else " nowhere else, since this brief's metric is read over the answer")
+            + ". One that was quieter at any of them, and a control edit or an edit with no such figure, is counted as "
+            "moving as much. The figures are means over the items read. The matching factor has no part in this: a "
+            "wider one makes more sites eligible and lets no quieter control edit count. The same-site family is not "
+            "asked this: its control edits are built at the edit's own sites, and what they changed the stream by is "
+            "printed beside the edit's. At this trial's level at most "
+            f"`{_most_aside(int(trial_cfg['controls_per_family']), brief.max_fresh_readings, bars.alpha)}` of the "
+            f"`{trial_cfg['controls_per_family']}` control edits of a family on the fresh items, and "
+            f"`{_most_aside(int(trial_cfg['reworded_controls']), 1, bars.alpha)}` of the reworded set's "
+            f"`{trial_cfg['reworded_controls']}`, may move as much or be counted so. " + TRIAL3_RULE_STANDS_SAY
+        )
     lines = [
         f"# Rules of the trial: {trial_cfg['trial_name']}",
         "",
@@ -676,23 +741,7 @@ def _render_rules_md(trial_cfg: Mapping[str, Any], brief: lbr.Brief, bars: lcl.B
         f"- bars sha256: `{bars.id}` (alpha `{bars.alpha:g}`, gating batteries: `{', '.join(bars.gating_batteries)}`), "
         f"from the calibration at line `{cal['seq']}` of `{cal['book']}` ({cal_how})",
         f"- selection mode: `{trial_cfg['selection_mode']}`",
-        f"- control edits a family: `{trial_cfg['controls_per_family']}` (other sites matched, neuron for neuron, on "
-        f"what a base pre-pass expects each to deliver over the answer, within a factor of "
-        f"`{trial_cfg['match_tolerance']:g}`; the same "
-        "site" + ("; sham targets, registered here" if trial_cfg["selection_mode"] == "declared_rule" else "") + "). "
-        "A matched or sham control edit counts for the edit only when, as read, it changed the stream at least as "
-        "much as the edit did: over the prompt's positions, over the positions that predict the answer, and"
-        + (" at the last position, where this brief's metric is read and which a base pre-pass does not look at"
-           if lcl.read_at_end(brief) else " nowhere else, since this brief's metric is read over the answer")
-        + ". One that was quieter at any of them, and a control edit or an edit with no such figure, is counted as "
-        "moving as much. The figures are means over the items read. The matching factor has no part in this: a "
-        "wider one makes more sites eligible and lets no quieter control edit count. The same-site family is not "
-        "asked this: its control edits are built at the edit's own sites, and what they changed the stream by is "
-        "printed beside the edit's. At this trial's level at most "
-        f"`{_most_aside(int(trial_cfg['controls_per_family']), brief.max_fresh_readings, bars.alpha)}` of the "
-        f"`{trial_cfg['controls_per_family']}` control edits of a family on the fresh items, and "
-        f"`{_most_aside(int(trial_cfg['reworded_controls']), 1, bars.alpha)}` of the reworded set's "
-        f"`{trial_cfg['reworded_controls']}`, may move as much or be counted so. " + RULE_STANDS_SAY,
+        ctl_rule_line,
         "- separate draws: the control sets are drawn together to share as few sites as the eligible sites allow, "
         "and are counted as no more separate draws than the control edits found to share no site with one another (a "
         "site is a neuron of a layer, whatever projection a control edit changes it in; a reading that records no "
@@ -1023,6 +1072,7 @@ def register_trial(
     folded_tol_min: float = DEFAULT_FOLDED_MIN_TOL,
     saved_edit_dir: Optional[Path] = None,
     forecast: Optional[Mapping[str, Any]] = None,
+    rule_preset: str = TRIAL_RULE_PRESET,
 ) -> Dict[str, Any]:
     """Write the registration folder of a trial. The trial is not entered in the book here: it is entered when it
     is read (`run_trial_of_record`), before its draw. What is entered is one note, of the look registration takes
@@ -1050,6 +1100,14 @@ def register_trial(
     folder = Path(prereg_dir).resolve()
     if folder.exists() and any(folder.iterdir()):
         raise TrialRefused(f"Registration folder {folder} already exists and is not empty: never overwrite a registration.")
+    if not isinstance(rule_preset, str) or rule_preset not in ADOPTED_RULES:
+        if isinstance(rule_preset, str) and rule_preset in NOT_ADOPTED:
+            said = NOT_ADOPTED[rule_preset]
+            raise TrialRefused(f"{said[0].upper()}{said[1:]}.")
+        raise TrialRefused(
+            f"Unknown trial rule preset {rule_preset!r}; choose one of: {', '.join(sorted(ADOPTED_RULES))}."
+        )
+    rule_ver = ADOPTED_RULES[rule_preset]
     if not isinstance(trial_name, str) or not trial_name.strip():
         raise TrialRefused("trial_name must be a non-empty string.")
     if bars.brief_id != brief.id:
@@ -1197,8 +1255,9 @@ def register_trial(
     reg_at = _utc_now()
 
     trial_cfg: Dict[str, Any] = {
-        "v": TRIAL_VERSION,
-        "rule_preset": TRIAL_RULE_PRESET,
+        "v": rule_ver,
+        "rule_preset": rule_preset,
+        **({"loudness_ratio_min": float(TRIAL5_LOUDNESS_MIN_RATIO)} if rule_preset == "trial-5" else {}),
         "trial_name": trial_name.strip(),
         "brief_id": brief.id,
         "brief_name": brief.name,
@@ -1281,7 +1340,8 @@ def register_trial(
     # registered against, so that how often an edit was looked at there, and under which designs, can be read
     try:
         look_entry = lb.append("note", _plain({
-            "note_type": "trial_look", "trial_name": trial_cfg["trial_name"], "brief_id": brief.id,
+            "note_type": "trial_look", "trial_name": trial_cfg["trial_name"], "rule_preset": rule_preset,
+            "brief_id": brief.id,
             "brief_name": brief.name, "edit_id": edit.id, "match_tolerance": float(match_tolerance),
             "controls_per_family": int(controls_per_family), "reworded_controls": int(rw_ctls),
             "sizing": trial_cfg["sizing"],
@@ -1312,10 +1372,11 @@ def register_trial(
     return {
         "prereg_dir": str(folder),
         "trial_sha256": trial_sha,
+        "rule_preset": rule_preset,
         "trial": trial_cfg,
         "files": files,
         "warnings": warnings,
-        "rule_stands": RULE_STANDS_SAY + ".",
+        "rule_stands": rule_stands_say(rule_preset) + ".",
     }
 
 
@@ -1380,11 +1441,19 @@ def verify_registration(prereg_dir: Path, *, kit: bool = False) -> Dict[str, Any
         raise TrialRefused(f"{NOT_ADOPTED[preset][0].upper()}{NOT_ADOPTED[preset][1:]} (trial "
                            f"\"{trial_cfg.get('trial_name')}\" in {folder} is version {trial_cfg.get('v')!r} of rule "
                            f"{preset!r}).")
-    if trial_cfg.get("v") != TRIAL_VERSION or trial_cfg.get("rule_preset") != TRIAL_RULE_PRESET:
+    expected_v = ADOPTED_RULES.get(preset) if isinstance(preset, str) else None
+    if expected_v is None or trial_cfg.get("v") != expected_v:
+        supported = ", ".join(f"version {v} of {k}" for k, v in sorted(ADOPTED_RULES.items()))
         raise TrialRefused(
-            f"trial.json is version {trial_cfg.get('v')!r} of rule {trial_cfg.get('rule_preset')!r}; this code reads "
-            f"version {TRIAL_VERSION} of {TRIAL_RULE_PRESET}."
+            f"trial.json is version {trial_cfg.get('v')!r} of rule {preset!r}; this code reads {supported}."
         )
+    if preset == "trial-5":
+        lrm_val = _clean_float(trial_cfg.get("loudness_ratio_min"))
+        if lrm_val is None or abs(lrm_val - float(TRIAL5_LOUDNESS_MIN_RATIO)) > 1e-12:
+            raise TrialRefused(
+                f"trial.json under trial-5 must record loudness_ratio_min={TRIAL5_LOUDNESS_MIN_RATIO:g}; "
+                f"got {trial_cfg.get('loudness_ratio_min')!r}."
+            )
     try:
         brief = lbr.load_brief(folder / "brief.json")
         bars = lcl.load_bars(folder / "bars.json")
@@ -1678,6 +1747,8 @@ def judge_reworded(
     tol_floor_mult: float = DEFAULT_FOLDED_FLOOR_MULT,
     tol_rel: float = DEFAULT_FOLDED_REL_TOL,
     tol_min: float = DEFAULT_FOLDED_MIN_TOL,
+    rule_preset: str = "trial-3",
+    loudness_ratio_min: float = TRIAL5_LOUDNESS_MIN_RATIO,
 ) -> Dict[str, Any]:
     """The reworded set, per-row and folded, in both classes: the house bar, the two halves, and its own control
     edits. The control edits are judged alone at the level (`max_fresh_readings=1`): the reworded reading is one more
@@ -1685,6 +1756,7 @@ def judge_reworded(
     reasons: List[str] = []
     cls_out: Dict[str, Any] = {}
     all_ok = True
+    is_trial5 = rule_preset == "trial-5"
 
     for cls_name in ("small", "large"):
         cdata = reworded_classes.get(cls_name)
@@ -1709,27 +1781,44 @@ def judge_reworded(
             and h1_dir >= bars.half_bar_fraction * bar
         )
         ctls_in = cdata.get("controls") or {}
+        ctls_deliv = cdata.get("controls_delivered") or {}
         ctl_eval: Dict[str, Any] = {}
         ctl_ok = bool(ctls_in.get("other_sites_matched"))
         if not ctl_ok:
             reasons.append(f"Reworded {cls_name} has no control edits to stand against.")
         for fam, vals in ctls_in.items():
             if vals:
-                cs = lcl.control_standing(fstats["mean"], vals, max_fresh_readings=1, alpha=bars.alpha,
-                                          effective_count=(cdata.get("controls_effective") or {}).get(fam))
-                cs["not_comparable"] = (cdata.get("delivered") or {}).get("not_comparable")
-                ctl_eval[fam] = cs
-                if not cs["passes_alpha"]:
-                    ctl_ok = False
-                    lost = (f"; {cs['non_finite']} of them gave no finite reading, or did not change the stream as "
-                            "much as the edit did, and are counted as moving as much: of the control edits that "
-                            f"were read and count, {cs['as_read_at_least']} moved the metric as much"
-                            if cs["non_finite"] else "")
-                    reasons.append(
-                        f'Reworded {cls_name} failed "{fam}" controls '
-                        f'(at_least={cs["at_least"]}/{cs["count"]}, p_fw={cs["p_fw"]}, alpha={bars.alpha}{lost}'
-                        + lcl.draws_words(cs, 1, bars.alpha) + ")."
+                if is_trial5:
+                    cd_fam = ctls_deliv.get(fam) if isinstance(ctls_deliv.get(fam), Mapping) else {}
+                    cs = lcl.dual_control_standing(
+                        fstats["mean"], vals,
+                        edit_delivered=cd_fam.get("edit"),
+                        control_delivered=cd_fam.get("controls") or (),
+                        max_fresh_readings=1, alpha=bars.alpha,
+                        effective_count=(cdata.get("controls_effective") or {}).get(fam),
+                        filter_quiet=bool(cd_fam.get("filter_quiet", True)),
+                        loudness_ratio_min=loudness_ratio_min,
                     )
+                    ctl_eval[fam] = cs
+                    if not cs["passes_alpha"]:
+                        ctl_ok = False
+                        reasons.append(lcl.trial5_fail_reason(f"Reworded {cls_name}", fam, cs, 1, bars.alpha))
+                else:
+                    cs = lcl.control_standing(fstats["mean"], vals, max_fresh_readings=1, alpha=bars.alpha,
+                                              effective_count=(cdata.get("controls_effective") or {}).get(fam))
+                    cs["not_comparable"] = (cdata.get("delivered") or {}).get("not_comparable")
+                    ctl_eval[fam] = cs
+                    if not cs["passes_alpha"]:
+                        ctl_ok = False
+                        lost = (f"; {cs['non_finite']} of them gave no finite reading, or did not change the stream as "
+                                "much as the edit did, and are counted as moving as much: of the control edits that "
+                                f"were read and count, {cs['as_read_at_least']} moved the metric as much"
+                                if cs["non_finite"] else "")
+                        reasons.append(
+                            f'Reworded {cls_name} failed "{fam}" controls '
+                            f'(at_least={cs["at_least"]}/{cs["count"]}, p_fw={cs["p_fw"]}, alpha={bars.alpha}{lost}'
+                            + lcl.draws_words(cs, 1, bars.alpha) + ")."
+                        )
         if hb["floor_too_loud"]:
             reasons.append(f"Reworded {cls_name} floor too loud for a house bar (F={hb['floor']:.5g}, "
                            f"M={hb['least_effect']:.5g}, M < 4F).")
@@ -1780,6 +1869,8 @@ def judge_trial(
     base_after: bool = True,
     unpacker_fallbacks: int = 0,
     void_reason: Optional[str] = None,
+    rule_preset: Optional[str] = None,
+    loudness_ratio_min: Optional[float] = None,
 ) -> Dict[str, Any]:
     """The trial's rule, to one of `TRIAL_VERDICTS`. `void`: a reading that did not end, a base that is not the base
     it began as, an unpacker that fell back, a folded form or a reworded set that was not read. `passed`: the fresh
@@ -1787,11 +1878,62 @@ def judge_trial(
     same, where the fresh reading is a lead that one of the brief's prompt arms matched; `matched_by_cheaper_knob`
     then names the arm and `cheaper_knob` gives its figure beside the edit's. `failed`: anything else that read.
     Whether the verdict is of record is not decided here."""
+    preset = rule_preset if rule_preset is not None else fresh_judged.get("rule_preset")
+
+    def _trial5_audit() -> Dict[str, Any]:
+        if preset != "trial-5":
+            return {"rule_preset": str(preset)} if preset is not None else {}
+        lrm = float(loudness_ratio_min if loudness_ratio_min is not None
+                    else fresh_judged.get("loudness_ratio_min", TRIAL5_LOUDNESS_MIN_RATIO))
+        eff_t = {
+            cls: {fam: cs.get("effective_controls") for fam, cs in (cdata.get("controls") or {}).items()
+                  if cs.get("effective_controls") is not None}
+            for cls, cdata in (fresh_judged.get("classes") or {}).items()
+        }
+        eff_rw = (
+            {
+                cls: {fam: cs.get("effective_controls") for fam, cs in (rc.get("controls") or {}).items()
+                      if cs.get("effective_controls") is not None}
+                for cls, rc in (reworded_eval.get("classes") or {}).items()
+            }
+            if isinstance(reworded_eval, Mapping) else {}
+        )
+        pfw_t = {
+            cls: {
+                fam: {"raw": (cs.get("raw") or {}).get("p_fw"),
+                      "normalized": (cs.get("normalized") or {}).get("p_fw"),
+                      "p_fw": cs.get("p_fw")}
+                for fam, cs in (cdata.get("controls") or {}).items()
+                if cs.get("rule_preset") == "trial-5"
+            }
+            for cls, cdata in (fresh_judged.get("classes") or {}).items()
+        }
+        pfw_rw = (
+            {
+                cls: {
+                    fam: {"raw": (cs.get("raw") or {}).get("p_fw"),
+                          "normalized": (cs.get("normalized") or {}).get("p_fw"),
+                          "p_fw": cs.get("p_fw")}
+                    for fam, cs in (rc.get("controls") or {}).items()
+                    if cs.get("rule_preset") == "trial-5"
+                }
+                for cls, rc in (reworded_eval.get("classes") or {}).items()
+            }
+            if isinstance(reworded_eval, Mapping) else {}
+        )
+        return {
+            "rule_preset": "trial-5",
+            "loudness_ratio_min": lrm,
+            "effective_controls": {"target": eff_t, "reworded": eff_rw},
+            "control_p_fw": {"target": pfw_t, "reworded": pfw_rw},
+        }
+
+    audit = _trial5_audit()
 
     def out(verdict: str, reasons: Sequence[str], **more: Any) -> Dict[str, Any]:
         return {"verdict": verdict, "reasons": list(reasons), "fresh_verdict": fresh_judged.get("verdict"),
                 "folded": dict(folded_eval), "reworded": dict(reworded_eval) if reworded_eval is not None else None,
-                **more}
+                **audit, **more}
 
     if void_reason:
         return out("void", [str(void_reason)])
@@ -1895,6 +2037,9 @@ def judge_readings(
     main_dose = float(trial_cfg["main_dose"])
     tol = float(trial_cfg["match_tolerance"])
     selection_mode = str(trial_cfg["selection_mode"])
+    rule_preset = str(trial_cfg.get("rule_preset") or "trial-3")
+    is_trial5 = rule_preset == "trial-5"
+    loudness_ratio_min = float(trial_cfg.get("loudness_ratio_min", TRIAL5_LOUDNESS_MIN_RATIO))
     ftol = {"tol_floor_mult": float(trial_cfg["folded_tol_floor_mult"]), "tol_rel": float(trial_cfg["folded_tol_rel"]),
             "tol_min": float(trial_cfg["folded_tol_min"])}
     target_drawn, rw_drawn = list(drawn.get("target") or ()), list(drawn.get("reworded") or ())
@@ -1926,7 +2071,7 @@ def judge_readings(
 
     def slim(dv: Optional[Dict[str, Any]]) -> None:
         # each control's own figures stay in its reading, and in `delivered_as_read` for an intake to compare
-        for key in ("per_control", "per_control_end", "per_control_prompt", "apart"):
+        for key in ("per_control", "per_control_end", "per_control_prompt", "per_control_metric", "apart"):
             if isinstance(dv, dict):
                 dv.pop(key, None)
 
@@ -1939,52 +2084,134 @@ def judge_readings(
             # trial's figures are set beside another's by, the second have those set aside taken out
             as_read: Dict[str, Any] = {"other_sites_matched": list(ctl_m), "same_site": list(ctl_s)}
             aside: Dict[str, Any] = {}
-            dv_m = lcl._delivered_of(r_matched, target_drawn, cls_name, main_dose, compare=True, at_end=at_end)
-            loud: Dict[str, Any] = {"other_sites_matched": _loud_of(dv_m)}
-            ctl_m, aside["other_sites_matched"] = _controls_judged(dv_m, ctl_m)
-            ctls_cls: Dict[str, Any] = {"other_sites_matched": ctl_m, "same_site": ctl_s}
-            # a reading that records no count of its separate draws shows none: it is counted as one
-            draws_m = lcl.separate_draws(dv_m)
-            eff_cls: Dict[str, Any] = {"other_sites_matched": draws_m if draws_m is not None else 1}
-            deliv_cls: Dict[str, Any] = {
-                "other_sites_matched": dv_m,
-                "same_site": lcl._delivered_of(r_same, target_drawn, cls_name, main_dose, at_end=at_end),
-            }
-            if r_sham is not None:
-                _, _, _, ctl_sh = lcl._extract_item_effects(r_sham, target_drawn, cls_name, brief.metric, main_dose)
-                as_read["sham_target"] = list(ctl_sh)
-                # a sham that moves the stream much more or less than the edit is not a control for it: it is
-                # counted against the edit (as the claim gate does), and the sheet says how many
-                dv_sh = lcl._delivered_of(r_sham, target_drawn, cls_name, main_dose, compare=True, at_end=at_end)
-                loud["sham_target"] = _loud_of(dv_sh)
-                ctl_sh, aside["sham_target"] = _controls_judged(dv_sh, ctl_sh)
-                ctls_cls["sham_target"] = ctl_sh
-                deliv_cls["sham_target"] = dv_sh
+            ctls_deliv: Dict[str, Any] = {}
+            if is_trial5:
+                dv_m = lcl._delivered_of(
+                    r_matched, target_drawn, cls_name, main_dose, compare=True, at_end=at_end,
+                    rule_preset="trial-5", loudness_ratio_min=loudness_ratio_min,
+                )
+                dv_s = lcl._delivered_of(
+                    r_same, target_drawn, cls_name, main_dose, compare=False, at_end=at_end,
+                    rule_preset="trial-5", loudness_ratio_min=loudness_ratio_min,
+                )
+                loud: Dict[str, Any] = {"other_sites_matched": _loud_of(dv_m), "same_site": _loud_of(dv_s)}
+                aside["other_sites_matched"] = [bool(a) for a in (dv_m.get("apart") or ())]
+                valid_m = sum(1 for a in aside["other_sites_matched"] if not a)
+                draws_m = lcl.separate_draws(dv_m)
+                eff_m = lcl.trial5_effective_controls(len(ctl_m), valid_m, draws_m, require_disjoint=True)
+                dv_m["effective_controls"] = eff_m
+                ctls_cls: Dict[str, Any] = {"other_sites_matched": list(ctl_m), "same_site": list(ctl_s)}
+                eff_cls: Dict[str, Any] = {"other_sites_matched": eff_m, "same_site": len(ctl_s)}
+                ctls_deliv["other_sites_matched"] = {
+                    "edit": dv_m.get("edit_delivered_metric"),
+                    "controls": list(dv_m.get("per_control_metric") or ()),
+                    "filter_quiet": True,
+                }
+                ctls_deliv["same_site"] = {
+                    "edit": dv_s.get("edit_delivered_metric"),
+                    "controls": list(dv_s.get("per_control_metric") or ()),
+                    "filter_quiet": False,
+                }
+                deliv_cls: Dict[str, Any] = {"other_sites_matched": dv_m, "same_site": dv_s}
+                if r_sham is not None:
+                    _, _, _, ctl_sh = lcl._extract_item_effects(r_sham, target_drawn, cls_name, brief.metric, main_dose)
+                    as_read["sham_target"] = list(ctl_sh)
+                    dv_sh = lcl._delivered_of(
+                        r_sham, target_drawn, cls_name, main_dose, compare=True, at_end=at_end,
+                        rule_preset="trial-5", loudness_ratio_min=loudness_ratio_min,
+                    )
+                    loud["sham_target"] = _loud_of(dv_sh)
+                    aside["sham_target"] = [bool(a) for a in (dv_sh.get("apart") or ())]
+                    valid_sh = sum(1 for a in aside["sham_target"] if not a)
+                    eff_sh = lcl.trial5_effective_controls(len(ctl_sh), valid_sh, None, require_disjoint=False)
+                    dv_sh["effective_controls"] = eff_sh
+                    ctls_cls["sham_target"] = list(ctl_sh)
+                    eff_cls["sham_target"] = eff_sh
+                    ctls_deliv["sham_target"] = {
+                        "edit": dv_sh.get("edit_delivered_metric"),
+                        "controls": list(dv_sh.get("per_control_metric") or ()),
+                        "filter_quiet": True,
+                    }
+                    deliv_cls["sham_target"] = dv_sh
+            else:
+                dv_m = lcl._delivered_of(r_matched, target_drawn, cls_name, main_dose, compare=True, at_end=at_end)
+                loud = {"other_sites_matched": _loud_of(dv_m)}
+                ctl_m, aside["other_sites_matched"] = _controls_judged(dv_m, ctl_m)
+                ctls_cls = {"other_sites_matched": ctl_m, "same_site": ctl_s}
+                # a reading that records no count of its separate draws shows none: it is counted as one
+                draws_m = lcl.separate_draws(dv_m)
+                eff_cls = {"other_sites_matched": draws_m if draws_m is not None else 1}
+                deliv_cls = {
+                    "other_sites_matched": dv_m,
+                    "same_site": lcl._delivered_of(r_same, target_drawn, cls_name, main_dose, at_end=at_end),
+                }
+                if r_sham is not None:
+                    _, _, _, ctl_sh = lcl._extract_item_effects(r_sham, target_drawn, cls_name, brief.metric, main_dose)
+                    as_read["sham_target"] = list(ctl_sh)
+                    # a sham that moves the stream much more or less than the edit is not a control for it: it is
+                    # counted against the edit (as the claim gate does), and the sheet says how many
+                    dv_sh = lcl._delivered_of(r_sham, target_drawn, cls_name, main_dose, compare=True, at_end=at_end)
+                    loud["sham_target"] = _loud_of(dv_sh)
+                    ctl_sh, aside["sham_target"] = _controls_judged(dv_sh, ctl_sh)
+                    ctls_cls["sham_target"] = ctl_sh
+                    deliv_cls["sham_target"] = dv_sh
             for dv in deliv_cls.values():
                 slim(dv)
             classes_payload[cls_name] = {"item_effects": it_effs, "floor": fl_both, "reversed_mean": rev_m,
                                          "controls": ctls_cls, "controls_as_read": as_read, "controls_aside": aside,
                                          "controls_effective": eff_cls, "delivered": deliv_cls,
                                          "delivered_as_read": loud,
+                                         **({"controls_delivered": ctls_deliv} if is_trial5 else {}),
                                          "item_gate": lcl.item_gate_of(r_matched, target_drawn)}
             folded_by_class[cls_name] = extract_folded_class(r_matched, target_drawn, cls_name, brief.metric)
 
         for cls_name in ("small", "large"):
             it_effs, fl_rw, _, ctl_rw = lcl._extract_item_effects(r_rw, rw_drawn, cls_name, brief.metric, main_dose)
             rw_read = list(ctl_rw)
-            dv_rw = lcl._delivered_of(r_rw, rw_drawn, cls_name, main_dose, compare=True, at_end=at_end)
-            rw_loud = {"other_sites_matched": _loud_of(dv_rw)}
-            ctl_rw, rw_aside = _controls_judged(dv_rw, ctl_rw)
-            draws_rw = lcl.separate_draws(dv_rw)
-            slim(dv_rw)
-            rw_classes[cls_name] = {"item_effects": it_effs, "floor": fl_rw, "controls": {"other_sites_matched": ctl_rw},
-                                    "controls_as_read": {"other_sites_matched": rw_read},
-                                    "controls_aside": {"other_sites_matched": rw_aside},
-                                    "controls_effective": {"other_sites_matched": draws_rw if draws_rw is not None else 1},
-                                    "delivered": dv_rw, "delivered_as_read": rw_loud,
-                                    "item_gate": lcl.item_gate_of(r_rw, rw_drawn)}
+            if is_trial5:
+                dv_rw = lcl._delivered_of(
+                    r_rw, rw_drawn, cls_name, main_dose, compare=True, at_end=at_end,
+                    rule_preset="trial-5", loudness_ratio_min=loudness_ratio_min,
+                )
+                rw_loud = {"other_sites_matched": _loud_of(dv_rw)}
+                rw_aside = [bool(a) for a in (dv_rw.get("apart") or ())]
+                valid_rw = sum(1 for a in rw_aside if not a)
+                draws_rw = lcl.separate_draws(dv_rw)
+                eff_rw = lcl.trial5_effective_controls(len(ctl_rw), valid_rw, draws_rw, require_disjoint=True)
+                dv_rw["effective_controls"] = eff_rw
+                rw_cd = {
+                    "other_sites_matched": {
+                        "edit": dv_rw.get("edit_delivered_metric"),
+                        "controls": list(dv_rw.get("per_control_metric") or ()),
+                        "filter_quiet": True,
+                    }
+                }
+                slim(dv_rw)
+                rw_classes[cls_name] = {"item_effects": it_effs, "floor": fl_rw,
+                                        "controls": {"other_sites_matched": list(ctl_rw)},
+                                        "controls_as_read": {"other_sites_matched": rw_read},
+                                        "controls_aside": {"other_sites_matched": rw_aside},
+                                        "controls_effective": {"other_sites_matched": eff_rw},
+                                        "controls_delivered": rw_cd,
+                                        "delivered": dv_rw, "delivered_as_read": rw_loud,
+                                        "item_gate": lcl.item_gate_of(r_rw, rw_drawn)}
+            else:
+                dv_rw = lcl._delivered_of(r_rw, rw_drawn, cls_name, main_dose, compare=True, at_end=at_end)
+                rw_loud = {"other_sites_matched": _loud_of(dv_rw)}
+                ctl_rw, rw_aside = _controls_judged(dv_rw, ctl_rw)
+                draws_rw = lcl.separate_draws(dv_rw)
+                slim(dv_rw)
+                rw_classes[cls_name] = {"item_effects": it_effs, "floor": fl_rw, "controls": {"other_sites_matched": ctl_rw},
+                                        "controls_as_read": {"other_sites_matched": rw_read},
+                                        "controls_aside": {"other_sites_matched": rw_aside},
+                                        "controls_effective": {"other_sites_matched": draws_rw if draws_rw is not None else 1},
+                                        "delivered": dv_rw, "delivered_as_read": rw_loud,
+                                        "item_gate": lcl.item_gate_of(r_rw, rw_drawn)}
             rw_folded[cls_name] = extract_folded_class(r_rw, rw_drawn, cls_name, brief.metric)
-        reworded_eval = judge_reworded(brief, bars, rw_classes, rw_folded, **ftol)
+        reworded_eval = judge_reworded(
+            brief, bars, rw_classes, rw_folded, rule_preset=rule_preset,
+            loudness_ratio_min=loudness_ratio_min, **ftol,
+        )
 
         def both(r: Mapping[str, Any], metric: str, which: int) -> List[float]:
             got = [lcl._mean_metric_from_read(r, metric, main_dose, cls_name=c)[which] for c in ("small", "large")]
@@ -2006,13 +2233,14 @@ def judge_readings(
     fresh_judged = lcl.judge_claim(
         brief=brief, bars=bars, classes=classes_payload, batteries=bat_payload, cheaper_knobs=dict(cheaper_knobs),
         selection_mode=selection_mode, practice_count=int(practice_count), practice_best=practice_best,
-        void_reason=void_reason,
+        void_reason=void_reason, rule_preset=rule_preset, loudness_ratio_min=loudness_ratio_min,
     )
     folded_eval = judge_folded(brief, bars, fresh_judged, folded_by_class, **ftol)
     trial_judged = judge_trial(
         brief, bars, fresh_judged, folded_eval=folded_eval, reworded_eval=reworded_eval,
         base_checksum_unchanged=base_checksum_unchanged, base_after=base_after,
         unpacker_fallbacks=unpacker_fallbacks, void_reason=void_reason,
+        rule_preset=rule_preset, loudness_ratio_min=loudness_ratio_min,
     )
     inputs = {"classes": classes_payload, "folded": folded_by_class, "reworded_classes": rw_classes,
               "reworded_folded": rw_folded, "batteries": bat_payload}
@@ -2136,11 +2364,19 @@ def trial_sentence(
     sm = (fresh_judged.get("classes") or {}).get("small") or {}
     sm_fr, sm_hb = sm.get("frames") or {}, sm.get("house_bar") or {}
     sm_osm = (sm.get("controls") or {}).get("other_sites_matched") or {}
+    if sm_osm.get("rule_preset") == "trial-5":
+        sm_raw, sm_norm = sm_osm.get("raw") or {}, sm_osm.get("normalized") or {}
+        small_ctl_words = (
+            f"{sm_osm.get('at_least')} of {sm_osm.get('effective_controls')}/{sm_osm.get('count')} matched "
+            f"other-site control edits moved as much (raw p_fw {_fmt(sm_raw.get('p_fw'), 3)}, normalized p_fw "
+            f"{_fmt(sm_norm.get('p_fw'), 3)})"
+        )
+    else:
+        small_ctl_words = f"{sm_osm.get('at_least')} of {sm_osm.get('count')} matched other-site control edits moved as much"
     small_part = (
         f" Those figures are of the large batch class (rows {rows.get('large')}); in the small one (rows "
         f"{rows.get('small')}) it moved {brief.metric} by {_fmt(sm_fr.get('mean'))} (floor {_fmt(sm_hb.get('floor'))}, "
-        f"house bar {_fmt(sm_hb.get('bar'))}; {sm_osm.get('at_least')} of {sm_osm.get('count')} matched other-site "
-        "control edits moved as much)."
+        f"house bar {_fmt(sm_hb.get('bar'))}; {small_ctl_words})."
     )
     fl_all = (trial_judged.get("folded") or {}).get("classes") or {}
     fl, fl_s = fl_all.get("large") or {}, fl_all.get("small") or {}
@@ -2153,6 +2389,18 @@ def trial_sentence(
     rw_ig = rw_cls.get("item_gate") if isinstance(rw_cls.get("item_gate"), Mapping) else None
     rw_gate = (f"; {rw_ig.get('under_bar')} of its {rw_ig.get('items')} items that read under the kernel's item gate"
                if rw_ig and rw_ig.get("under_bar") else "")
+    if rw_ctl.get("rule_preset") == "trial-5":
+        rw_raw, rw_norm = rw_ctl.get("raw") or {}, rw_ctl.get("normalized") or {}
+        rw_ctl_words = (
+            f"{rw_ctl.get('at_least')} of {rw_ctl.get('effective_controls')}/{rw_ctl.get('count')} matched control "
+            f"edits moved as much, raw p_fw {_fmt(rw_raw.get('p_fw'), 3)}, normalized p_fw "
+            f"{_fmt(rw_norm.get('p_fw'), 3)}"
+        )
+    else:
+        rw_ctl_words = (
+            f"{rw_ctl.get('at_least')} of {rw_ctl.get('count')} matched control edits moved as much, "
+            f"p {_fmt(rw_ctl.get('p_fw'), 3)}"
+        )
     src = meta.get("source_claim")
     src_part = (f" It follows the claim reading of this edit at book line {src.get('seq')} ({src.get('verdict')})."
                 if isinstance(src, Mapping)
@@ -2191,8 +2439,7 @@ def trial_sentence(
         f"On reworded set {str(trial_cfg.get('reworded_id'))[:12]} ({trial_cfg.get('reworded_origin')}; read "
         f"{meta.get('reworded_use_index')} of at most {MAX_REWORDED_USES} times in this book{rw_gate}) it moved {brief.metric} by "
         f"{_fmt(rw_fr.get('mean'))} (half 0 {_fmt((rw_fr.get('half_0') or {}).get('mean'))}, half 1 "
-        f"{_fmt((rw_fr.get('half_1') or {}).get('mean'))}; {rw_ctl.get('at_least')} of {rw_ctl.get('count')} matched "
-        f"control edits moved as much, p {_fmt(rw_ctl.get('p_fw'), 3)}; folded {_fmt((rw_fl.get('frames') or {}).get('mean'))}; "
+        f"{_fmt((rw_fr.get('half_1') or {}).get('mean'))}; {rw_ctl_words}; folded {_fmt((rw_fl.get('frames') or {}).get('mean'))}; "
         f"small class {_fmt(rw_sm.get('mean'))})."
         f"{src_part}{knob_part}{frames_part} It was read once in that book, and the harness cannot see another book, "
         "a copy of that one, or that one cut back to an earlier line. "
@@ -2219,9 +2466,15 @@ def render_trial_sheet(
     head = {"of record": "TRIAL OF RECORD", "a dry run": "DRY RUN OF A TRIAL (not of record)",
             "a volunteer's re-run": "RE-RUN OF A TRIAL (a volunteer's; not of record)"}[kind]
     verdict = trial_judged["verdict"]
+    preset_s = str(trial_cfg.get("rule_preset") or TRIAL_RULE_PRESET)
+    rule_line = f"rule: {preset_s} (version {trial_cfg.get('v')})"
+    if preset_s == "trial-5":
+        lrm_s = float(trial_cfg.get("loudness_ratio_min", TRIAL5_LOUDNESS_MIN_RATIO))
+        rule_line += f" | loudness_ratio_min={lrm_s:g} | dual dominance (raw + normalized selectivity)"
     out: List[str] = [
         f"=== {head}: {trial_cfg['trial_name']} ===",
         f"verdict: {verdict}" + ("" if kind == "of record" else f" ({kind}: not a verdict of record)"),
+        rule_line,
     ]
     for why in meta.get("not_of_record") or ():
         out.append(f"  not of record: {why}")
@@ -2327,15 +2580,26 @@ def render_trial_sheet(
             fr = rc.get("frames") or {}
             ctl = (rc.get("controls") or {}).get("other_sites_matched") or {}
             hb = rc.get("house_bar") or {}
-            out.append(
-                f"  [{cls_name}] per-row mean {_fmt(fr.get('mean'))} | h0 {_fmt((fr.get('half_0') or {}).get('mean'))}, "
-                f"h1 {_fmt((fr.get('half_1') or {}).get('mean'))} | floor {_fmt(hb.get('floor'))}, bar {_fmt(hb.get('bar'))} | "
-                f"matched {ctl.get('at_least')}/{ctl.get('count')} (p {_fmt(ctl.get('p_fw'), 3)}"
-                + (f"; {ctl['not_comparable']} of them did not deliver as the edit did and are counted as moving as much"
-                   if ctl.get("not_comparable") else "")
-                + (f"; counted as {ctl['effective_count']} draws" if ctl.get("effective_count") not in (None, ctl.get("count")) else "")
-                + f") | ok={rc.get('ok')}"
-            )
+            if ctl.get("rule_preset") == "trial-5":
+                rw_raw, rw_norm = ctl.get("raw") or {}, ctl.get("normalized") or {}
+                excl_s = f"; excluded_quiet={ctl['excluded_quiet']}" if ctl.get("excluded_quiet") else ""
+                out.append(
+                    f"  [{cls_name}] per-row mean {_fmt(fr.get('mean'))} | h0 {_fmt((fr.get('half_0') or {}).get('mean'))}, "
+                    f"h1 {_fmt((fr.get('half_1') or {}).get('mean'))} | floor {_fmt(hb.get('floor'))}, bar {_fmt(hb.get('bar'))} | "
+                    f"matched effective_controls={ctl.get('effective_controls')}/{ctl.get('count')}{excl_s} "
+                    f"(raw p_fw {_fmt(rw_raw.get('p_fw'), 4)}, normalized p_fw {_fmt(rw_norm.get('p_fw'), 4)}, "
+                    f"p_fw {_fmt(ctl.get('p_fw'), 4)}) | ok={rc.get('ok')}"
+                )
+            else:
+                out.append(
+                    f"  [{cls_name}] per-row mean {_fmt(fr.get('mean'))} | h0 {_fmt((fr.get('half_0') or {}).get('mean'))}, "
+                    f"h1 {_fmt((fr.get('half_1') or {}).get('mean'))} | floor {_fmt(hb.get('floor'))}, bar {_fmt(hb.get('bar'))} | "
+                    f"matched {ctl.get('at_least')}/{ctl.get('count')} (p {_fmt(ctl.get('p_fw'), 3)}"
+                    + (f"; {ctl['not_comparable']} of them did not deliver as the edit did and are counted as moving as much"
+                       if ctl.get("not_comparable") else "")
+                    + (f"; counted as {ctl['effective_count']} draws" if ctl.get("effective_count") not in (None, ctl.get("count")) else "")
+                    + f") | ok={rc.get('ok')}"
+                )
             dv = rc.get("delivered")
             if isinstance(dv, Mapping):
                 out.append("  " + lcl.delivered_words(dv, ctl))
@@ -2772,7 +3036,8 @@ def run_trial_of_record(
             seed_u32 = int.from_bytes(seed_bytes[:4], "little") & 0x7FFFFFFF
             seed_file = out_path / "trial_seed.json"
             write_json_atomic(seed_file, {
-                "v": TRIAL_VERSION, "trial_name": trial_cfg["trial_name"], "trial_sha256": trial_sha,
+                "v": trial_cfg["v"], "rule_preset": trial_cfg["rule_preset"],
+                "trial_name": trial_cfg["trial_name"], "trial_sha256": trial_sha,
                 "book": bk.name, "registration_seq": int(reg_entry["seq"]), "seed_hex": seed_bytes.hex(),
                 "seed_sha256": seed_sha,
                 "note": "The seed of this trial's draw, written when it was drawn and before anything was read. "
@@ -2892,6 +3157,9 @@ def run_trial_of_record(
             meta = {
                 # what the claim gate's sheet and sentence read of a fresh reading
                 "reading_kind": "trial",
+                "rule_preset": trial_cfg["rule_preset"],
+                **({"loudness_ratio_min": float(trial_cfg.get("loudness_ratio_min", TRIAL5_LOUDNESS_MIN_RATIO))}
+                   if trial_cfg["rule_preset"] == "trial-5" else {}),
                 "date": _utc_now(),
                 "model_id": h.model_id,
                 "weights_id": h.weights_id,
@@ -2972,6 +3240,16 @@ def run_trial_of_record(
                 "note_type": note_type,
                 "trial_name": trial_cfg["trial_name"],
                 "trial_sha256": trial_sha,
+                "rule_preset": trial_cfg["rule_preset"],
+                "rule_version": trial_cfg["v"],
+                **(
+                    {
+                        "loudness_ratio_min": float(trial_cfg.get("loudness_ratio_min", TRIAL5_LOUDNESS_MIN_RATIO)),
+                        "effective_controls": trial_judged.get("effective_controls"),
+                        "control_p_fw": trial_judged.get("control_p_fw"),
+                    }
+                    if trial_cfg["rule_preset"] == "trial-5" else {}
+                ),
                 "of_record": of_record,
                 "not_of_record": not_of_record,
                 "rerun_of": str(rerun["of"]) if is_rerun else None,
@@ -3020,7 +3298,11 @@ def run_trial_of_record(
                         "reworded_id": reworded.id,
                         "origin": reworded_origin(reworded, brief),
                         "classes": {
-                            cls: {"ok": rc.get("ok"), "mean": (rc.get("frames") or {}).get("mean")}
+                            cls: {
+                                "ok": rc.get("ok"),
+                                "mean": (rc.get("frames") or {}).get("mean"),
+                                **({"controls": rc.get("controls")} if trial_cfg["rule_preset"] == "trial-5" else {}),
+                            }
                             for cls, rc in (reworded_eval.get("classes") or {}).items()
                         },
                     }
@@ -3040,7 +3322,17 @@ def run_trial_of_record(
             we.assert_base(h.lm, h.hooks_at_load)
 
             result = _plain({
-                "v": TRIAL_VERSION,
+                "v": trial_cfg["v"],
+                "rule_preset": trial_cfg["rule_preset"],
+                "rule_version": trial_cfg["v"],
+                **(
+                    {
+                        "loudness_ratio_min": float(trial_cfg.get("loudness_ratio_min", TRIAL5_LOUDNESS_MIN_RATIO)),
+                        "effective_controls": trial_judged.get("effective_controls"),
+                        "control_p_fw": trial_judged.get("control_p_fw"),
+                    }
+                    if trial_cfg["rule_preset"] == "trial-5" else {}
+                ),
                 "trial_name": trial_cfg["trial_name"],
                 "trial_sha256": trial_sha,
                 "of_record": of_record,
@@ -3080,6 +3372,8 @@ def run_trial_of_record(
                         "note_type": note_type,
                         "trial_name": trial_cfg["trial_name"],
                         "trial_sha256": trial_sha,
+                        "rule_preset": trial_cfg["rule_preset"],
+                        "rule_version": trial_cfg["v"],
                         "of_record": of_record,
                         "not_of_record": not_of_record,
                         "rerun_of": str(rerun["of"]) if is_rerun else None,

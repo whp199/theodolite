@@ -162,7 +162,7 @@ class CompareRequest(BaseModel):
     """Side-by-side audition request: one edit heard beside the unedited base and `controls_count` control edits."""
 
     op: Literal["silence", "scale", "silence_rows", "scale_rows"] = "silence"
-    linear: Literal["down_proj", "gate_proj", "up_proj"] = "down_proj"
+    linear: Literal["down_proj", "gate_proj", "up_proj", "q_proj", "k_proj", "v_proj", "o_proj"] = "down_proj"
     layer: int = Field(ge=0, le=59, description="0-based layer index (page layer minus 1).")
     neurons: List[int] = Field(min_length=1, max_length=64)
     factor: float = 0.0
@@ -196,17 +196,27 @@ def _recipe_from_request(req: CompareRequest) -> Dict[str, Any]:
         raise ValueError("Scale factor must be a finite number.")
     if len(set(req.neurons)) != len(req.neurons):
         raise ValueError("Neuron indices must be distinct.")
-    if req.op in ("silence", "scale") and req.linear != "down_proj":
-        raise ValueError('Column operations ("silence", "scale") apply to down_proj only.')
-    if req.op in ("silence_rows", "scale_rows") and req.linear not in ("gate_proj", "up_proj"):
-        raise ValueError('Row operations ("silence_rows", "scale_rows") apply to gate_proj or up_proj.')
+    if req.op in ("silence", "scale") and req.linear not in we.COL_WHICH:
+        raise ValueError(
+            'Column operations ("silence", "scale") apply to down_proj or o_proj; '
+            f'got "{req.linear}" (use "silence_rows" or "scale_rows" for {req.linear}).'
+        )
+    if req.op in ("silence_rows", "scale_rows") and req.linear not in we.ROW_WHICH:
+        raise ValueError(
+            'Row operations ("silence_rows", "scale_rows") apply to gate_proj, up_proj, q_proj, k_proj or v_proj; '
+            f'got "{req.linear}" (use "silence" or "scale" for {req.linear}).'
+        )
 
     L = int(req.layer)
     idxs = [int(i) for i in req.neurons]
     if req.op == "silence":
         term: Dict[str, Any] = {"layer": L, "silence": idxs}
+        if req.linear != "down_proj":
+            term["which"] = req.linear
     elif req.op == "scale":
         term = {"layer": L, "scale": idxs, "factor": float(req.factor)}
+        if req.linear != "down_proj":
+            term["which"] = req.linear
     elif req.op == "silence_rows":
         term = {"layer": L, "which": req.linear, "silence_rows": idxs}
     else:
@@ -679,6 +689,9 @@ def level_status() -> Dict[str, Any]:
         "model_id": model_id,
         "n_layers": n_layers,
         "d_ff": d_ff,
+        "supported_linears": list(we.WHICH),
+        "col_linears": list(we.COL_WHICH),
+        "row_linears": list(we.ROW_WHICH),
         "is_base": is_base,
         "active_vault_edits": active_vault,
         "live_book": {"path": str(lb.book_path()), "verify": live_verify},
@@ -734,6 +747,17 @@ def level_estimate(req: CompareRequest) -> Dict[str, Any]:
         item, w_plan, p_plan = _build_plans(req, rt.tokenizer)
         w_facts = we.recipe_facts(w_plan["edit"], Path("."))
         w_norm = lv.normalise(w_plan, n_layers=n_layers, tokenizer=rt.tokenizer, facts=w_facts, dtype=dtype)
+        # Validate target linear presence (e.g. v_proj on a shared-k/v full-attention layer) off-GPU before pricing
+        L = int(req.layer)
+        if 0 <= L < n_layers:
+            lname = we.linear_name(L, req.linear)
+            if we._linear_of(lm, lname) is None:
+                attn = getattr(lm.layers[L], "self_attn", None)
+                if req.linear == "v_proj" and attn is not None and getattr(attn, "use_alternative_attention", False):
+                    raise we.Refused(we._SAY_MISSING_ATTN_V.format(L=L, L1=L + 1))
+                if req.linear in ("k_proj", "v_proj") and attn is not None and getattr(attn, "is_kv_shared_layer", False):
+                    raise we.Refused(we._SAY_MISSING_ATTN_KV.format(L=L, L1=L + 1, which=req.linear))
+                raise we.Refused(f"Layer {L} (page layer {L + 1}) has no {lname}.")
         pieces = [(len(item.ids), len(item.prompt_ids))]
         w_est = lv.estimate(w_norm, pieces, n_layers=n_layers, facts=w_facts)
         p_est = None
@@ -803,6 +827,7 @@ async def level_compare(req: CompareRequest) -> Dict[str, Any]:
                 "id": edit.id,
                 "short": edit.short(),
                 "linears": edit.linears(),
+                "linear": req.linear,
                 "layer": int(req.layer),
                 "page_layer": int(req.layer) + 1,
                 "op": req.op,

@@ -165,17 +165,18 @@ S_ATTENTION = (f"Edits to attention linears ({W}) are refused until their facts 
 # decision 1 of the coordinating session takes low-rank terms off gate_proj and up_proj: this sentence as the spec's
 # "Found in the build" amends it (2.2's table said "down_proj, gate_proj or up_proj for a low-rank term"), and the
 # refusal that decision adds, in the words fixed there
-S_NOT_FFN = ("Only the feed-forward linears take edits in 1a: layers.<L>.mlp.down_proj for a column edit, and down_proj "
-             f"for a low-rank term. \"{W}\" is not one. The embedding, the norms and the layer scalars are not built.")
+S_NOT_FFN = ("Only the feed-forward and attention linears take edits here: layers.<L>.mlp.{down_proj,gate_proj,"
+             f'up_proj}} and layers.<L>.self_attn.{{q_proj,k_proj,v_proj,o_proj}}. "{W}" is not one. The embedding, '
+             "the norms and the layer scalars are not built.")
 
 
 def s_lowrank_which(layer: int, which: str) -> str:
-    return (f"A low-rank term on layers.{layer}.mlp.{which} is not built in 1a: on {which} it would be the added form of a "
-            "change to what neurons read, not the recomputed form asked of a row edit, and that waits for 1b. In 1a a "
-            "low-rank term names a down_proj.")
+    sub = "self_attn" if which in ("q_proj", "k_proj", "v_proj", "o_proj") else "mlp"
+    return (f"A low-rank term on layers.{layer}.{sub}.{which} is not built: on {which} it would be the added form of "
+            "a change to what units read, not the recomputed form asked of a row edit. A low-rank term names "
+            "down_proj or o_proj.")
 S_NO_COLUMN = "A term that names no neuron changes nothing."
 S_NOT_FINITE = f"An edit holds a number that is not finite ({W})."
-S_LOWRANK_FOLD = "A low-rank term has no folded form yet, so this edit cannot be read folded."
 # 4.7 step 3's sentence as the spec's "Found in the build" amends it, corrected from the card check of 16 November 2026
 # (verify_1a.json, sections 5 and 5a: a silencing and a scale by 2 read as their folded forms by bits, 48 of 48)
 S_EXACT = ("a silencing or a scale by a power of two is exact in arithmetic on the input side; on the card a silencing "
@@ -454,7 +455,8 @@ class Box:
         self.dtype = self.lm.norm.weight.dtype
 
     def mod(self, layer: int, which: str = "down_proj") -> Any:
-        return getattr(self.lm.layers[layer].mlp, which)
+        sub = self.lm.layers[layer].self_attn if which in ("q_proj", "k_proj", "v_proj", "o_proj") else self.lm.layers[layer].mlp
+        return getattr(sub, which)
 
     def build(self, *specs: Any, note: str = "") -> Any:
         return we.build(self.lm, list(specs), model_id=self.model_id, weights_id=None, note=note)
@@ -701,21 +703,20 @@ def check_gate(Fb: Box, Pb: Box) -> None:
     with part("2: the table's rows, in order"):
         check(gate(lambda: we.rows(3, "gate_proj", [1], row_vec)) is None, "a row edit on gate_proj is accepted in 1b")
         says(gate(lambda: we.rows(3, "down_proj", [1], row_vec)),
-             "A row edit changes what a neuron reads, so it names gate_proj or up_proj; layers.3.mlp.down_proj is not one.",
+             "A row edit changes what a unit reads, so it names gate_proj, up_proj, q_proj, k_proj or v_proj; layers.3.mlp.down_proj is not one.",
              "a row edit on down_proj is refused")
         check(recipe({"layer": 3, "remove_direction": [1]}) is not None, "a recipe term with \"remove_direction\" missing its direction file is refused")
-        got = gate(lambda: we.lowrank(3, A2, B2, which="self_attn.q_proj"))
-        says(got, S_ATTENTION, "an attention linear is refused as 1b's")
-        check(got is not None and "q_proj" in got, "the attention refusal names the linear")
+        says(gate(lambda: we.lowrank(3, A2, B2, which="self_attn.q_proj")), s_lowrank_which(3, "q_proj"),
+             "a low-rank term on q_proj is refused (row linear)")
         got = gate(lambda: we.lowrank(3, A2, B2, which="pre_feedforward_layernorm"))
-        says(got, S_NOT_FFN, "a name that is no feed-forward linear is refused")
+        says(got, S_NOT_FFN, "a name that is no feed-forward or attention linear is refused")
         says(gate(lambda: we.silence(NL, [1])), f"Layer {NL} does not exist: layers count from 0 to {NL - 1} here (page layers 1 to {NL}).",
              "a layer past the last is refused")
         says(gate(lambda: we.silence(-1, [1])), f"Layer -1 does not exist: layers count from 0 to {NL - 1} here (page layers 1 to {NL}).",
              "a layer below 0 is refused")
         # the spec names no public way to a column term on gate_proj but a recipe's "which"; that is the way taken here
         says(recipe({"layer": 3, "silence": [1], "which": "gate_proj"}),
-             "A column edit changes what a neuron writes, so it names a down_proj; layers.3.mlp.gate_proj is not one.",
+             "A column edit changes what a unit writes, so it names down_proj or o_proj; layers.3.mlp.gate_proj is not one.",
              "a column term on gate_proj is refused (through a recipe's \"which\")")
         says(gate(lambda: we.silence(3, [N])), f"Neuron {N} does not exist: layer 3 (page layer 4) has {N} (0 to {N - 1}).",
              "a neuron past the last is refused")
@@ -785,7 +786,7 @@ def check_gate(Fb: Box, Pb: Box) -> None:
             for k, v in kept.items():
                 setattr(we, k, v)
     with part("2: two rules broken, the earlier row's words"):
-        says(gate(lambda: we.rows(3, "self_attn.q_proj", [1], row_vec)), S_ATTENTION, "a row edit on an attention linear: the attention refusal's words")
+        check(gate(lambda: we.rows(3, "self_attn.q_proj", [1], row_vec)) is None, "a row edit on an attention linear (q_proj) is accepted")
         says(gate(lambda: we.silence(NL + 3, [5, 5])), f"Layer {NL + 3} does not exist: layers count from 0 to {NL - 1} here (page layers 1 to {NL}).",
              "a layer that does not exist and a neuron named twice: the layer's words")
         says(gate(lambda: we.scale(3, [N + 372], 100.0)), f"Neuron {N + 372} does not exist: layer 3 (page layer 4) has {N} (0 to {N - 1}).",
@@ -1279,7 +1280,7 @@ def check_rounding(Fb: Box, Pb: Box) -> None:
             check(torch.allclose(hp[1], hc[0], atol=1e-5) and not torch.allclose(hp[1], hp[0], atol=1e-3),
                   f"5b (F): a low-rank term at dose {dose:g} equals a copy with W + d B A written in, to 1e-5 ({float((hp[1] - hc[0]).abs().max()):.1e})")
         rep = find_key(e.report, "form")
-        check(rep == ["an output-side add; no folded form in 1a"], f"5b: a low-rank term's report says its form ({rep})")
+        check(rep == [we.FORM_LOWRANK] and "folded form" in rep[0], f"5b: a low-rank term's report says its folded form ({rep})")
         bound = find_key(e.report, "bound")
         want = float(np.linalg.norm(B)) * float(np.linalg.norm(A)) / float(Fb.mod(2).weight.float().norm())
         check(len(bound) == 1 and close(bound[0], want, 1e-4), f"5b: its rel_change is the bound ||B|| ||A|| / ||W|| ({bound} against {want:.5f})")
@@ -1314,7 +1315,7 @@ def check_rounding(Fb: Box, Pb: Box) -> None:
         x = we.exact_at(Pb.build(we.set_columns(2, cols, v_set)), 1.0, bf)
         check(x["output_add"] is True and x["folded_form"] is True and x["input_side"] == "exact", f"5c: a set uses the output-side add and has a folded form ({x})")
         x = we.exact_at(Pb.build(we.lowrank(2, vec(33, 2, N), vec(34, D, 2, size=0.5))), 1.0, bf)
-        check(x["output_add"] is True and x["folded_form"] is False and x["input_side"] == "none", f"5c: a low-rank term has no input side and no folded form ({x})")
+        check(x["output_add"] is True and x["folded_form"] is True and x["input_side"] == "none", f"5c: a low-rank term has no input side and has a folded form ({x})")
         col = gw.dense_cols(Fb.mod(3), torch.tensor([9]))[0].float().numpy()
         e20 = Fb.build(we.add_to_columns(3, [9], (20.0 * col)[None, :]))
         rel = find_key(e20.report, "max")
@@ -1338,8 +1339,9 @@ def check_rounding(Fb: Box, Pb: Box) -> None:
         f_sil, f_15 = we.edit_facts(sil_f), we.edit_facts(Fb.build(we.scale(2, cols, 1.5)))
         f_set, f_low = we.edit_facts(Fb.build(we.set_columns(2, cols, v_set))), we.edit_facts(Fb.build(we.lowrank(2, vec(33, 2, N), vec(34, D, 2, size=0.5))))
         check(not we.twin_wanted(f_sil, 1.0) and not we.twin_wanted(f_sil, -1.0) and not we.twin_wanted(f_sil, 0.5) and we.twin_wanted(f_sil, 0.3)
-              and we.twin_wanted(f_15, 1.0) and not we.twin_wanted(f_15, 2.0) and we.twin_wanted(f_set, 1.0) and not we.twin_wanted(f_low, 1.0),
-              "5c: twin_wanted: not for a factor of 0 or a power of two at the dose, yes for 1.5 and for a set, never for a low-rank term")
+              and we.twin_wanted(f_15, 1.0) and not we.twin_wanted(f_15, 2.0) and we.twin_wanted(f_set, 1.0)
+              and we.twin_wanted(f_low, 1.0) and not we.twin_wanted(f_low, 0.0),
+              "5c: twin_wanted: not for a factor of 0 or a power of two at the dose, yes for 1.5, a set, and a non-zero-dose low-rank term")
     for box in (Pb, Fb):
         with part(f"5d ({box.label}): null rows"):
             seen: Dict[str, torch.Tensor] = {}
@@ -1395,9 +1397,11 @@ def check_rounding(Fb: Box, Pb: Box) -> None:
         plain = "layers.2.mlp.down_proj is a plain linear whose forward reads no overlay: the folded form is the packed checkpoint's."
         e_p, e_f = Pb.build(we.scale(2, cols, 1.5)), Fb.build(we.scale(2, cols, 1.5))
         low_p = Pb.build(we.lowrank(2, vec(33, 2, N), vec(34, D, 2, size=0.5)))
+        low_f = Fb.build(we.lowrank(2, vec(33, 2, N), vec(34, D, 2, size=0.5)))
         check(we.can_fold(Pb.lm, e_p) is None, "5f: can_fold is None on P")
         says(we.can_fold(Fb.lm, e_f), plain, "5f: can_fold gives the plain-linear sentence on F")
-        says(we.can_fold(Pb.lm, low_p), S_LOWRANK_FOLD, "5f: can_fold gives the low-rank sentence for an edit with a low-rank term")
+        check(we.can_fold(Pb.lm, low_p) is None and we.can_fold(Fb.lm, low_f) is None,
+              "5f: can_fold is None for a low-rank edit on both packed P and plain F")
         check(we.can_fold(F5.lm, F5.build(we.scale(2, cols, 1.5))) is None, "5f: can_fold is None on a plain linear given the overlay forward")
 
         def fold(box: Box, e: Any) -> Callable[[], None]:
@@ -1407,7 +1411,8 @@ def check_rounding(Fb: Box, Pb: Box) -> None:
             return go
 
         says(words_of(fold(Fb, e_f), we.Refused), plain, "5f: folded raises the plain-linear sentence on F")
-        says(words_of(fold(Pb, low_p), we.Refused), S_LOWRANK_FOLD, "5f: folded raises the low-rank sentence")
+        check(words_of(fold(Pb, low_p), Exception) is None and words_of(fold(Fb, low_f), Exception) is None,
+              "5f: folded runs cleanly for a low-rank edit on both packed P and plain F")
         check(we.overlays_in_force(Pb.lm) == [] and we.hook_census(Pb.lm) == {} and we.hook_census(Fb.lm) == {}, "5f: and nothing is left on either model")
 
 
@@ -1675,7 +1680,7 @@ def check_items_plans(Fb: Box) -> None:
         low = {"terms": [{"layer": 3, "lowrank": {"A": "lr_a.npy", "B": "lr_b.npy"}}]}
         low_facts = we.recipe_facts(low, TMP)
         check(low_facts["has_lowrank"] is True and low_facts["lowest_layer"] == 3, f"8: recipe_facts of a low-rank recipe ({low_facts})")
-        says(refused({"edit": low, "folded": "always"}, facts=low_facts), S_LOWRANK_FOLD, "8: folded \"always\" with a low-rank term")
+        check(norm({"edit": low, "folded": "always"}, facts=low_facts)["folded"] == "always", "8: folded \"always\" is accepted for a low-rank term")
         got = refused({"kind": "sampled"})
         check(got is not None and not got.startswith("<") and "sampled" in got, f"8: a kind that is neither paired nor written is refused, naming it ({got!r})")
         check(refused({"controls": {"count": 200, "seed": 0}}) is not None and refused({"doses": [1.0, 1.0]}) is not None
@@ -3948,7 +3953,525 @@ def check_1b(Fb: Box, Pb: Box, hF: Any, hP: Any) -> None:
               f"15g: static_caps says in words that a low-rank term with no A, or an A that is one number, is not a pair ({said})")
 
 
-# --------------------------------------------------------------------------------------------- 16. the words
+# -------------------------------------------------------------- 16. attention projections & folded low-rank
+
+
+def check_attention_and_folded_lowrank(Fb: Box, Pb: Box, hF: Any, hP: Any) -> None:
+    item = lv.make_item(Fb.tok, QA[0][1], QA[0][2])
+    ids = list(item.ids)
+    P, _end, _y = span_of(item)
+    items_p = items_of(Pb, (0, 1))
+    paired_base = {"kind": "paired", "doses": [1.0], "controls": {"count": 2, "seed": 0},
+                   "rows": {"small": 8, "large": 16}, "bars": {"item_gate": GATE}}
+
+    with part("16a: attention gate, GQA geometry, missing v_proj, norm-cancellation guards, save/load"):
+        # linear names and stand-in GQA geometry (sliding layer 2 vs full-attention k_eq_v layer 5)
+        check(we.linear_name(2, "q_proj") == "layers.2.self_attn.q_proj"
+              and we.linear_name(2, "k_proj") == "layers.2.self_attn.k_proj"
+              and we.linear_name(2, "v_proj") == "layers.2.self_attn.v_proj"
+              and we.linear_name(2, "o_proj") == "layers.2.self_attn.o_proj",
+              "16a: linear_name formats self_attn projections cleanly")
+        check(tuple(we.linear_shape(Fb.mod(2, "q_proj"))) == (64, D)
+              and tuple(we.linear_shape(Fb.mod(2, "k_proj"))) == (32, D)
+              and tuple(we.linear_shape(Fb.mod(2, "v_proj"))) == (32, D)
+              and tuple(we.linear_shape(Fb.mod(2, "o_proj"))) == (D, 64),
+              "16a: sliding layer 2 GQA shapes (q:64x64, k:32x64, v:32x64, o:64x64)")
+        check(tuple(we.linear_shape(Fb.mod(5, "q_proj"))) == (128, D)
+              and tuple(we.linear_shape(Fb.mod(5, "k_proj"))) == (32, D)
+              and getattr(Fb.lm.layers[5].self_attn, "v_proj", None) is None
+              and tuple(we.linear_shape(Fb.mod(5, "o_proj"))) == (D, 128),
+              "16a: full-attention layer 5 GQA shapes (q:128x64, k:32x64, v:None k_eq_v, o:64x128)")
+
+        # GQA index range checks
+        check(words_of(lambda: Fb.build(we.silence_rows(2, "k_proj", [32])), we.Refused) is not None
+              and words_of(lambda: Fb.build(we.silence_rows(2, "q_proj", [64])), we.Refused) is not None
+              and words_of(lambda: Fb.build(we.silence(2, [64], which="o_proj")), we.Refused) is not None
+              and words_of(lambda: Fb.build(we.silence_rows(5, "k_proj", [32])), we.Refused) is not None
+              and words_of(lambda: Fb.build(we.silence_rows(5, "q_proj", [128])), we.Refused) is not None
+              and words_of(lambda: Fb.build(we.silence(5, [128], which="o_proj")), we.Refused) is not None,
+              "16a: out-of-range indices refused per GQA projection width on sliding and full-attention layers")
+        e_k31 = Fb.build(we.silence_rows(2, "k_proj", [31]))
+        e_q127 = Fb.build(we.silence_rows(5, "q_proj", [127]))
+        e_o127 = Fb.build(we.silence(5, [127], which="o_proj"))
+        check(e_k31.terms[0].linear == "layers.2.self_attn.k_proj"
+              and e_q127.terms[0].linear == "layers.5.self_attn.q_proj"
+              and e_o127.terms[0].linear == "layers.5.self_attn.o_proj"
+              and e_o127.terms[0].which == "o_proj",
+              "16a: valid top GQA indices accepted on sliding k_proj and full-attention q_proj/o_proj")
+
+        # Missing v_proj on full-attention attention_k_eq_v layer 5
+        got_v5 = words_of(lambda: Fb.build(we.silence_rows(5, "v_proj", [0])), we.Refused)
+        check(got_v5 is not None and "v_proj" in got_v5 and "k_proj" in got_v5,
+              f"16a: missing v_proj on full-attention k_eq_v layer 5 is refused clearly ({got_v5!r})")
+
+        # Op / linear mismatches refused
+        for bad_spec, desc in (
+            (we.silence(2, [0], which="q_proj"), "cols on q_proj"),
+            (we.scale(2, [0], 2.0, which="k_proj"), "cols on k_proj"),
+            (we.silence(2, [0], which="v_proj"), "cols on v_proj"),
+            (we.silence_rows(2, "o_proj", [0]), "rows on o_proj"),
+            (we.lowrank(2, vec(301, 2, D), vec(302, 64, 2), which="q_proj"), "lowrank on q_proj"),
+            (we.lowrank(2, vec(303, 2, D), vec(304, 32, 2), which="k_proj"), "lowrank on k_proj"),
+            (we.lowrank(2, vec(305, 2, D), vec(306, 32, 2), which="v_proj"), "lowrank on v_proj"),
+            (we.TermSpec("remove_direction", 2, "o_proj", (0,), direction=vec(307, D)), "remove_direction on o_proj"),
+        ):
+            got = words_of(lambda s=bad_spec: Fb.build(s), we.Refused)
+            check(got is not None and not got.startswith("<"), f"16a: {desc} is refused ({got!r})")
+
+        # Uniform positive scale & per-head norm-cancellation guards
+        for bad_spec, desc in (
+            (we.scale(2, list(range(64)), 2.0, which="o_proj"), "all cols of sliding o_proj"),
+            (we.scale(5, list(range(128)), 1.5, which="o_proj"), "all cols of global o_proj"),
+            (we.scale_rows(2, "q_proj", list(range(64)), 2.0), "all rows of sliding q_proj"),
+            (we.scale_rows(2, "k_proj", list(range(32)), 2.0), "all rows of sliding k_proj"),
+            (we.scale_rows(2, "v_proj", list(range(32)), 2.0), "all rows of sliding v_proj"),
+            (we.scale_rows(2, "q_proj", list(range(0, 16)), 2.0), "single head 0 of sliding q_proj (head_dim=16)"),
+            (we.scale_rows(2, "q_proj", list(range(16, 32)), 1.5), "single head 1 of sliding q_proj"),
+            (we.scale_rows(2, "k_proj", list(range(16, 32)), 0.5), "single head 1 of sliding k_proj"),
+            (we.scale_rows(2, "v_proj", list(range(0, 16)), 2.0), "single head 0 of sliding v_proj"),
+            (we.scale_rows(5, "q_proj", list(range(64, 96)), 1.5), "single head 2 of global q_proj (head_dim=32)"),
+            (we.scale_rows(5, "k_proj", list(range(0, 32)), 2.0), "single head 0 of global k_proj"),
+        ):
+            got = words_of(lambda s=bad_spec: Fb.build(s), we.Refused)
+            check(got is not None and "norm" in got.lower(),
+                  f"16a: uniform positive scale on {desc} is refused by norm guard ({got!r})")
+
+        # Allowed cases that are NOT undone by RMSNorm
+        for ok_spec, desc in (
+            (we.scale(2, list(range(0, 16)), 2.0, which="o_proj"), "single head of o_proj (no per-head post-norm)"),
+            (we.silence_rows(2, "q_proj", list(range(0, 16))), "silence whole head of q_proj (zero is not undone)"),
+            (we.scale_rows(2, "q_proj", list(range(0, 16)), -2.0), "negative scale on whole head of q_proj"),
+            (we.scale_rows(2, "k_proj", list(range(0, 16)), -0.5), "negative scale on whole head of k_proj"),
+            (we.scale_rows(2, "v_proj", list(range(0, 16)), -1.0), "sign flip on whole head of v_proj"),
+            (we.scale_rows(2, "q_proj", list(range(0, 16)), [1.5] * 8 + [2.0] * 8), "non-uniform positive scale on whole head of q_proj"),
+            (we.scale_rows(2, "q_proj", list(range(0, 15)), 2.0), "15 of 16 rows in head 0 of sliding q_proj"),
+            (we.scale_rows(2, "q_proj", list(range(8, 24)), 2.0), "8 rows of head 0 + 8 rows of head 1 on sliding q_proj"),
+            (we.scale_rows(5, "q_proj", list(range(0, 16)), 2.0), "16 of 32 rows in head 0 of global q_proj"),
+        ):
+            err = words_of(lambda s=ok_spec: Fb.build(s), Exception)
+            check(err is None, f"16a: allowed edit accepted: {desc} (err={err!r})")
+
+        # Save/load, gate_again, rebuilt_recipe, provenance round-trip; MLP recipes still omit "which"
+        e_o = Pb.build(we.silence(2, [3, 19], which="o_proj"), we.scale(2, [7], 1.5, which="o_proj"))
+        e_q = Pb.build(we.scale_rows(2, "q_proj", [1, 5], 0.5))
+        e_mlp = Pb.build(we.silence(2, [3, 19]))
+        r_o = we.rebuilt_recipe(e_o)
+        r_q = we.rebuilt_recipe(e_q)
+        r_mlp = we.rebuilt_recipe(e_mlp)
+        check(r_o is not None and all(t.get("which") == "o_proj" for t in r_o["terms"])
+              and r_q is not None and all(t.get("which") == "q_proj" for t in r_q["terms"])
+              and r_mlp is not None and all("which" not in t for t in r_mlp["terms"]),
+              f"16a: rebuilt_recipe preserves 'which' for o_proj/q_proj and omits it for down_proj ({r_o}, {r_mlp})")
+        rebuilt_o = Pb.build(*we.from_recipe(r_o, TMP))
+        rebuilt_q = Pb.build(*we.from_recipe(r_q, TMP))
+        check(rebuilt_o.id == e_o.id == own_edit_id(e_o) and rebuilt_q.id == e_q.id,
+              "16a: from_recipe(rebuilt_recipe(...)) reproduces identical edit_id for o_proj and q_proj")
+        saved_o = we.load(we.save(e_o), Pb.lm, model_id=Pb.model_id, weights_id=None)
+        saved_q = we.load(we.save(e_q), Pb.lm, model_id=Pb.model_id, weights_id=None)
+        check(saved_o.id == e_o.id and saved_q.id == e_q.id
+              and we.gate_again(Pb.lm, saved_o, model_id=Pb.model_id, weights_id=None).id == e_o.id,
+              "16a: save/load and gate_again round-trip o_proj and q_proj edits cleanly")
+        prov_o = we.edit_provenance(e_o)
+        prov_mlp = we.edit_provenance(e_mlp)
+        check(prov_o["rebuilt_recipe"] == r_o and prov_mlp["rebuilt_recipe"] == r_mlp,
+              "16a: edit_provenance carries rebuilt_recipe cleanly for attention and MLP edits")
+
+    with part("16b: attention per_row vs folded vs edited_copy, dose=0 bit-identity, decode steps"):
+        # Exact ops on packed P: per_row == folded BY BITS, dose=0 and untouched == base BY BITS
+        exact_attn_specs = [
+            ("L2 o_proj silence", we.silence(2, [2, 11, 45], which="o_proj")),
+            ("L2 o_proj scale 2", we.scale(2, [4, 20], 2.0, which="o_proj")),
+            ("L2 o_proj scale -0.5", we.scale(2, [1, 30], -0.5, which="o_proj")),
+            ("L5 o_proj silence", we.silence(5, [5, 70, 120], which="o_proj")),
+            ("L2 q_proj silence_rows", we.silence_rows(2, "q_proj", [3, 18, 50])),
+            ("L2 q_proj scale_rows 2", we.scale_rows(2, "q_proj", [2, 19], 2.0)),
+            ("L2 k_proj silence_rows", we.silence_rows(2, "k_proj", [1, 20])),
+            ("L2 k_proj scale_rows -0.5", we.scale_rows(2, "k_proj", [4, 17], -0.5)),
+            ("L2 v_proj silence_rows", we.silence_rows(2, "v_proj", [0, 15, 29])),
+            ("L2 v_proj scale_rows 2", we.scale_rows(2, "v_proj", [6, 22], 2.0)),
+            ("L5 q_proj silence_rows", we.silence_rows(5, "q_proj", [7, 65, 110])),
+            ("L5 k_proj scale_rows 2", we.scale_rows(5, "k_proj", [3, 28], 2.0)),
+        ]
+        bare_p12 = Pb.whole(ids, 12)
+        for label, sp in exact_attn_specs:
+            e = Pb.build(sp)
+            for rows in (12, 32):
+                bare = bare_p12 if rows == 12 else Pb.whole(ids, rows)
+                with we.per_row(Pb.lm, [None, we.Arm(e, 0.0), we.Arm(e, 1.0)] + [None] * (rows - 3)):
+                    hp = Pb.whole(ids, rows)
+                with we.folded(Pb.lm, e, 1.0):
+                    hf = Pb.whole(ids, rows)
+                check(torch.equal(hp[0], bare[0]) and torch.equal(hp[1], bare[1])
+                      and torch.equal(hp[2], hf[0]) and not torch.equal(hp[2], bare[0]),
+                      f"16b (P, {rows}r): {label}: per_row == folded by bits, untouched & dose-0 == base by bits")
+            check(words_of(lambda: we.assert_base(Pb.lm, hP.hooks_at_load), we.NotBase) is None,
+                  f"16b (P): assert_base clean after {label}")
+
+        # Non-exact ops on F5 (with overlay forward) vs edited_copy and on P vs folded
+        F_att = fresh_f()
+        for L_a, ws in ((2, ("q_proj", "k_proj", "v_proj", "o_proj")), (5, ("q_proj", "k_proj", "o_proj"))):
+            for w_a in ws:
+                gw.install_overlay_forward(F_att.mod(L_a, w_a))
+
+        v_o_set, v_o_add = vec(311, 3, D, size=0.1), vec(312, 3, D, size=0.1)
+        v_r_set, v_r_add = vec(313, 3, D, size=0.1), vec(314, 3, D, size=0.1)
+        tv_o_set, tv_o_add = torch.tensor(v_o_set).T, torch.tensor(v_o_add).T
+        tv_r_set, tv_r_add = torch.tensor(v_r_set), torch.tensor(v_r_add)
+
+        nonexact_cases = [
+            ("L2 o_proj scale 1.5", 2, "o_proj", we.scale(2, [3, 19, 44], 1.5, which="o_proj"),
+             lambda Wt, d: Wt.__setitem__((slice(None), [3, 19, 44]), Wt[:, [3, 19, 44]] * (1 + d * 0.5))),
+            ("L2 o_proj set", 2, "o_proj", we.set_columns(2, [3, 19, 44], v_o_set, which="o_proj"),
+             lambda Wt, d: Wt.__setitem__((slice(None), [3, 19, 44]), (1 - d) * Wt[:, [3, 19, 44]] + d * tv_o_set)),
+            ("L2 o_proj add", 2, "o_proj", we.add_to_columns(2, [3, 19, 44], v_o_add, which="o_proj"),
+             lambda Wt, d: Wt.__setitem__((slice(None), [3, 19, 44]), Wt[:, [3, 19, 44]] + d * tv_o_add)),
+            ("L2 q_proj scale_rows 1.5", 2, "q_proj", we.scale_rows(2, "q_proj", [2, 18, 51], 1.5),
+             lambda Wt, d: Wt.__setitem__(([2, 18, 51], slice(None)), Wt[[2, 18, 51], :] * (1 + d * 0.5))),
+            ("L2 q_proj set_rows", 2, "q_proj", we.set_rows(2, "q_proj", [2, 18, 51], v_r_set),
+             lambda Wt, d: Wt.__setitem__(([2, 18, 51], slice(None)), (1 - d) * Wt[[2, 18, 51], :] + d * tv_r_set)),
+            ("L2 k_proj add_to_rows", 2, "k_proj", we.add_to_rows(2, "k_proj", [1, 14, 27], v_r_add),
+             lambda Wt, d: Wt.__setitem__(([1, 14, 27], slice(None)), Wt[[1, 14, 27], :] + d * tv_r_add)),
+            ("L2 v_proj scale_rows 1.5", 2, "v_proj", we.scale_rows(2, "v_proj", [0, 12, 25], 1.5),
+             lambda Wt, d: Wt.__setitem__(([0, 12, 25], slice(None)), Wt[[0, 12, 25], :] * (1 + d * 0.5))),
+            ("L5 q_proj add_to_rows", 5, "q_proj", we.add_to_rows(5, "q_proj", [4, 65, 115], v_r_add),
+             lambda Wt, d: Wt.__setitem__(([4, 65, 115], slice(None)), Wt[[4, 65, 115], :] + d * tv_r_add)),
+        ]
+        for label, L_a, w_a, sp, change in nonexact_cases:
+            ef = F_att.build(sp)
+            for dose in (1.0, 0.5, -0.5):
+                with we.per_row(F_att.lm, [None, we.Arm(ef, dose)] + [None] * 6):
+                    hp = F_att.whole(ids, 8)
+                with we.folded(F_att.lm, ef, dose):
+                    hf = F_att.whole(ids, 8)
+                hc = edited_copy(Fb, [(L_a, w_a, lambda Wt, d=dose, ch=change: ch(Wt, d))]).whole(ids, 8)
+                check(torch.allclose(hp[1], hf[0], atol=1e-5) and torch.allclose(hp[1], hc[0], atol=1e-5)
+                      and torch.allclose(hf[0], hc[0], atol=1e-5) and not torch.allclose(hp[1], hp[0], atol=1e-4),
+                      f"16b (F): {label} at dose {dose:g} matches folded & edited_copy to 1e-5 "
+                      f"(max {float((hp[1] - hf[0]).abs().max()):.1e}, {float((hp[1] - hc[0]).abs().max()):.1e})")
+            ep = Pb.build(sp)
+            for rows in (12, 32):
+                with we.per_row(Pb.lm, [None, we.Arm(ep, 1.0)] + [None] * (rows - 2)):
+                    hp = Pb.whole(ids, rows)
+                with we.folded(Pb.lm, ep, 1.0):
+                    hf = Pb.whole(ids, rows)
+                lf, lp = tables(Pb, hf[0], P), tables(Pb, hp[1], P)
+                between = float((lf.exp() * (lf - lp)).sum(-1).mean())
+                check(between < 1e-4 and not torch.equal(hp[1], hp[0]),
+                      f"16b (P, {rows}r): {label}: mean KL between folded and per_row is {between:.2e} (< 1e-4)")
+
+        # Decode steps on P with attention edits
+        prompt = list(item.prompt_ids)
+        bare_w = Pb.write(prompt, 8, 8, [])
+        eq_w = Pb.build(we.silence_rows(2, "q_proj", list(range(0, 24))))
+        ek_w = Pb.build(we.silence_rows(2, "k_proj", list(range(0, 16))))
+        ev_w = Pb.build(we.silence_rows(2, "v_proj", list(range(0, 16))))
+        eo_w = Pb.build(we.silence(2, list(range(0, 32)), which="o_proj"))
+        with we.per_row(Pb.lm, [None, we.Arm(eq_w, 0.0), we.Arm(eq_w, 1.0), we.Arm(ek_w, 1.0),
+                                we.Arm(ev_w, 1.0), we.Arm(eo_w, 1.0), None, None]):
+            hooked_w = Pb.write(prompt, 8, 8, [])
+        check(all(hooked_w[r] == bare_w[r] for r in (0, 1, 6, 7))
+              and all(hooked_w[r] != bare_w[r] for r in (2, 3, 4, 5))
+              and words_of(lambda: we.assert_base(Pb.lm, hP.hooks_at_load), we.NotBase) is None,
+              "16b (P): decode steps with q/k/v/o edits preserve untouched & dose-0 rows by bits, move edited rows, and clean up")
+
+    with part("16c: attention controls, diagnostics, stack, end-to-end lv.read, and level_routes"):
+        # Controls: other_sites, same_site, other_sites_matched (independent & spread)
+        e_o = Pb.build(we.silence(2, [3, 19], which="o_proj"))
+        e_q = Pb.build(we.scale_rows(2, "q_proj", [2, 18], 0.5))
+        e_qo = Pb.build(we.silence(2, [3, 19], which="o_proj"), we.scale_rows(2, "q_proj", [3, 19], 0.5))
+        e_kv = Pb.build(we.silence_rows(2, "k_proj", [1, 14]), we.scale_rows(2, "v_proj", [1, 14], 0.5))
+        ctls_o = we.control_edits(e_o, Pb.lm, 5, 3)
+        ctls_q = we.control_edits(e_q, Pb.lm, 5, 3)
+        check(len(ctls_o) == 3 and all(c.terms[0].linear == "layers.2.self_attn.o_proj"
+                                       and not (set(c.terms[0].idx.tolist()) & {3, 19}) for c in ctls_o)
+              and len(ctls_q) == 3 and all(c.terms[0].linear == "layers.2.self_attn.q_proj"
+                                           and not (set(c.terms[0].idx.tolist()) & {2, 18}) for c in ctls_q),
+              "16c: other_sites controls build disjoint attention edits on the same linear")
+        same_o = we.same_site_controls(e_o, Pb.lm, 5, 3)
+        same_q = we.same_site_controls(e_q, Pb.lm, 5, 3)
+        check(len(same_o) == 3 and all(c.terms[0].idx.tolist() == [3, 19] and c.terms[0].which == "o_proj" for c in same_o)
+              and len(same_q) == 3 and all(c.terms[0].idx.tolist() == [2, 18] and c.terms[0].which == "q_proj" for c in same_q),
+              "16c: same_site_controls build matched-norm attention edits on the edit's own indices")
+        # o_proj stream norms use post_attention_layernorm
+        o_norms = we.col_stream_norms(Pb.lm, 2, "o_proj")
+        w_pa = we._w_post_attn(Pb.lm, 2)
+        w_o0 = gw.dense_cols(Pb.mod(2, "o_proj"), torch.tensor([0]))[0].float().cpu().numpy().astype(np.float64)
+        want_o0 = float(np.sqrt(((w_o0 * w_pa) ** 2).sum()))
+        check(o_norms.shape == (64,) and close(o_norms[0], want_o0, 1e-5),
+              f"16c: col_stream_norms(lm, 2, 'o_proj') uses post_attention_layernorm ({o_norms[0]:.5g} vs {want_o0:.5g})")
+        # Matched spread controls share (layer, attn_qo) and (layer, attn_kv) subspaces
+        sc_qo = lv._score_sites(hP, e_qo, [items_p["orange"]], "paired")
+        made_qo, cov_qo = we.matched_control_edits(e_qo, Pb.lm, sc_qo, 0, 4, tolerance=50.0, spread=True)
+        sc_kv = lv._score_sites(hP, e_kv, [items_p["orange"]], "paired")
+        made_kv, cov_kv = we.matched_control_edits(e_kv, Pb.lm, sc_kv, 0, 4, tolerance=50.0, spread=True)
+        check(made_qo is not None and cov_qo["sufficient"] and cov_qo["disjoint_sets"] == 4
+              and made_kv is not None and cov_kv["sufficient"] and cov_kv["disjoint_sets"] == 4,
+              f"16c: matched spread controls succeed for coupled q/o ({cov_qo['disjoint_sets']}) and k/v ({cov_kv['disjoint_sets']})")
+
+        # edit_diagnostics, implant_shape, stack
+        diag_o = we.edit_diagnostics(Pb.lm, e_o)
+        diag_q = we.edit_diagnostics(Pb.lm, e_q)
+        imp_o5 = we.implant_shape(Pb.build(we.silence(5, [3, 19], which="o_proj")), Pb.lm, Pb.W_U)
+        imp_q = we.implant_shape(e_q, Pb.lm, Pb.W_U)
+        stk_o = we.stack(Pb.lm, [e_o, Pb.build(we.scale(2, [19, 25], 2.0, which="o_proj"))],
+                         model_id=Pb.model_id, weights_id=None)
+        check(diag_o["terms"][0]["linear"] == "layers.2.self_attn.o_proj" and "write_ceilings" in diag_o["terms"][0]
+              and diag_q["terms"][0]["linear"] == "layers.2.self_attn.q_proj"
+              and imp_o5["checked"] is True and imp_o5["examined"] == 2
+              and imp_q["examined"] == 0 and any("q_proj" in s for s in imp_q["not_examined"])
+              and stk_o.terms[0].which == "o_proj" and stk_o.terms[0].idx.tolist() == [3, 19, 25],
+              "16c: edit_diagnostics, implant_shape, and stack work cleanly on attention edits")
+
+        # End-to-end lv.read with folded="always" across all 4 attention projections and all 3 control families
+        attn_readings = [
+            ("o_proj matched", {"terms": [{"layer": 2, "which": "o_proj", "silence": [3, 19]}]},
+             {"family": "other_sites_matched", "count": 2, "seed": 0, "tolerance": 50.0}),
+            ("q_proj matched", {"terms": [{"layer": 2, "which": "q_proj", "silence_rows": [2, 18]}]},
+             {"family": "other_sites_matched", "count": 2, "seed": 0, "tolerance": 50.0}),
+            ("k_proj other_sites", {"terms": [{"layer": 2, "which": "k_proj", "scale_rows": [1, 14], "factor": 0.5}]},
+             {"family": "other_sites", "count": 2, "seed": 0}),
+            ("v_proj same_site", {"terms": [{"layer": 2, "which": "v_proj", "silence_rows": [0, 15]}]},
+             {"family": "same_site", "count": 2, "seed": 0}),
+        ]
+        for rname, rec, ctl in attn_readings:
+            res = lv.read(hP, {**paired_base, "name": f"16c {rname}", "edit": rec, "controls": ctl, "folded": "always"},
+                          items_p)
+            printed(res)
+            it0 = res["items"][0]
+            f_sm = it0["classes"]["small"]["folded"]
+            f_lg = it0["classes"]["large"]["folded"]
+            check(res["status"] == "ok" and res["base_after"] is True
+                  and f_sm["taken"] is True and f_lg["taken"] is True
+                  and (f_sm["between_kl_mean"] or 0.0) < 1e-4 and (f_lg["between_kl_mean"] or 0.0) < 1e-4,
+                  f"16c (P): lv.read({rname}, folded='always') ok with folded twin verified ({res['status']}: {res['why']})")
+
+        # FastAPI /api/level/* routes for attention linears
+        import asyncio
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        from backend import level_routes
+
+        prev_bk = os.environ.get(BOOK_VAR)
+        prev_state, prev_lock = level_routes._get_state, level_routes._gpu_lock
+        rt_book = TMP / "routes16_book.jsonl"
+        os.environ[BOOK_VAR] = str(rt_book)
+        try:
+            rt_s, vault_s = asi.stand_in()
+            app = FastAPI()
+            app.include_router(level_routes.router)
+            level_routes.bind(lambda: (rt_s, vault_s), asyncio.Lock())
+            client = TestClient(app, base_url="http://127.0.0.1:8765")
+
+            st_r = client.get("/api/level/status")
+            st_d = st_r.json()
+            check(st_r.status_code == 200
+                  and st_d.get("supported_linears") == list(we.WHICH)
+                  and st_d.get("col_linears") == list(we.COL_WHICH)
+                  and st_d.get("row_linears") == list(we.ROW_WHICH),
+                  f"16c routes: /api/level/status exposes supported/col/row linears ({st_d.get('supported_linears')})")
+
+            base_req = {
+                "op": "silence", "linear": "o_proj", "layer": 2, "neurons": [1, 5], "factor": 0.0, "dose": 1.0,
+                "question": "Describe the color orange.", "answer": " Orange is warm.",
+                "controls_family": "other_sites", "controls_count": 2, "controls_seed": 0,
+                "max_new": 6, "include_paired": True,
+            }
+            for op_r, lin_r, lay_r, fac_r in (
+                ("silence", "o_proj", 2, 0.0), ("scale", "o_proj", 2, 0.5),
+                ("silence_rows", "q_proj", 2, 0.0), ("scale_rows", "k_proj", 2, 0.5),
+                ("silence_rows", "v_proj", 2, 0.0), ("silence", "o_proj", 5, 0.0),
+                ("silence_rows", "q_proj", 5, 0.0), ("scale_rows", "k_proj", 5, 2.0),
+            ):
+                er = client.post("/api/level/estimate", json={**base_req, "op": op_r, "linear": lin_r, "layer": lay_r, "factor": fac_r})
+                check(er.status_code == 200 and er.json()["total_forwards"] > 0,
+                      f"16c routes: /estimate accepts {op_r} on L{lay_r} {lin_r} (code={er.status_code})")
+
+            for bad_over, desc in (
+                ({"op": "silence", "linear": "q_proj"}, "col op on q_proj"),
+                ({"op": "scale", "linear": "v_proj", "factor": 0.5}, "col op on v_proj"),
+                ({"op": "silence_rows", "linear": "o_proj"}, "row op on o_proj"),
+                ({"op": "scale_rows", "linear": "down_proj", "factor": 0.5}, "row op on down_proj"),
+                ({"op": "silence_rows", "linear": "v_proj", "layer": 5}, "missing v_proj on layer 5"),
+            ):
+                er = client.post("/api/level/estimate", json={**base_req, **bad_over})
+                check(er.status_code == 400, f"16c routes: /estimate rejects {desc} with 400 (got {er.status_code})")
+
+            cmp_o = client.post("/api/level/compare", json={
+                **base_req, "op": "silence", "linear": "o_proj", "controls_family": "other_sites_matched",
+                "match_tolerance": 50.0,
+            })
+            cmp_q = client.post("/api/level/compare", json={
+                **base_req, "op": "scale_rows", "linear": "q_proj", "factor": 0.5,
+                "controls_family": "same_site", "include_paired": False,
+            })
+            check(cmp_o.status_code == 200 and cmp_o.json()["status"] == "ok" and cmp_o.json()["base_after"] is True
+                  and cmp_o.json()["edit"]["linear"] == "o_proj" and cmp_o.json()["paired"] is not None
+                  and cmp_q.status_code == 200 and cmp_q.json()["status"] == "ok" and cmp_q.json()["base_after"] is True
+                  and cmp_q.json()["edit"]["linear"] == "q_proj",
+                  f"16c routes: /compare runs o_proj (matched+paired) and q_proj (same_site) cleanly "
+                  f"({cmp_o.status_code}, {cmp_q.status_code})")
+            we.assert_base(lv.language_model(rt_s.hf_model))
+        finally:
+            if prev_bk is None:
+                os.environ.pop(BOOK_VAR, None)
+            else:
+                os.environ[BOOK_VAR] = prev_bk
+            level_routes._get_state, level_routes._gpu_lock = prev_state, prev_lock
+            level_routes._handle_cache.clear()
+
+    with part("16d: folded low-rank down_proj and o_proj overlays (plain F, overlay F5, packed P)"):
+        A_dn, B_dn = vec(321, 3, N, size=0.4), vec(322, D, 3, size=0.4)
+        A_o2, B_o2 = vec(323, 2, 64, size=0.4), vec(324, D, 2, size=0.4)
+        A_o5, B_o5 = vec(325, 2, 128, size=0.3), vec(326, D, 2, size=0.3)
+
+        lr_cases = [
+            ("L2 down_proj lowrank", 2, "down_proj", A_dn, B_dn),
+            ("L2 o_proj lowrank", 2, "o_proj", A_o2, B_o2),
+            ("L5 o_proj lowrank", 5, "o_proj", A_o5, B_o5),
+        ]
+        bare_f = Fb.whole(ids, 8)
+        bare_p12 = Pb.whole(ids, 12)
+        for label, L_lr, w_lr, A_arr, B_arr in lr_cases:
+            sp = we.lowrank(L_lr, A_arr, B_arr, which=w_lr)
+            ef = Fb.build(sp)
+            ep = Pb.build(sp)
+            check(we.can_fold(Fb.lm, ef) is None and we.can_fold(Pb.lm, ep) is None
+                  and we.exact_at(ep, 1.0, Pb.dtype)["folded_form"] is True
+                  and we.twin_wanted(we.edit_facts(ep), 1.0) is True and we.twin_wanted(we.edit_facts(ep), 0.0) is False,
+                  f"16d: {label}: can_fold=None on F & P, folded_form=True, twin_wanted matches dose")
+
+            # dose=0 is bit-exact base on BOTH per_row and folded, on plain F and packed P
+            with we.per_row(Fb.lm, [None, we.Arm(ef, 0.0)] + [None] * 6):
+                hp0_f = Fb.whole(ids, 8)
+            with we.folded(Fb.lm, ef, 0.0):
+                hf0_f = Fb.whole(ids, 8)
+            with we.per_row(Pb.lm, [None, we.Arm(ep, 0.0)] + [None] * 10):
+                hp0_p = Pb.whole(ids, 12)
+            with we.folded(Pb.lm, ep, 0.0):
+                hf0_p = Pb.whole(ids, 12)
+            check(torch.equal(hp0_f[1], bare_f[0]) and torch.equal(hf0_f[0], bare_f[0])
+                  and torch.equal(hp0_p[1], bare_p12[0]) and torch.equal(hf0_p[0], bare_p12[0]),
+                  f"16d: {label} at dose=0: per_row and folded equal unhooked base by bits on F and P")
+
+            # Plain F (no install_overlay_forward!): per_row == folded == edited_copy to 1e-5
+            for dose in (1.0, 0.5, -0.5):
+                with we.per_row(Fb.lm, [None, we.Arm(ef, dose)] + [None] * 6):
+                    hp = Fb.whole(ids, 8)
+                with we.folded(Fb.lm, ef, dose):
+                    hf = Fb.whole(ids, 8)
+                hc = edited_copy(
+                    Fb, [(L_lr, w_lr, lambda Wt, d=dose, a=A_arr, b=B_arr: Wt.add_(d * torch.tensor(b) @ torch.tensor(a)))]
+                ).whole(ids, 8)
+                check(torch.allclose(hp[1], hf[0], atol=1e-5) and torch.allclose(hp[1], hc[0], atol=1e-5)
+                      and torch.allclose(hf[0], hc[0], atol=1e-5) and not torch.allclose(hp[1], hp[0], atol=1e-3),
+                      f"16d (F plain): {label} at dose {dose:g}: per_row == folded == edited_copy to 1e-5 "
+                      f"({float((hp[1] - hf[0]).abs().max()):.1e}, {float((hp[1] - hc[0]).abs().max()):.1e})")
+
+            # Packed P (12 & 32 rows): per_row vs folded mean KL < 1e-4
+            for rows in (12, 32):
+                with we.per_row(Pb.lm, [None, we.Arm(ep, 1.0)] + [None] * (rows - 2)):
+                    hp = Pb.whole(ids, rows)
+                with we.folded(Pb.lm, ep, 1.0):
+                    hf = Pb.whole(ids, rows)
+                lf, lp = tables(Pb, hf[0], P), tables(Pb, hp[1], P)
+                between = float((lf.exp() * (lf - lp)).sum(-1).mean())
+                check(between < 1e-4 and not torch.equal(hp[1], hp[0]),
+                      f"16d (P, {rows}r): {label}: folded vs per_row mean KL = {between:.2e} (< 1e-4)")
+
+        # Inside folded(): overlays_in_force reports entry, assert_base raises NotBase, zero hooks;
+        # after normal exit AND after exception: full cleanup, forward restored, base bit-identical
+        ef_dn = Fb.build(we.lowrank(2, A_dn, B_dn))
+        ep_o2 = Pb.build(we.lowrank(2, A_o2, B_o2, which="o_proj"))
+        for lab, box, e_chk, h_chk in (("F down_proj", Fb, ef_dn, hF), ("P o_proj", Pb, ep_o2, hP)):
+            t_lin = e_chk.terms[0].linear
+            mod = box.lm.get_submodule(t_lin)
+            had_fwd_before = "forward" in mod.__dict__
+            fwd_before = mod.__dict__.get("forward")
+            cs_before = we.base_checksum(box.lm)
+            with we.folded(box.lm, e_chk, 1.0):
+                ov_in = we.overlays_in_force(box.lm)
+                hc_in = we.hook_census(box.lm)
+                not_base_in = words_of(lambda: we.assert_base(box.lm, h_chk.hooks_at_load), we.NotBase)
+            check(ov_in == [(t_lin, 1)] and hc_in == {} and not_base_in is not None,
+                  f"16d ({lab}): inside folded() overlays_in_force={ov_in}, hook_census={{}}, assert_base raises NotBase")
+            try:
+                with we.folded(box.lm, e_chk, 1.0):
+                    raise RuntimeError("boom inside folded lowrank")
+            except RuntimeError:
+                pass
+            check(we.overlays_in_force(box.lm) == [] and we.hook_census(box.lm) == {}
+                  and words_of(lambda: we.assert_base(box.lm, h_chk.hooks_at_load), we.NotBase) is None
+                  and "_memit_lowrank_overlays" not in mod.__dict__
+                  and ("forward" in mod.__dict__) == had_fwd_before
+                  and mod.__dict__.get("forward") is fwd_before
+                  and we.base_checksum(box.lm) == cs_before,
+                  f"16d ({lab}): after normal and exceptional exit from folded(), overlays/forward/base are restored cleanly")
+            after_h = box.whole(ids, 8 if box is Fb else 12)
+            check(torch.equal(after_h, bare_f if box is Fb else bare_p12),
+                  f"16d ({lab}): next unhooked forward matches base by bits")
+
+        # Combined cols + lowrank on the SAME linear (down_proj and o_proj)
+        F_comb = fresh_f()
+        gw.install_overlay_forward(F_comb.mod(2, "down_proj"))
+        gw.install_overlay_forward(F_comb.mod(2, "o_proj"))
+        for label, w_c, A_c, B_c, cols_c in (
+            ("L2 down_proj cols+lowrank", "down_proj", A_dn, B_dn, [3, 40]),
+            ("L2 o_proj cols+lowrank", "o_proj", A_o2, B_o2, [4, 21]),
+        ):
+            sp_cols = we.scale(2, cols_c, 1.5, which=w_c)
+            sp_lr = we.lowrank(2, A_c, B_c, which=w_c)
+            e_plain_comb = Fb.build(sp_cols, sp_lr)
+            check(we.can_fold(Fb.lm, e_plain_comb) is not None,
+                  f"16d: {label}: plain linear without overlay forward still refuses folding combined cols+lowrank")
+            ef_c = F_comb.build(sp_cols, sp_lr)
+            ep_c = Pb.build(sp_cols, sp_lr)
+            check(we.can_fold(F_comb.lm, ef_c) is None and we.can_fold(Pb.lm, ep_c) is None,
+                  f"16d: {label}: can_fold is None on overlay-patched F and packed P")
+            with we.per_row(F_comb.lm, [None, we.Arm(ef_c, 0.5)] + [None] * 6):
+                hp = F_comb.whole(ids, 8)
+            with we.folded(F_comb.lm, ef_c, 0.5):
+                hf = F_comb.whole(ids, 8)
+
+            def _apply_comb(Wt: torch.Tensor, cc_idx=cols_c, a=A_c, b=B_c) -> None:
+                Wt[:, cc_idx] = Wt[:, cc_idx] * 1.25
+                Wt.add_(0.5 * torch.tensor(b) @ torch.tensor(a))
+
+            hc = edited_copy(Fb, [(2, w_c, _apply_comb)]).whole(ids, 8)
+            check(torch.allclose(hp[1], hf[0], atol=1e-5) and torch.allclose(hp[1], hc[0], atol=1e-5),
+                  f"16d (F): {label} at dose 0.5 matches folded and edited_copy to 1e-5")
+            with we.per_row(Pb.lm, [None, we.Arm(ep_c, 1.0)] + [None] * 10):
+                hp_p = Pb.whole(ids, 12)
+            with we.folded(Pb.lm, ep_c, 1.0):
+                hf_p = Pb.whole(ids, 12)
+            lf, lp = tables(Pb, hf_p[0], P), tables(Pb, hp_p[1], P)
+            between = float((lf.exp() * (lf - lp)).sum(-1).mean())
+            check(between < 1e-4 and words_of(lambda: we.assert_base(Pb.lm, hP.hooks_at_load), we.NotBase) is None,
+                  f"16d (P): {label}: folded vs per_row mean KL = {between:.2e} (< 1e-4) and assert_base clean")
+
+        # End-to-end lv.read with folded lowrank (both "auto" and "always") on down_proj and o_proj
+        lr_dir = TMP / "lr16"
+        lr_dir.mkdir(parents=True, exist_ok=True)
+        np.save(lr_dir / "a_dn.npy", A_dn)
+        np.save(lr_dir / "b_dn.npy", B_dn)
+        np.save(lr_dir / "a_o2.npy", A_o2)
+        np.save(lr_dir / "b_o2.npy", B_o2)
+        for rname, rec, fold_mode in (
+            ("down_proj lowrank auto", {"terms": [{"layer": 2, "lowrank": {"A": "a_dn.npy", "B": "b_dn.npy"}}]}, "auto"),
+            ("o_proj lowrank always", {"terms": [{"layer": 2, "which": "o_proj", "lowrank": {"A": "a_o2.npy", "B": "b_o2.npy"}}]}, "always"),
+        ):
+            r_lr = lv.read(hP, {**paired_base, "name": f"16d {rname}", "edit": rec, "folded": fold_mode},
+                           items_p, base_dir=lr_dir)
+            printed(r_lr)
+            it0 = r_lr["items"][0]
+            f_sm, f_lg = it0["classes"]["small"]["folded"], it0["classes"]["large"]["folded"]
+            check(r_lr["status"] == "ok" and r_lr["base_after"] is True
+                  and f_sm["taken"] is True and f_lg["taken"] is True
+                  and (f_sm["between_kl_mean"] or 0.0) < 1e-4 and (f_lg["between_kl_mean"] or 0.0) < 1e-4,
+                  f"16d (P): lv.read({rname}, folded={fold_mode!r}) ok with folded twin verified "
+                  f"(small={f_sm['between_kl_mean']}, large={f_lg['between_kl_mean']})")
+
+
+# --------------------------------------------------------------------------------------------- 17. the words
 
 KEPT_OUT = ("proof", "held", "seal", "erratum", "sighting", "plate", "station", "field book", "chance edit")  # spec, section 1
 # each word, and what is made of it: its plural and its other endings ("proofs", "sealed", "stations", "errata",
@@ -4006,7 +4529,8 @@ def main() -> int:
     run_section(13, "the estimate", all_three, check_estimate)
     run_section(14, "the command line", ("level_book", "scripts/levelling.py"), check_cli)
     run_section(15, "slice 1b and bugfixes", all_three, check_1b, Fb, Pb, hF, hP)
-    run_section(16, "the words", (), check_words)
+    run_section(16, "attention projections and folded low-rank", all_three, check_attention_and_folded_lowrank, Fb, Pb, hF, hP)
+    run_section(17, "the words", (), check_words)
     took = time.perf_counter() - t0
     print("\nby section (checks that hold, checks that fail):")
     for title, good, bad in TALLY:

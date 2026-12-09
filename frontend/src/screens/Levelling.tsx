@@ -110,10 +110,10 @@ const PIPELINE_STAGES: PipelineStage[] = [
   {
     num: "1",
     title: "Content-Addressed Recipe",
-    tag: "down_proj · gate_proj · up_proj",
+    tag: "MLP + attn · folded low-rank",
     summary:
-      "Specify column silences, row scales, direction removals, or stacked low-rank terms as an explicit tensor recipe without mutating the base checkpoint.",
-    guarantee: "Hashed by exact payload bytes; base weights are asserted unchanged after every run.",
+      "Specify column ops on down_proj or o_proj, row ops on gate_proj, up_proj, q_proj, k_proj, or v_proj, or stacked low-rank recipes (with folded overlays on down_proj and o_proj) without mutating the base checkpoint.",
+    guarantee: "Hashed by exact payload bytes; base weights are asserted unchanged on every MLP and attention linear after every run.",
   },
   {
     num: "2",
@@ -133,11 +133,11 @@ const PIPELINE_STAGES: PipelineStage[] = [
   },
   {
     num: "4",
-    title: "Owner Trial & GGUF LoRA Export",
-    tag: "preregistered · llama.cpp ready",
+    title: "Owner Trial (trial-5) & GGUF LoRA Export",
+    tag: "trial-5 adopted · llama.cpp ready",
     summary:
-      "Register a one-shot owner trial on fresh reworded frames, pack volunteer re-run kits, and compile verified edits into llama.cpp GGUF LoRA adapters.",
-    guarantee: "Every exported adapter ships with a verified manifest naming its target base and trial standing.",
+      "Register a one-shot owner trial under the active trial-5 rule (0.5× metric-span loudness floor plus dual raw and loudness-normalized selectivity dominance; legacy trial-3 remains selectable, un-adopted trial-4 stays refused), pack volunteer re-run kits, and compile verified edits into llama.cpp GGUF LoRA adapters.",
+    guarantee: "Every exported adapter ships with a verified manifest naming its target base and trial-5 or trial-3 standing.",
   },
 ];
 
@@ -150,17 +150,20 @@ interface ComparisonRow {
 const COMPARISON_ROWS: ComparisonRow[] = [
   {
     dimension: "What changes",
-    levelling: "MLP weight columns or rows (down_proj, gate_proj, up_proj) or stacked low-rank recipes, applied transiently per forward.",
+    levelling:
+      "MLP and attention projection columns or rows (down_proj, gate_proj, up_proj, q_proj, k_proj, v_proj, o_proj) or stacked low-rank recipes (including folded low-rank on down_proj and o_proj), applied transiently per forward.",
     activationPush: "Runtime residual-stream vector addition or neuron scaling injected into hidden states during generation.",
   },
   {
     dimension: "Control & noise discipline",
-    levelling: "Runs untouched base, edit, 1–19 matched/random control edits, and null rows in the same batched forward across two batch sizes.",
+    levelling:
+      "Runs untouched base, edit, 1–19 matched/random control edits, and null rows in the same batched forward across two batch sizes; trial-5 requires dominance on both raw effect and loudness-normalized selectivity.",
     activationPush: "Single steered pass; no matched control edits or same-forward floating-point noise floor.",
   },
   {
     dimension: "Auditability & claims",
-    levelling: "SHA-256 content-addressed edit IDs, hash-chained JSONL Level Book, kept-back frame splits, retention batteries, and Claim Gate verdicts.",
+    levelling:
+      "SHA-256 content-addressed edit IDs, hash-chained JSONL Level Book, kept-back frame splits, retention batteries, and Claim Gate / trial-5 verdicts.",
     activationPush: "Interactive hypothesis probing inside one session; useful for discovery before moving to Levelling.",
   },
   {
@@ -523,8 +526,12 @@ export const Levelling: React.FC<{ route: Route }> = ({ route }) => {
               </span>
               <span aria-hidden="true">nlike</span>
               <span className="visually-hidden">Unlike</span> transient activation nudges, Levelling tests explicit weight
-              recipes directly in MLP projections, measures them in the same batched forward as the untouched base and
-              matched control edits, and clears every edit before returning.
+              recipes directly in MLP and attention projections (<span className="mono">down_proj</span>,{" "}
+              <span className="mono">gate_proj</span>, <span className="mono">up_proj</span>,{" "}
+              <span className="mono">q_proj</span>, <span className="mono">k_proj</span>,{" "}
+              <span className="mono">v_proj</span>, <span className="mono">o_proj</span>), measures them in the same
+              batched forward as the untouched base and matched control edits under the active{" "}
+              <span className="mono">trial-5</span> rule, and clears every edit before returning.
             </p>
           </div>
           <div className="lvl-hero-actions">

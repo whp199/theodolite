@@ -22,8 +22,7 @@
 </p>
 
 <p align="center">
-  <sub>Volunteer census: 25 of 60 layers completed (layers 31–55), layers 56–60 open under Kit 8.
-  <a href="https://github.com/whp199/theodolite/issues/1">Census board</a> · <a href="VOLUNTEERS.md">Take a layer</a></sub>
+  <sub>Census status: <b>30/30 upper Push layers (L30–L59) complete</b> (<a href="https://github.com/whp199/theodolite/issues/1">Issue #1</a>) · <b>10/30 lower Natural-Firing layers (L0–L29) complete, L17 running</b> (<a href="https://github.com/whp199/theodolite/issues/13">Issue #13</a> · <a href="VOLUNTEERS_LOWER.md">Take a lower layer</a>)</sub>
 </p>
 
 ---
@@ -39,7 +38,7 @@
 
 ## Levelling — Weight-Space Editing
 
-**Levelling (`#/levelling`)** is Theodolite’s core weight-space workbench. Instead of transiently nudging activations, it applies content-addressed recipes to MLP weight matrices (`down_proj`, `gate_proj`, `up_proj`), evaluates the edited model in the **same batched forward** as the untouched base, null rows, and matched control edits, logs every run into a SHA-256 hash-chained **Level Book**, and leaves the base weights untouched. Verified edits export directly to **llama.cpp GGUF LoRA adapters**.
+**Levelling (`#/levelling`)** is Theodolite’s core weight-space workbench. Instead of transiently nudging activations, it applies content-addressed recipes across MLP and attention weight matrices (`down_proj`, `gate_proj`, `up_proj`, `q_proj`, `k_proj`, `v_proj`, `o_proj`, including folded low-rank overlays on `down_proj` and `o_proj`), evaluates the edited model in the **same batched forward** as the untouched base, null rows, and matched control edits, logs every run into a SHA-256 hash-chained **Level Book** (with the adopted `trial-5` rule for trials of record), and leaves the base weights untouched. Verified edits export directly to **llama.cpp GGUF LoRA adapters**.
 
 **Prefer guided help?** You do not need to know layer numbers or neuron indices. Open the built-in **LLM Scientist** directly inside `#/levelling` (or at `#/atlas/scientist`) — powered by Claude Code, Codex, Gemini / Antigravity, or local OpenAI-compatible servers — and let it search candidate neurons, quote GPU cost, run non-destructive Levelling comparisons, and explain Level Book results for you.
 
@@ -129,13 +128,13 @@
 llama-server -m gemma-4-31B-it-QAT-Q4_0.gguf --control-vector-scaled gemma4-31b-caring.gguf:1
 ```
 
-*Full census status, layer-by-layer results, and steering recipe verification notes: [docs/ATLAS.md](docs/ATLAS.md) · [VOLUNTEERS.md](VOLUNTEERS.md).*
+*Full census status, layer-by-layer results, and steering recipe verification notes: [docs/ATLAS.md](docs/ATLAS.md) · [VOLUNTEERS.md](VOLUNTEERS.md) · [VOLUNTEERS_LOWER.md](VOLUNTEERS_LOWER.md).*
 
 ---
 
 ## The Instrument & Vault
 
-Follow a single token rising through all 60 layers in **The Instrument (`#/instrument`)**, inspect per-layer attention vs. memory splits in **Layer Leaf**, dissect two-poled neurons in **Neuron Folio**, chart concepts in 3-word **Landmarks**, apply quiet-masked stream **Nudges**, and query/edit neurons in **The Vault (`#/vault`)**.
+Follow a single token rising through all 60 layers in **The Instrument (`#/instrument`)** — including exact, lens-free **Direct Logit Attribution** (`POST /api/instrument/dla` and Scientist `direct_logit_attribution`, bypassing base-fitted J++) — inspect per-layer attention vs. memory splits in **Layer Leaf**, dissect two-poled neurons in **Neuron Folio**, chart concepts in 3-word **Landmarks**, apply quiet-masked stream **Nudges**, and query/edit neurons in **The Vault (`#/vault`)**.
 
 <p align="center">
   <img src="docs/readme/instrument.png" width="100%"
@@ -232,9 +231,9 @@ This is research software — treat any single sighting as a lead, not a proof:
 | [docs/SETUP.md](docs/SETUP.md) | Full installation, CPU/GGUF paths, Scientist backends, rented GPUs, and repository map |
 | [docs/TRUST.md](docs/TRUST.md) | Instrument audit table, label gate, cautions, foundations, and AI provenance |
 | [docs/FINDINGS.md](docs/FINDINGS.md) | Summary of the first study (full report in [experiments/REPORT.md](experiments/REPORT.md)) |
-| [VOLUNTEERS.md](VOLUNTEERS.md) | How to run a census layer on your own GPU (24 GB+) |
+| [VOLUNTEERS.md](VOLUNTEERS.md) · [VOLUNTEERS_LOWER.md](VOLUNTEERS_LOWER.md) | How to run an upper Push layer (`L30–L59`) or lower Natural-Firing layer (`L0–L29`) on a 24 GB+ GPU |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Tensor contracts, GGUF export, and backend specifications |
-| [ROADMAP.md](ROADMAP.md) · [COMPUTE.md](COMPUTE.md) · [REFERENCES.md](REFERENCES.md) | Open research questions, job costs, and bibliography |
+| [ROADMAP.md](ROADMAP.md) · [docs/ROADMAP_ARCHIVE.md](docs/ROADMAP_ARCHIVE.md) · [COMPUTE.md](COMPUTE.md) · [REFERENCES.md](REFERENCES.md) | Active priorities, historical archive, job costs, and bibliography |
 
 ---
 

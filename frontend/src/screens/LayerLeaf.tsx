@@ -1174,6 +1174,22 @@ const Split: React.FC<{ c: Ctx }> = ({ c }) => {
         Every layer adds two things to the stream: what it gathers from the words before, and what it recalls from its own memory.
         {leaned}
       </Rubric>
+      <p style={{ margin: 0, fontSize: 15.5, color: MUTED }}>
+        Want an exact, lens-free reading of how layer {no}’s attention and feed-forward writes push one next word over another
+        (without base-fitted J++)?{" "}
+        <a
+          href={href.instrument()}
+          onClick={() => {
+            try {
+              sessionStorage.setItem("theodolite.scrollDla", "1");
+            } catch {
+              // ignore
+            }
+          }}
+        >
+          Open Direct Logit Attribution (lens-free) on the Instrument →
+        </a>
+      </p>
       <Apparatus title="the split" label="Apparatus for gathering and remembering">
         <dl className="dl tight num">
           <dt>split</dt>

@@ -195,6 +195,17 @@ def cmd_register(a: argparse.Namespace) -> int:
         book_p = _book(a)
         if not a.reworded:
             raise lt.TrialRefused("A trial reads a reworded set: give --reworded FILE (see the reworded command).")
+        rule_preset = str(a.rule)
+        if rule_preset in lcl.RULES_NOT_ADOPTED:
+            said = lcl.RULES_NOT_ADOPTED[rule_preset]
+            raise lt.TrialRefused(
+                f"{said[0].upper()}{said[1:]}: rule {rule_preset!r} cannot be registered. "
+                f"Use an adopted rule: {', '.join(sorted(lt.ADOPTED_RULES))}."
+            )
+        if rule_preset not in lt.ADOPTED_RULES:
+            raise lt.TrialRefused(
+                f"Unknown trial rule {rule_preset!r}: use one of {', '.join(sorted(lt.ADOPTED_RULES))}."
+            )
     except _refusals() as exc:
         print(f"Refused: {exc}", file=sys.stderr)
         return 2
@@ -239,15 +250,21 @@ def cmd_register(a: argparse.Namespace) -> int:
             rows={"small": int(a.rows_small), "large": int(a.rows_large)},
             match_tolerance=float(a.match_tolerance),
             saved_edit_dir=saved_dir,
+            rule_preset=rule_preset,
         )
-        print(json.dumps(
-            {"prereg_dir": reg["prereg_dir"], "trial_sha256": reg["trial_sha256"], "files": reg["files"],
-             "edit_provenance": reg["trial"]["edit_provenance"], "reworded": reg["trial"]["reworded_origin"],
-             "bars_calibration": reg["trial"]["bars_calibration"], "separate_draws": reg["trial"]["sizing"]},
-            indent=2,
-        ))
+        out_reg = {
+            "prereg_dir": reg["prereg_dir"], "trial_sha256": reg["trial_sha256"],
+            "rule_preset": reg["trial"]["rule_preset"], "rule_version": reg["trial"]["v"],
+            "files": reg["files"],
+            "edit_provenance": reg["trial"]["edit_provenance"], "reworded": reg["trial"]["reworded_origin"],
+            "bars_calibration": reg["trial"]["bars_calibration"], "separate_draws": reg["trial"]["sizing"],
+        }
+        if "loudness_ratio_min" in reg["trial"]:
+            out_reg["loudness_ratio_min"] = reg["trial"]["loudness_ratio_min"]
+        print(json.dumps(out_reg, indent=2))
         for w in reg.get("warnings") or ():
             print(f"WARNING: {w}", file=sys.stderr)
+        print(f"RULE: {reg['trial']['rule_preset']} (version {reg['trial']['v']})", file=sys.stderr)
         print(f"NOTICE: {reg['rule_stands']}", file=sys.stderr)
         if reg["trial"]["edit_provenance"] == "carried":
             print("note: this edit carries arrays. The folder holds their hashes only: keep the saved edit, give it "
@@ -255,10 +272,14 @@ def cmd_register(a: argparse.Namespace) -> int:
         if reg.get("warnings"):
             print("next: by that look this trial would not be read of record. Register another design, or read this "
                   "one with --dry-run (it spends a fresh reading of the brief all the same).", file=sys.stderr)
-        else:
+        elif reg["trial"]["rule_preset"] == "trial-3":
             print("next: commit the folder as it stands, then run it from a clean checkout (a trial of record), or "
                   "read it now with --dry-run. By the notice above a read of record is not expected to pass as the "
                   "rule stands; in the book it is read in, either is the edit's one trial.", file=sys.stderr)
+        else:
+            print("next: commit the folder as it stands, then run it from a clean checkout (a trial of record), or "
+                  "read it now with --dry-run; in the book it is read in, either is the edit's one trial.",
+                  file=sys.stderr)
         return 0
     except _refusals() as exc:
         print(f"Refused: {exc}", file=sys.stderr)
@@ -277,6 +298,8 @@ def cmd_verify(a: argparse.Namespace) -> int:
             "prereg_dir": v["prereg_dir"],
             "trial_sha256": v["trial_sha256"],
             "trial_name": v["trial"]["trial_name"],
+            "rule_preset": v["trial"].get("rule_preset"),
+            "rule_version": v["trial"].get("v"),
             "edit_id": v["trial"]["edit_id"],
             "edit_provenance": v["trial"]["edit_provenance"],
             "files": v["files"],
@@ -294,13 +317,16 @@ def cmd_run(a: argparse.Namespace) -> int:
 
     try:
         book_p = _book(a)
-        lt.verify_registration(Path(a.prereg))
+        v = lt.verify_registration(Path(a.prereg))
     except _refusals() as exc:
         print(f"Refused before load: {exc}", file=sys.stderr)
         return 2
 
+    preset = str(v["trial"].get("rule_preset") or lt.TRIAL_RULE_PRESET)
+    rule_v = v["trial"].get("v")
+    print(f"RULE: {preset} (version {rule_v})", file=sys.stderr)
     if not a.dry_run:
-        print(f"NOTICE: {lt.RULE_STANDS_SAY}.", file=sys.stderr)
+        print(f"NOTICE: {lt.rule_stands_say(preset)}.", file=sys.stderr)
     h, rc, _lock = _open_handle(bool(a.stand_in), int(a.port), packed_stand_in=bool(a.packed_stand_in))
     if rc != 0 or h is None:
         return rc
@@ -313,6 +339,8 @@ def cmd_run(a: argparse.Namespace) -> int:
             book_path=book_p,
             dry_run=bool(a.dry_run),
         )
+        print(f"VERDICT: {res['verdict']} (rule {res.get('rule_preset', preset)} v{res.get('rule_version', rule_v)})",
+              file=sys.stderr)
         print(res["sheet"])
         return 0 if res["verdict"] != "void" else 1
     except lt.TrialRefused as exc:
@@ -341,6 +369,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     rg.add_argument("--bars", required=True, help="the bar set a calibration reading wrote (JSON path)")
     rg.add_argument("--edit", required=True, help="edit recipe JSON path or saved edit folder")
     rg.add_argument("--name", required=True, help="trial name")
+    rg.add_argument("--rule", default="trial-5",
+                    help="adopted trial rule preset: trial-5 (default) or trial-3 (legacy strict)")
     rg.add_argument("--reworded", default=None, help="the reworded set (JSON path); a trial has one")
     rg.add_argument("--out", required=True, help="registration folder path (must not exist or be empty)")
     rg.add_argument("--book", default=None, help="the book the bars were calibrated in and the trial will be read in")

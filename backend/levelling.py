@@ -143,8 +143,8 @@ The written reading is greedy, taken at one row count, and is not a two-row-coun
 an arm at dose 0 must write the base row's pieces with its log-probabilities, exactly, or it is void. Its
 log-probabilities are the writer's own, from the model's dtype logits, not the fp32 measure.
 
-A low-rank term (on a down_proj only in 1a: the gate of `weight_edits` refuses the other two) has no folded form, so
-no twin is taken for it and a rank is all it gets.
+A low-rank term (on `down_proj` or `o_proj`) folds through `_memit_lowrank_overlays`, so `folded: "auto"` and
+`folded: "always"` take a folded twin for it alongside column and row edits.
 
 On the float32 stand-in (scripts/atlas_stand_in.py) the same code runs in float32 at one thread; its linears are
 plain, so no folded twin is taken there, and its items read about -6.4 nats a piece, so a stand-in plan gives its own
@@ -266,7 +266,6 @@ WHY_NO_TWIN = {"never": "the plan says folded: never",
                "exact": ("a silencing or a scale by a power of two is exact in arithmetic on the input side; on the "
                          "card a silencing and a scale by 2 read as their folded forms by bits, 48 comparisons of 48 "
                          "(16 November 2026)"),
-               "lowrank": "the edit holds a low-rank term, which has no folded form in 1a",
                "per_row_only": "this session runs the per-row form only"}
 _PAIRED_KEYS = ("name", "kind", "edit", "items", "doses", "main_dose", "controls", "null_e", "rows", "readouts",
                 "rank_by", "folded", "lower", "bars")
@@ -918,8 +917,7 @@ def _bars(reading: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 def _fact_refusals(plan: Mapping[str, Any], facts: Mapping[str, Any], n_layers: int) -> None:
-    """The refusals of a plan that need to know the edit: a layer the model lacks, a one-row capture below its bar, a
-    folded reading of an edit with no folded form."""
+    """The refusals of a plan that need to know the edit: a layer the model lacks or a one-row capture below its bar."""
     for layer in facts.get("layers", []):
         if not 0 <= int(layer) < n_layers:
             raise Refused(f"Layer {int(layer)} does not exist: layers count from 0 to {n_layers - 1} here (page "
@@ -934,8 +932,6 @@ def _fact_refusals(plan: Mapping[str, Any], facts: Mapping[str, Any], n_layers: 
                       f"35 times the floor in 7 of 8 readings. It is taken from layer {m} (page layer {m + 1}) up, as "
                       "a cheaper reading that is not the same-shape one. This edit starts at layer "
                       f"{low} (page layer {low + 1}).")
-    if plan["folded"] == "always" and facts.get("has_lowrank"):
-        raise Refused("A low-rank term has no folded form yet, so this edit cannot be read folded.")
 
 
 def _is_extended_written(plan: Mapping[str, Any]) -> bool:
@@ -1448,16 +1444,17 @@ def _score_sites(
     *,
     plant: Optional[Any] = None,
 ) -> Dict[str, np.ndarray]:
-    """1-row base pre-pass over `chosen` to score every neuron of each touched column or row linear:
-    for `down_proj` (`cols`), `rms_act * down_stream_norms`; for `gate_proj`/`up_proj` (`rows`), `rms_out`.
+    """1-row base pre-pass over `chosen` to score every unit of each touched column or row linear:
+    for `down_proj` / `o_proj` (`cols`), `rms_act * col_stream_norms`; for row linears (`gate_proj`, `up_proj`,
+    `q_proj`, `k_proj`, `v_proj`), `rms_out`.
 
     The activations are taken over the positions that predict the answer's pieces (a written reading: the prompt's).
     A read-out "at the end" is taken one position later, which this pass does not look at: what each site then
     delivered there is recorded as read (`_delivered_hook`), and no site is matched on it.
 
-    Under `plant` the scores are the planted model's: a neuron's activation as its layer makes it (taken before the
+    Under `plant` the scores are the planted model's: a unit's activation as its layer makes it (taken before the
     plant's own hook scales it) times the length of its column as the plant leaves it
-    (`weight_edits.down_stream_norms_under`)."""
+    (`weight_edits.col_stream_norms_under`)."""
     terms = [t for t in edit.terms if t.kind in ("cols", "rows")]
     if not terms:
         return {}
@@ -1503,8 +1500,8 @@ def _score_sites(
         n_pos = max(counts.get(t.linear, 0), 1)
         rms = np.sqrt(sums[t.linear] / float(n_pos))
         if t.kind == "cols":
-            norms = (we.down_stream_norms(h.lm, t.layer) if plant is None
-                     else we.down_stream_norms_under(h.lm, t.layer, plant))
+            norms = (we.col_stream_norms(h.lm, t.layer, which=t.which) if plant is None
+                     else we.col_stream_norms_under(h.lm, t.layer, plant, which=t.which))
             out[t.linear] = rms * norms
         else:
             out[t.linear] = rms
@@ -2529,8 +2526,6 @@ class _Reading:
                 twin_why = WHY_NO_TWIN["never"]
             elif plan["folded"] == "always":
                 twin, cannot = True, we.can_fold(h.lm, edit)
-            elif facts.get("has_lowrank"):
-                twin_why = WHY_NO_TWIN["lowrank"]
             elif not we.twin_wanted(facts, plan["main_dose"]):
                 twin_why = WHY_NO_TWIN["exact"]
             else:
@@ -2870,7 +2865,10 @@ def _edit_words(ed: Optional[Mapping[str, Any]]) -> str:
             which = str(e.get("linear") or "").split(".")[-1] or "row linear"
             unit = f"{n} row{'' if n == 1 else 's'} of {which} at {where}"
         else:
-            unit = f"{n} column{'' if n == 1 else 's'} of {where}"
+            which = str(e.get("linear") or "").split(".")[-1]
+            unit = (f"{n} column{'' if n == 1 else 's'} of {which} at {where}"
+                    if which and which != "down_proj"
+                    else f"{n} column{'' if n == 1 else 's'} of {where}")
         parts.append(f"{unit} {done}" if done == "silenced" else f"{unit}: {done}")
     report = ed.get("terms")
     if isinstance(report, Mapping) and isinstance(report.get("direction_removal"), list):

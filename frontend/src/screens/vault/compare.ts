@@ -9,8 +9,38 @@
  */
 
 export type CompareOp = "silence" | "scale" | "silence_rows" | "scale_rows";
-export type CompareLinear = "down_proj" | "gate_proj" | "up_proj";
+export type CompareLinear =
+  | "down_proj"
+  | "o_proj"
+  | "gate_proj"
+  | "up_proj"
+  | "q_proj"
+  | "k_proj"
+  | "v_proj";
 export type ControlsFamily = "other_sites" | "other_sites_matched" | "same_site";
+
+export const COLUMN_LINEARS: CompareLinear[] = ["down_proj", "o_proj"];
+export const ROW_LINEARS: CompareLinear[] = ["gate_proj", "up_proj", "q_proj", "k_proj", "v_proj"];
+export const ALL_LINEARS: CompareLinear[] = [...COLUMN_LINEARS, ...ROW_LINEARS];
+
+export function isColumnLinear(lin: CompareLinear): boolean {
+  return COLUMN_LINEARS.includes(lin);
+}
+
+export function isRowLinear(lin: CompareLinear): boolean {
+  return ROW_LINEARS.includes(lin);
+}
+
+export function isAttentionLinear(lin: CompareLinear): boolean {
+  return lin === "q_proj" || lin === "k_proj" || lin === "v_proj" || lin === "o_proj";
+}
+
+/** Auto-select matching column or row operation when the user switches target projection. */
+export function opForLinear(lin: CompareLinear, currentOp: CompareOp): CompareOp {
+  const isScale = currentOp === "scale" || currentOp === "scale_rows";
+  if (isColumnLinear(lin)) return isScale ? "scale" : "silence";
+  return isScale ? "scale_rows" : "silence_rows";
+}
 
 export interface CompareFormState {
   op: CompareOp;
@@ -125,6 +155,7 @@ export interface CompareReply {
   edit: {
     id: string;
     short: string;
+    linear?: CompareLinear;
     linears: string[];
     layer: number;
     page_layer: number;
@@ -200,6 +231,9 @@ export interface LevelStatusReply {
   d_ff: number | null;
   is_base: boolean | null;
   active_vault_edits: number;
+  supported_linears?: CompareLinear[];
+  col_linears?: CompareLinear[];
+  row_linears?: CompareLinear[];
   live_book: {
     path: string;
     verify: { ok: boolean; entries: number; head: string; first_bad: number | null; why: string | null } | null;
@@ -420,10 +454,12 @@ export function buildComparePayload(form: CompareFormState, maxLayer = 60, maxNe
   if (!parsed.ok) throw new Error(parsed.error);
   const isRow = form.op === "silence_rows" || form.op === "scale_rows";
   const linear: CompareLinear = isRow
-    ? form.linear === "gate_proj" || form.linear === "up_proj"
+    ? isRowLinear(form.linear)
       ? form.linear
       : "gate_proj"
-    : "down_proj";
+    : isColumnLinear(form.linear)
+      ? form.linear
+      : "down_proj";
   const factor = form.op === "scale" || form.op === "scale_rows" ? parseFloatStrict(form.factor)! : 0;
   const ans = form.answer.trim();
   const sys = form.system.trim();
@@ -457,18 +493,21 @@ export function buildComparePayload(form: CompareFormState, maxLayer = 60, maxNe
 
 export function formatPlainEdit(form: CompareFormState): string {
   const parsed = parseNeuronList(form.neurons);
+  const attn = isAttentionLinear(form.linear);
+  const unitSing = attn ? "channel" : "neuron";
+  const unitPlur = attn ? "channels" : "neurons";
   const countTxt = parsed.ok
     ? parsed.neurons.length === 1
-      ? `neuron ${parsed.neurons[0]}`
-      : `${parsed.neurons.length} neurons (${parsed.neurons.slice(0, 4).join(", ")}${parsed.neurons.length > 4 ? ", …" : ""})`
-    : "selected neurons";
+      ? `${unitSing} ${parsed.neurons[0]}`
+      : `${parsed.neurons.length} ${unitPlur} (${parsed.neurons.slice(0, 4).join(", ")}${parsed.neurons.length > 4 ? ", …" : ""})`
+    : `selected ${unitPlur}`;
   const L = parseIntStrict(form.layer);
   const layerTxt = L !== null ? `layer ${L} (index ${L - 1})` : "layer …";
   const actionTxt =
     form.op === "silence"
-      ? `Silence ${countTxt} of down_proj in ${layerTxt}`
+      ? `Silence ${countTxt} of ${form.linear} in ${layerTxt}`
       : form.op === "scale"
-        ? `Scale ${countTxt} of down_proj in ${layerTxt} by ×${form.factor || "…"}`
+        ? `Scale ${countTxt} of ${form.linear} in ${layerTxt} by ×${form.factor || "…"}`
         : form.op === "silence_rows"
           ? `Silence ${countTxt} on ${form.linear} rows in ${layerTxt}`
           : `Scale ${countTxt} on ${form.linear} rows in ${layerTxt} by ×${form.factor || "…"}`;

@@ -500,6 +500,63 @@ def run_section_2() -> None:
           f"pricing chunk math (6/chunk -> 7 chunks for C=39): {priced}")
     check(priced["estimated_gpu_seconds"] is not None and priced["estimated_gpu_seconds"] > 0, "pricing estimates GPU-seconds")
 
+    # trial-5 loudness floor, effective_controls, and dual dominance standing
+    check(lcl.TRIAL5_LOUDNESS_MIN_RATIO == 0.5 and lcl.TRIAL_RULE_DEFAULT == "trial-5"
+          and lcl.TRIAL_RULE_VERSIONS == {"trial-3": 3, "trial-5": 5}
+          and "trial-4" in lcl.RULES_NOT_ADOPTED,
+          "trial-5 is default adopted rule beside trial-3, with 0.5 loudness floor and trial-4 kept not adopted")
+    check(lcl.trial5_loudness_valid(1.0, 0.5) is True
+          and lcl.trial5_loudness_valid(1.0, 0.7) is True
+          and lcl.trial5_loudness_valid(1.0, 0.95) is True
+          and lcl.trial5_loudness_valid(1.0, 0.4999) is False
+          and lcl.trial5_loudness_valid(1.0, None) is False
+          and lcl.trial5_loudness_valid(None, 1.0) is False
+          and lcl.trial5_loudness_valid(1.0, -0.1) is False,
+          "trial5_loudness_valid applies the >= 0.5x floor and refuses missing or negative figures")
+    check(lcl.trial5_effective_controls(39, 39, 39) == 39
+          and lcl.trial5_effective_controls(39, 35, 39) == 35
+          and lcl.trial5_effective_controls(39, 35, 36) == 32
+          and lcl.trial5_effective_controls(39, 39, None) == 1
+          and lcl.trial5_effective_controls(39, 0, None) == 0
+          and lcl.trial5_effective_controls(39, 35, None, require_disjoint=False) == 35,
+          "trial5_effective_controls combines loudness-valid controls with disjoint set count")
+    # selective high-norm edit whose controls sit at 0.7x-0.95x loudness -> passes both raw and normalized
+    d_grid = [0.70 + 0.25 * (i / 38.0) for i in range(39)]
+    ds_sel = lcl.dual_control_standing(
+        -1.27, [-0.15] * 39, edit_delivered=1.0, control_delivered=d_grid,
+        max_fresh_readings=2, alpha=0.05,
+    )
+    check(ds_sel["passes_alpha"] is True and ds_sel["effective_controls"] == 39 and ds_sel["excluded_quiet"] == 0
+          and ds_sel["raw"]["passes_alpha"] is True and ds_sel["normalized"]["passes_alpha"] is True
+          and math.isclose(ds_sel["raw"]["p_fw"], 0.05) and math.isclose(ds_sel["normalized"]["p_fw"], 0.05)
+          and math.isclose(ds_sel["p_fw"], 0.05),
+          f"trial-5 dual_control_standing passes selective high-norm edit over 0.7x-0.95x controls ({ds_sel})")
+    # loud-but-unselective edit: 2x louder, 1.5x raw effect -> raw passes, normalized fails
+    ds_un = lcl.dual_control_standing(
+        -1.5, [-1.0] * 39, edit_delivered=2.0, control_delivered=[1.0] * 39,
+        max_fresh_readings=2, alpha=0.05,
+    )
+    check(ds_un["passes_alpha"] is False and ds_un["raw"]["passes_alpha"] is True
+          and ds_un["normalized"]["passes_alpha"] is False and ds_un["normalized"]["at_least"] == 39
+          and ds_un["p_fw"] == 1.0,
+          f"trial-5 dual_control_standing blocks 2x-louder unselective edit via normalized selectivity ({ds_un})")
+    # dead controls (< 0.5x loudness) excluded, collapsing C_eff -> fails honestly
+    ds_dead = lcl.dual_control_standing(
+        -1.5, [-0.05] * 39, edit_delivered=1.0, control_delivered=[0.3] * 30 + [0.8] * 9,
+        max_fresh_readings=2, alpha=0.05,
+    )
+    check(ds_dead["passes_alpha"] is False and ds_dead["valid_count"] == 9 and ds_dead["excluded_quiet"] == 30
+          and ds_dead["effective_controls"] == 9 and ds_dead["raw"]["at_least"] == 0
+          and ds_dead["raw"]["p_fw"] > 0.05,
+          f"trial-5 dual_control_standing excludes <0.5x controls and fails when C_eff drops too low ({ds_dead})")
+    ds_zero = lcl.dual_control_standing(
+        -1.5, [-0.05] * 39, edit_delivered=1.0, control_delivered=[0.2] * 39,
+        max_fresh_readings=2, alpha=0.05,
+    )
+    check(ds_zero["passes_alpha"] is False and ds_zero["effective_controls"] == 0 and ds_zero["excluded_quiet"] == 39
+          and ds_zero["p_fw"] is None,
+          f"trial-5 dual_control_standing fails cleanly when 0 controls meet 0.5x floor ({ds_zero})")
+
 
 def run_section_3(tok: Any, tmp: Path) -> None:
     print("Section 3: Pure judge_claim planted-failure suite & BarSet tamper checks", flush=True)
@@ -754,6 +811,81 @@ def run_section_3(tok: Any, tmp: Path) -> None:
     j_void2 = lcl.judge_claim(brief=brief, bars=bars, classes={"small": few_cls, "large": few_cls},
                               batteries=_clean_batteries())
     check(j_void2["verdict"] == "void", "only 1 kept-back frame in half 0 -> void")
+
+    # 11. Pure judge_claim under rule_preset="trial-5" + Claim Sheet rendering
+    d_hi = [0.70 + 0.25 * (i / 38.0) for i in range(39)]
+    t5_good_cls = {
+        **good_cls,
+        "controls_delivered": {
+            "other_sites_matched": {"edit": 1.0, "controls": d_hi, "filter_quiet": True},
+            "same_site": {"edit": 1.0, "controls": [0.9] * 39, "filter_quiet": False},
+        },
+        "delivered": {
+            "other_sites_matched": {
+                "rule_preset": "trial-5", "metric_span": "last", "read_at_end": True,
+                "edit": 1.0, "edit_end": 1.0, "edit_prompt": 1.0, "edit_delivered_metric": 1.0,
+                "controls_median": 0.82, "controls_median_end": 0.82, "controls_median_prompt": 0.82,
+                "controls_median_metric": 0.82, "controls_read": 39,
+                "valid_controls": 39, "excluded_quiet": 0, "effective_controls": 39,
+                "of_controls": 39, "loudness_ratio_min": 0.5, "valid_ratio_median": 0.825,
+                "disjoint_sets": 39, "fewest_eligible": 120, "draw": "spread",
+            },
+            "same_site": {
+                "rule_preset": "trial-5", "metric_span": "last", "read_at_end": True,
+                "edit": 1.0, "edit_end": 1.0, "edit_prompt": 1.0, "edit_delivered_metric": 1.0,
+                "controls_median": 0.9, "controls_median_end": 0.9, "controls_median_prompt": 0.9,
+                "controls_median_metric": 0.9, "controls_read": 39,
+            },
+        },
+    }
+    j_t5_ok = lcl.judge_claim(
+        brief=brief, bars=bars, classes={"small": t5_good_cls, "large": t5_good_cls},
+        batteries=_clean_batteries(), rule_preset="trial-5",
+    )
+    meta_t5 = {**meta, "rule_preset": "trial-5", "loudness_ratio_min": 0.5}
+    s_t5 = lcl.claim_sentence(brief, j_t5_ok, meta_t5, tail=False)
+    sh_t5 = lcl.render_sheet(brief, bars, j_t5_ok, meta_t5, s_t5)
+    SHEETS_COLLECTED.extend([sh_t5, s_t5 or ""])
+    check(j_t5_ok["verdict"] == "lead" and j_t5_ok["rule_preset"] == "trial-5"
+          and j_t5_ok["loudness_ratio_min"] == 0.5
+          and j_t5_ok["effective_controls"]["large"]["other_sites_matched"] == 39
+          and j_t5_ok["classes"]["large"]["controls"]["other_sites_matched"]["raw"]["p_fw"] <= 0.05
+          and j_t5_ok["classes"]["large"]["controls"]["other_sites_matched"]["normalized"]["p_fw"] <= 0.05
+          and "trial rule: trial-5 (loudness_ratio_min=0.5, dual raw + normalized selectivity)" in sh_t5
+          and "effective_controls=39/39" in sh_t5 and "raw p_fw" in sh_t5 and "normalized p_fw" in sh_t5
+          and "under trial-5 (effective_controls 39, loudness_ratio_min 0.5" in (s_t5 or ""),
+          f"judge_claim under trial-5 passes selective high-norm edit and audits raw + normalized p_fw ({j_t5_ok['verdict']})")
+    t5_un_cls = {
+        **_synth_class(h0_vals=[-1.5, -1.5], h1_vals=[-1.5, -1.5], floor=0.01, reversed_mean=1.2,
+                       osm_ctls=[-1.0] * 39, ss_ctls=[0.05] * 39),
+        "controls_delivered": {
+            "other_sites_matched": {"edit": 2.0, "controls": [1.0] * 39, "filter_quiet": True},
+            "same_site": {"edit": 2.0, "controls": [1.8] * 39, "filter_quiet": False},
+        },
+    }
+    j_t5_un = lcl.judge_claim(
+        brief=brief, bars=bars, classes={"small": t5_un_cls, "large": t5_un_cls},
+        batteries=_clean_batteries(), rule_preset="trial-5",
+    )
+    check(j_t5_un["verdict"] == "no better than control edits"
+          and j_t5_un["classes"]["large"]["controls"]["other_sites_matched"]["raw"]["passes_alpha"] is True
+          and j_t5_un["classes"]["large"]["controls"]["other_sites_matched"]["normalized"]["passes_alpha"] is False
+          and any("failed loudness-normalized selectivity" in r for r in j_t5_un["reasons"]),
+          f"judge_claim under trial-5 refuses loud-but-unselective edit ({j_t5_un['verdict']}: {j_t5_un['reasons'][:1]})")
+    t5_dead_cls = {
+        **good_cls,
+        "controls_delivered": {
+            "other_sites_matched": {"edit": 1.0, "controls": [0.3] * 30 + [0.8] * 9, "filter_quiet": True},
+            "same_site": {"edit": 1.0, "controls": [0.9] * 39, "filter_quiet": False},
+        },
+    }
+    j_t5_dead = lcl.judge_claim(
+        brief=brief, bars=bars, classes={"small": t5_dead_cls, "large": t5_dead_cls},
+        batteries=_clean_batteries(), rule_preset="trial-5",
+    )
+    check(j_t5_dead["verdict"] == "no better than control edits"
+          and j_t5_dead["effective_controls"]["large"]["other_sites_matched"] == 9,
+          f"judge_claim under trial-5 fails when <0.5x controls collapse C_eff ({j_t5_dead['verdict']})")
 
 
 def run_section_4(tok: Any) -> None:
