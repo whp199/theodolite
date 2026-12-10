@@ -23,7 +23,10 @@
   7467824026,
   7534471031,
   7565030631,
-  7565205146
+  7565205146,
+  7575617666,
+  7598549765,
+  7598931209
  ],
  "claims": [
   {
@@ -359,7 +362,7 @@
    "kit": "nf-2",
    "via": "github",
    "at": "2026-12-09T20:42Z",
-   "state": "running",
+   "state": "checking",
    "events": [
     {
      "at": "2026-12-09T20:42Z",
@@ -372,9 +375,50 @@
      "via": "github",
      "what": "claim=5a72346f card=NVIDIA GeForce RTX 5090 32 GB",
      "verb": "START"
+    },
+    {
+     "at": "2026-12-10T19:54Z",
+     "via": "github",
+     "what": "claim=5a72346f sha256=546ebbf3496c949c size=6.2MB link=https://github.com/Zlorthishen/theodolite/releases/download/L16-natural_firing_4c-5a72346f/L16-natural_firing_4c-5a72346f.tar",
+     "verb": "DONE"
+    },
+    {
+     "at": "2026-12-10T22:10Z",
+     "what": "set checking: check passed; spot shards [0, 16] next"
     }
    ],
    "started_at": "2026-12-09T20:42Z",
+   "bits": "",
+   "submitted_at": "2026-12-10T19:54Z",
+   "bundle_sha256": "546ebbf3496c949c",
+   "size": "6.2MB",
+   "link": "https://github.com/Zlorthishen/theodolite/releases/download/L16-natural_firing_4c-5a72346f/L16-natural_firing_4c-5a72346f.tar",
+   "note": "check passed; spot shards [0, 16] next"
+  },
+  {
+   "code": "66f148e1",
+   "layer": 15,
+   "name": "anon",
+   "card": "NVIDIA GeForce RTX 5090 32 GB",
+   "kit": "nf-2",
+   "via": "github",
+   "at": "2026-12-10T20:08Z",
+   "state": "running",
+   "events": [
+    {
+     "at": "2026-12-10T20:08Z",
+     "via": "github",
+     "what": "claim=66f148e1 card=NVIDIA GeForce RTX 5090 32 GB name=anon kit=nf-2",
+     "verb": "RESERVE"
+    },
+    {
+     "at": "2026-12-10T20:08Z",
+     "via": "github",
+     "what": "claim=66f148e1 card=NVIDIA GeForce RTX 5090 32 GB",
+     "verb": "START"
+    }
+   ],
+   "started_at": "2026-12-10T20:08Z",
    "bits": ""
   }
  ],
@@ -522,5 +566,5 @@
    "note": "2 Dec 2026, whole pilot (nf-2, 3.15h wall/16.3 GPU-h); 2,221 (10.3%) emp_q<=0.05, 2,134 (9.9%) mFDP05, nullQ05=0.05%, audit wilP=5.4e-10"
   }
  },
- "updated_at": "2026-12-10T04:48Z"
+ "updated_at": "2026-12-10T22:10Z"
 }
