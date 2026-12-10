@@ -15,7 +15,7 @@ L12 done (anon 2200ba68)
 L13 done (anon dbf18203)
 L14 done (home card)
 L15 running anon 66f148e1 NVIDIA GeForce RTX 5090 32 GB ?
-L16 checking anon 5a72346f NVIDIA GeForce RTX 5090 32 GB 2026-12-10T19:54Z
+L16 done (anon 5a72346f)
 L17 done (anon e252317b)
 L18 done (anon 65b00ae6)
 L19 done (anon 6e880a02)
