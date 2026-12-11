@@ -26,7 +26,9 @@
   7565205146,
   7575617666,
   7598549765,
-  7598931209
+  7598931209,
+  7606353275,
+  7632338097
  ],
  "claims": [
   {
@@ -411,7 +413,7 @@
    "kit": "nf-2",
    "via": "github",
    "at": "2026-12-10T20:08Z",
-   "state": "running",
+   "state": "checking",
    "events": [
     {
      "at": "2026-12-10T20:08Z",
@@ -424,10 +426,25 @@
      "via": "github",
      "what": "claim=66f148e1 card=NVIDIA GeForce RTX 5090 32 GB",
      "verb": "START"
+    },
+    {
+     "at": "2026-12-11T19:36Z",
+     "via": "github",
+     "what": "claim=66f148e1 sha256=e10ce9121e0c3136 size=7.3MB link=https://github.com/Zlorthishen/theodolite/releases/download/L15-natural_firing_4c-66f148e1/L15-natural_firing_4c-66f148e1.tar",
+     "verb": "DONE"
+    },
+    {
+     "at": "2026-12-11T20:54Z",
+     "what": "set checking: check passed; spot shards [0, 7] next"
     }
    ],
    "started_at": "2026-12-10T20:08Z",
-   "bits": ""
+   "bits": "",
+   "submitted_at": "2026-12-11T19:36Z",
+   "bundle_sha256": "e10ce9121e0c3136",
+   "size": "7.3MB",
+   "link": "https://github.com/Zlorthishen/theodolite/releases/download/L15-natural_firing_4c-66f148e1/L15-natural_firing_4c-66f148e1.tar",
+   "note": "check passed; spot shards [0, 7] next"
   }
  ],
  "layers": {
@@ -576,5 +593,5 @@
    "note": "2 Dec 2026, whole pilot (nf-2, 3.15h wall/16.3 GPU-h); 2,221 (10.3%) emp_q<=0.05, 2,134 (9.9%) mFDP05, nullQ05=0.05%, audit wilP=5.4e-10"
   }
  },
- "updated_at": "2026-12-10T23:41Z"
+ "updated_at": "2026-12-11T20:54Z"
 }
