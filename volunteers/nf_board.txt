@@ -20,8 +20,8 @@ L17 done (anon e252317b)
 L18 done (anon 65b00ae6)
 L19 done (anon 6e880a02)
 L20 done (owner (RunPod))
-L21 OPEN
-L22 OPEN
+L21 checking anon e3a3ca8b NVIDIA GeForce RTX 5090 32 GB 2026-12-12T20:02Z
+L22 running anon c6d62fe3 NVIDIA GeForce RTX 5090 32 GB ?
 L23 OPEN
 L24 OPEN
 L25 OPEN
@@ -30,5 +30,5 @@ L27 OPEN
 L28 OPEN
 L29 done (owner (RunPod))
 
-17 open. Guide: https://github.com/whp199/theodolite/blob/main/VOLUNTEERS_LOWER.md
+15 open. Guide: https://github.com/whp199/theodolite/blob/main/VOLUNTEERS_LOWER.md
 reply with the CENSUS-NF line nf_census.sh prints
