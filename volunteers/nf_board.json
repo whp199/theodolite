@@ -721,7 +721,7 @@
    "kit": "nf-2",
    "via": "github",
    "at": "2026-12-18T04:20Z",
-   "state": "checking",
+   "state": "accepted",
    "events": [
     {
      "at": "2026-12-18T04:20Z",
@@ -744,6 +744,14 @@
     {
      "at": "2026-12-19T15:01Z",
      "what": "set checking: check passed; spot shards [0, 25] next"
+    },
+    {
+     "at": "2026-12-19T16:34Z",
+     "what": "set checking: spot-checked (home bits); accept next"
+    },
+    {
+     "at": "2026-12-19T16:34Z",
+     "what": "set accepted: home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 2,703 (12.6%) emp_q<=0.05, 1,731 (8.1%) margin_fdp05"
     }
    ],
    "started_at": "2026-12-18T04:20Z",
@@ -752,7 +760,7 @@
    "bundle_sha256": "ced925cc2b14061f",
    "size": "9.1MB",
    "link": "https://github.com/Zlorthishen/theodolite/releases/download/L26-natural_firing_4c-c77d7c2c/L26-natural_firing_4c-c77d7c2c.tar",
-   "note": "check passed; spot shards [0, 25] next"
+   "note": "home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 2,703 (12.6%) emp_q<=0.05, 1,731 (8.1%) margin_fdp05"
   },
   {
    "code": "57aec611",
@@ -921,8 +929,10 @@
    "note": "home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 3,089 (14.4%) emp_q<=0.05, 1,977 (9.2%) margin_fdp05"
   },
   "26": {
-   "state": "open",
-   "note": "regime verified by whole L29 pilot (nf-2); long_ctx (ctx=160, r=0.5, written_long)"
+   "state": "done",
+   "by": "anon c77d7c2c",
+   "card": "NVIDIA GeForce RTX 5090 32 GB",
+   "note": "home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 2,703 (12.6%) emp_q<=0.05, 1,731 (8.1%) margin_fdp05"
   },
   "27": {
    "state": "open",
@@ -939,5 +949,5 @@
    "note": "2 Dec 2026, whole pilot (nf-2, 3.15h wall/16.3 GPU-h); 2,221 (10.3%) emp_q<=0.05, 2,134 (9.9%) mFDP05, nullQ05=0.05%, audit wilP=5.4e-10"
   }
  },
- "updated_at": "2026-12-19T15:02Z"
+ "updated_at": "2026-12-19T16:34Z"
 }
