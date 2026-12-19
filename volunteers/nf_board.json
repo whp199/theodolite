@@ -40,7 +40,9 @@
   7787080668,
   7787254502,
   7811144703,
-  7830038606
+  7830038606,
+  7860408459,
+  7868145391
  ],
  "claims": [
   {
@@ -719,7 +721,7 @@
    "kit": "nf-2",
    "via": "github",
    "at": "2026-12-18T04:20Z",
-   "state": "running",
+   "state": "checking",
    "events": [
     {
      "at": "2026-12-18T04:20Z",
@@ -732,9 +734,50 @@
      "via": "github",
      "what": "claim=c77d7c2c card=NVIDIA GeForce RTX 5090 32 GB",
      "verb": "START"
+    },
+    {
+     "at": "2026-12-19T13:41Z",
+     "via": "github",
+     "what": "claim=c77d7c2c sha256=ced925cc2b14061f size=9.1MB link=https://github.com/Zlorthishen/theodolite/releases/download/L26-natural_firing_4c-c77d7c2c/L26-natural_firing_4c-c77d7c2c.tar",
+     "verb": "DONE"
+    },
+    {
+     "at": "2026-12-19T15:01Z",
+     "what": "set checking: check passed; spot shards [0, 25] next"
     }
    ],
    "started_at": "2026-12-18T04:20Z",
+   "bits": "",
+   "submitted_at": "2026-12-19T13:41Z",
+   "bundle_sha256": "ced925cc2b14061f",
+   "size": "9.1MB",
+   "link": "https://github.com/Zlorthishen/theodolite/releases/download/L26-natural_firing_4c-c77d7c2c/L26-natural_firing_4c-c77d7c2c.tar",
+   "note": "check passed; spot shards [0, 25] next"
+  },
+  {
+   "code": "57aec611",
+   "layer": 27,
+   "name": "anon",
+   "card": "NVIDIA GeForce RTX 5090 32 GB",
+   "kit": "nf-2",
+   "via": "github",
+   "at": "2026-12-19T13:41Z",
+   "state": "running",
+   "events": [
+    {
+     "at": "2026-12-19T13:41Z",
+     "via": "github",
+     "what": "claim=57aec611 card=NVIDIA GeForce RTX 5090 32 GB name=anon kit=nf-2",
+     "verb": "RESERVE"
+    },
+    {
+     "at": "2026-12-19T13:41Z",
+     "via": "github",
+     "what": "claim=57aec611 card=NVIDIA GeForce RTX 5090 32 GB",
+     "verb": "START"
+    }
+   ],
+   "started_at": "2026-12-19T13:41Z",
    "bits": ""
   }
  ],
@@ -896,5 +939,5 @@
    "note": "2 Dec 2026, whole pilot (nf-2, 3.15h wall/16.3 GPU-h); 2,221 (10.3%) emp_q<=0.05, 2,134 (9.9%) mFDP05, nullQ05=0.05%, audit wilP=5.4e-10"
   }
  },
- "updated_at": "2026-12-18T17:06Z"
+ "updated_at": "2026-12-19T15:02Z"
 }
