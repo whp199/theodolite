@@ -46,7 +46,9 @@
   7870762913,
   7890821721,
   7901756870,
-  7932005495
+  7932005495,
+  7957408334,
+  7957778979
  ],
  "claims": [
   {
@@ -872,7 +874,7 @@
    "kit": "nf-2",
    "via": "github",
    "at": "2026-12-22T00:42Z",
-   "state": "running",
+   "state": "checking",
    "events": [
     {
      "at": "2026-12-22T00:42Z",
@@ -885,9 +887,50 @@
      "via": "github",
      "what": "claim=aa2259fa card=NVIDIA GeForce RTX 5090 32 GB",
      "verb": "START"
+    },
+    {
+     "at": "2026-12-22T15:58Z",
+     "via": "github",
+     "what": "claim=aa2259fa sha256=7881425511aa88c4 size=6.5MB link=https://github.com/Zlorthishen/theodolite/releases/download/L9-natural_firing_4c-aa2259fa/L9-natural_firing_4c-aa2259fa.tar",
+     "verb": "DONE"
+    },
+    {
+     "at": "2026-12-22T20:43Z",
+     "what": "set checking: check passed; spot shards [0, 14] next"
     }
    ],
    "started_at": "2026-12-22T00:42Z",
+   "bits": "",
+   "submitted_at": "2026-12-22T15:58Z",
+   "bundle_sha256": "7881425511aa88c4",
+   "size": "6.5MB",
+   "link": "https://github.com/Zlorthishen/theodolite/releases/download/L9-natural_firing_4c-aa2259fa/L9-natural_firing_4c-aa2259fa.tar",
+   "note": "check passed; spot shards [0, 14] next"
+  },
+  {
+   "code": "b529ab92",
+   "layer": 8,
+   "name": "anon",
+   "card": "NVIDIA GeForce RTX 5090 32 GB",
+   "kit": "nf-2",
+   "via": "github",
+   "at": "2026-12-22T15:58Z",
+   "state": "running",
+   "events": [
+    {
+     "at": "2026-12-22T15:58Z",
+     "via": "github",
+     "what": "claim=b529ab92 card=NVIDIA GeForce RTX 5090 32 GB name=anon kit=nf-2",
+     "verb": "RESERVE"
+    },
+    {
+     "at": "2026-12-22T15:58Z",
+     "via": "github",
+     "what": "claim=b529ab92 card=NVIDIA GeForce RTX 5090 32 GB",
+     "verb": "START"
+    }
+   ],
+   "started_at": "2026-12-22T15:58Z",
    "bits": ""
   }
  ],
@@ -1055,5 +1098,5 @@
    "note": "2 Dec 2026, whole pilot (nf-2, 3.15h wall/16.3 GPU-h); 2,221 (10.3%) emp_q<=0.05, 2,134 (9.9%) mFDP05, nullQ05=0.05%, audit wilP=5.4e-10"
   }
  },
- "updated_at": "2026-12-22T15:39Z"
+ "updated_at": "2026-12-22T20:43Z"
 }
