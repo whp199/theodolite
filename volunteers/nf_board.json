@@ -44,7 +44,9 @@
   7860408459,
   7868145391,
   7870762913,
-  7890821721
+  7890821721,
+  7901756870,
+  7932005495
  ],
  "claims": [
   {
@@ -821,7 +823,7 @@
    "kit": "nf-2",
    "via": "github",
    "at": "2026-12-20T17:02Z",
-   "state": "running",
+   "state": "checking",
    "events": [
     {
      "at": "2026-12-20T17:02Z",
@@ -834,9 +836,50 @@
      "via": "github",
      "what": "claim=31422a61 card=NVIDIA GeForce RTX 5090 32 GB",
      "verb": "START"
+    },
+    {
+     "at": "2026-12-22T00:42Z",
+     "via": "github",
+     "what": "claim=31422a61 sha256=b475969569f58d74 size=9.2MB link=https://github.com/Zlorthishen/theodolite/releases/download/L28-natural_firing_4c-31422a61/L28-natural_firing_4c-31422a61.tar",
+     "verb": "DONE"
+    },
+    {
+     "at": "2026-12-22T02:05Z",
+     "what": "set checking: check passed; spot shards [0, 35] next"
     }
    ],
    "started_at": "2026-12-20T17:02Z",
+   "bits": "",
+   "submitted_at": "2026-12-22T00:42Z",
+   "bundle_sha256": "b475969569f58d74",
+   "size": "9.2MB",
+   "link": "https://github.com/Zlorthishen/theodolite/releases/download/L28-natural_firing_4c-31422a61/L28-natural_firing_4c-31422a61.tar",
+   "note": "check passed; spot shards [0, 35] next"
+  },
+  {
+   "code": "aa2259fa",
+   "layer": 9,
+   "name": "anon",
+   "card": "NVIDIA GeForce RTX 5090 32 GB",
+   "kit": "nf-2",
+   "via": "github",
+   "at": "2026-12-22T00:42Z",
+   "state": "running",
+   "events": [
+    {
+     "at": "2026-12-22T00:42Z",
+     "via": "github",
+     "what": "claim=aa2259fa card=NVIDIA GeForce RTX 5090 32 GB name=anon kit=nf-2",
+     "verb": "RESERVE"
+    },
+    {
+     "at": "2026-12-22T00:42Z",
+     "via": "github",
+     "what": "claim=aa2259fa card=NVIDIA GeForce RTX 5090 32 GB",
+     "verb": "START"
+    }
+   ],
+   "started_at": "2026-12-22T00:42Z",
    "bits": ""
   }
  ],
@@ -1002,5 +1045,5 @@
    "note": "2 Dec 2026, whole pilot (nf-2, 3.15h wall/16.3 GPU-h); 2,221 (10.3%) emp_q<=0.05, 2,134 (9.9%) mFDP05, nullQ05=0.05%, audit wilP=5.4e-10"
   }
  },
- "updated_at": "2026-12-21T04:27Z"
+ "updated_at": "2026-12-22T02:05Z"
 }

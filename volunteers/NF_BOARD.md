@@ -1,6 +1,6 @@
 # Natural-Firing Census (L0–L29): Which Layer Is Whose
 
-Kit `nf-2` (`natural_firing_4c`, **Input-Side Natural-Firing: "when a neuron fires"** — separate from `L30–L59`'s Output-Side Push census in [BOARD.md](https://github.com/whp199/theodolite/blob/main/volunteers/BOARD.md)). Guide: [VOLUNTEERS_LOWER.md](https://github.com/whp199/theodolite/blob/main/VOLUNTEERS_LOWER.md). Post `CENSUS-NF ...` lines; bundles are `< 5 MB` compressed and contain **zero raw corpus text**. Layers count from 0 (page = layer + 1). Progress: **20/30 done**, **9 open**.
+Kit `nf-2` (`natural_firing_4c`, **Input-Side Natural-Firing: "when a neuron fires"** — separate from `L30–L59`'s Output-Side Push census in [BOARD.md](https://github.com/whp199/theodolite/blob/main/volunteers/BOARD.md)). Guide: [VOLUNTEERS_LOWER.md](https://github.com/whp199/theodolite/blob/main/VOLUNTEERS_LOWER.md). Post `CENSUS-NF ...` lines; bundles are `< 5 MB` compressed and contain **zero raw corpus text**. Layers count from 0 (page = layer + 1). Progress: **20/30 done**, **8 open**.
 
 | Layer | Page | Regime | State | Who | Card | When | Note |
 |---:|---:|---|---|---|---|---|---|
@@ -13,7 +13,7 @@ Kit `nf-2` (`natural_firing_4c`, **Input-Side Natural-Firing: "when a neuron fir
 | 6 | 7 | early_mid (c60/r0.3) | OPEN |  |  |  | regime verified by whole L10 pilot (nf-2); early_mid (ctx=60, r=0.3, behind_3ctx) |
 | 7 | 8 | early_mid (c60/r0.5) | OPEN |  |  |  | regime verified by whole L2+L14 pilots (nf-2); early_mid (ctx=60, r=0.5, behind_3ctx) |
 | 8 | 9 | early_mid (c60/r0.5) | OPEN |  |  |  | regime verified by whole L2+L14 pilots (nf-2); early_mid (ctx=60, r=0.5, behind_3ctx) |
-| 9 | 10 | early_mid (c60/r0.5) | OPEN |  |  |  | regime verified by whole L2+L14 pilots (nf-2); early_mid (ctx=60, r=0.5, behind_3ctx) |
+| 9 | 10 | early_mid (c60/r0.5) | running | anon aa2259fa | NVIDIA GeForce RTX 5090 32 GB | ? |  |
 | 10 | 11 | early_mid (c60/r0.3) | done | owner (RunPod) | NVIDIA RTX PRO 6000 96 GB |  | 2 Dec 2026, whole pilot (nf-2, r=0.3); 4,030 (18.7%) emp_q<=0.05, 3,899 (18.1%) mFDP05, nullQ05=0.29%, audit wilP=9.2e-17 |
 | 11 | 12 | early_mid (c60/r0.3) | done | anon 14ff83e3 | NVIDIA GeForce RTX 5090 32 GB |  | home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 7,379 (34.3%) emp_q<=0.05, 8,078 (37.6%) margin_fdp05 |
 | 12 | 13 | early_mid (c60/r0.5) | done | anon 2200ba68 | NVIDIA GeForce RTX 5090 32 GB |  | home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 8,020 (37.3%) emp_q<=0.05, 7,972 (37.1%) margin_fdp05 |
@@ -32,7 +32,7 @@ Kit `nf-2` (`natural_firing_4c`, **Input-Side Natural-Firing: "when a neuron fir
 | 25 | 26 | long_ctx (c160/r0.5) | done | anon 35577517 | NVIDIA GeForce RTX 5090 32 GB |  | home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 3,089 (14.4%) emp_q<=0.05, 1,977 (9.2%) margin_fdp05 |
 | 26 | 27 | long_ctx (c160/r0.5) | done | anon c77d7c2c | NVIDIA GeForce RTX 5090 32 GB |  | home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 2,703 (12.6%) emp_q<=0.05, 1,731 (8.1%) margin_fdp05 |
 | 27 | 28 | long_ctx (c160/r0.5) | done | anon 57aec611 | NVIDIA GeForce RTX 5090 32 GB |  | home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 2,234 (10.4%) emp_q<=0.05, 2,395 (11.1%) margin_fdp05 |
-| 28 | 29 | long_ctx (c160/r0.5) | running | anon 31422a61 | NVIDIA GeForce RTX 5090 32 GB | ? |  |
+| 28 | 29 | long_ctx (c160/r0.5) | checking | anon 31422a61 | NVIDIA GeForce RTX 5090 32 GB | 2026-12-22T00:42Z |  |
 | 29 | 30 | long_ctx (c160/r0.5) | done | owner (RunPod) | NVIDIA RTX PRO 6000 96 GB |  | 2 Dec 2026, whole pilot (nf-2, 3.15h wall/16.3 GPU-h); 2,221 (10.3%) emp_q<=0.05, 2,134 (9.9%) mFDP05, nullQ05=0.05%, audit wilP=5.4e-10 |
 
 Judged:
@@ -53,4 +53,4 @@ Judged:
 - L26 anon c77d7c2c: accepted (home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 2,703 (12.6%) emp_q<=0.05, 1,731 (8.1%) margin_fdp05)
 - L27 anon 57aec611: accepted (home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 2,234 (10.4%) emp_q<=0.05, 2,395 (11.1%) margin_fdp05)
 
-Holds: 36 h after RESERVE to START; then ETA + 24 h; max 10 days. Updated 2026-12-21T04:27Z.
+Holds: 36 h after RESERVE to START; then ETA + 24 h; max 10 days. Updated 2026-12-22T02:05Z.
