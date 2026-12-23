@@ -7,7 +7,7 @@ L4 OPEN
 L5 OPEN
 L6 OPEN
 L7 running anon f00e3c0f NVIDIA GeForce RTX 5090 32 GB ?
-L8 checking anon b529ab92 NVIDIA GeForce RTX 5090 32 GB 2026-12-23T13:56Z
+L8 done (anon b529ab92)
 L9 done (anon aa2259fa)
 L10 done (owner (RunPod))
 L11 done (anon 14ff83e3)
