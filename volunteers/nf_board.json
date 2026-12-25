@@ -49,7 +49,13 @@
   7932005495,
   7957408334,
   7957778979,
-  7995242208
+  7995242208,
+  8005729341,
+  8008577738,
+  8014905769,
+  8036026250,
+  8052807332,
+  8068290194
  ],
  "claims": [
   {
@@ -973,7 +979,7 @@
    "kit": "nf-2",
    "via": "github",
    "at": "2026-12-23T13:56Z",
-   "state": "running",
+   "state": "checking",
    "events": [
     {
      "at": "2026-12-23T13:56Z",
@@ -986,9 +992,132 @@
      "via": "github",
      "what": "claim=f00e3c0f card=NVIDIA GeForce RTX 5090 32 GB",
      "verb": "START"
+    },
+    {
+     "at": "2026-12-24T00:42Z",
+     "via": "github",
+     "what": "claim=f00e3c0f sha256=6cd750f939727215 size=7.2MB link=https://github.com/Zlorthishen/theodolite/releases/download/L7-natural_firing_4c-f00e3c0f/L7-natural_firing_4c-f00e3c0f.tar",
+     "verb": "DONE"
+    },
+    {
+     "at": "2026-12-25T22:02Z",
+     "what": "set checking: check passed; spot shards [0, 22] next"
     }
    ],
    "started_at": "2026-12-23T13:56Z",
+   "bits": "",
+   "submitted_at": "2026-12-24T00:42Z",
+   "bundle_sha256": "6cd750f939727215",
+   "size": "7.2MB",
+   "link": "https://github.com/Zlorthishen/theodolite/releases/download/L7-natural_firing_4c-f00e3c0f/L7-natural_firing_4c-f00e3c0f.tar",
+   "note": "check passed; spot shards [0, 22] next"
+  },
+  {
+   "code": "484a1796",
+   "layer": 6,
+   "name": "anon",
+   "card": "NVIDIA GeForce RTX 5090 32 GB",
+   "kit": "nf-2",
+   "via": "github",
+   "at": "2026-12-24T00:42Z",
+   "state": "checking",
+   "events": [
+    {
+     "at": "2026-12-24T00:42Z",
+     "via": "github",
+     "what": "claim=484a1796 card=NVIDIA GeForce RTX 5090 32 GB name=anon kit=nf-2",
+     "verb": "RESERVE"
+    },
+    {
+     "at": "2026-12-24T00:42Z",
+     "via": "github",
+     "what": "claim=484a1796 card=NVIDIA GeForce RTX 5090 32 GB",
+     "verb": "START"
+    },
+    {
+     "at": "2026-12-24T14:22Z",
+     "via": "github",
+     "what": "claim=484a1796 sha256=590dd65c7e51e6b1 size=5.9MB link=https://github.com/Zlorthishen/theodolite/releases/download/L6-natural_firing_4c-484a1796/L6-natural_firing_4c-484a1796.tar",
+     "verb": "DONE"
+    },
+    {
+     "at": "2026-12-25T22:03Z",
+     "what": "set checking: check passed; spot shards [0, 2] next"
+    }
+   ],
+   "started_at": "2026-12-24T00:42Z",
+   "bits": "",
+   "submitted_at": "2026-12-24T14:22Z",
+   "bundle_sha256": "590dd65c7e51e6b1",
+   "size": "5.9MB",
+   "link": "https://github.com/Zlorthishen/theodolite/releases/download/L6-natural_firing_4c-484a1796/L6-natural_firing_4c-484a1796.tar",
+   "note": "check passed; spot shards [0, 2] next"
+  },
+  {
+   "code": "1ad61086",
+   "layer": 5,
+   "name": "anon",
+   "card": "NVIDIA GeForce RTX 5090 32 GB",
+   "kit": "nf-2",
+   "via": "github",
+   "at": "2026-12-24T14:22Z",
+   "state": "checking",
+   "events": [
+    {
+     "at": "2026-12-24T14:22Z",
+     "via": "github",
+     "what": "claim=1ad61086 card=NVIDIA GeForce RTX 5090 32 GB name=anon kit=nf-2",
+     "verb": "RESERVE"
+    },
+    {
+     "at": "2026-12-24T14:22Z",
+     "via": "github",
+     "what": "claim=1ad61086 card=NVIDIA GeForce RTX 5090 32 GB",
+     "verb": "START"
+    },
+    {
+     "at": "2026-12-25T14:07Z",
+     "via": "github",
+     "what": "claim=1ad61086 sha256=69d18bbceb33d8ba size=7.9MB link=https://github.com/Zlorthishen/theodolite/releases/download/L5-natural_firing_4c-1ad61086/L5-natural_firing_4c-1ad61086.tar",
+     "verb": "DONE"
+    },
+    {
+     "at": "2026-12-25T22:03Z",
+     "what": "set checking: check passed; spot shards [0, 32] next"
+    }
+   ],
+   "started_at": "2026-12-24T14:22Z",
+   "bits": "",
+   "submitted_at": "2026-12-25T14:07Z",
+   "bundle_sha256": "69d18bbceb33d8ba",
+   "size": "7.9MB",
+   "link": "https://github.com/Zlorthishen/theodolite/releases/download/L5-natural_firing_4c-1ad61086/L5-natural_firing_4c-1ad61086.tar",
+   "note": "check passed; spot shards [0, 32] next"
+  },
+  {
+   "code": "8053c709",
+   "layer": 4,
+   "name": "anon",
+   "card": "NVIDIA GeForce RTX 5090 32 GB",
+   "kit": "nf-2",
+   "via": "github",
+   "at": "2026-12-25T14:07Z",
+   "state": "running",
+   "events": [
+    {
+     "at": "2026-12-25T14:07Z",
+     "via": "github",
+     "what": "claim=8053c709 card=NVIDIA GeForce RTX 5090 32 GB name=anon kit=nf-2",
+     "verb": "RESERVE"
+    },
+    {
+     "at": "2026-12-25T14:07Z",
+     "via": "github",
+     "what": "claim=8053c709 card=NVIDIA GeForce RTX 5090 32 GB",
+     "verb": "START"
+    }
+   ],
+   "started_at": "2026-12-25T14:07Z",
    "bits": ""
   }
  ],
@@ -1160,5 +1289,5 @@
    "note": "2 Dec 2026, whole pilot (nf-2, 3.15h wall/16.3 GPU-h); 2,221 (10.3%) emp_q<=0.05, 2,134 (9.9%) mFDP05, nullQ05=0.05%, audit wilP=5.4e-10"
   }
  },
- "updated_at": "2026-12-23T20:31Z"
+ "updated_at": "2026-12-25T22:04Z"
 }
