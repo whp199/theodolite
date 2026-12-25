@@ -1,6 +1,6 @@
 # Natural-Firing Census (L0–L29): Which Layer Is Whose
 
-Kit `nf-2` (`natural_firing_4c`, **Input-Side Natural-Firing: "when a neuron fires"** — separate from `L30–L59`'s Output-Side Push census in [BOARD.md](https://github.com/whp199/theodolite/blob/main/volunteers/BOARD.md)). Guide: [VOLUNTEERS_LOWER.md](https://github.com/whp199/theodolite/blob/main/VOLUNTEERS_LOWER.md). Post `CENSUS-NF ...` lines; bundles are `< 5 MB` compressed and contain **zero raw corpus text**. Layers count from 0 (page = layer + 1). Progress: **23/30 done**, **3 open**.
+Kit `nf-2` (`natural_firing_4c`, **Input-Side Natural-Firing: "when a neuron fires"** — separate from `L30–L59`'s Output-Side Push census in [BOARD.md](https://github.com/whp199/theodolite/blob/main/volunteers/BOARD.md)). Guide: [VOLUNTEERS_LOWER.md](https://github.com/whp199/theodolite/blob/main/VOLUNTEERS_LOWER.md). Post `CENSUS-NF ...` lines; bundles are `< 5 MB` compressed and contain **zero raw corpus text**. Layers count from 0 (page = layer + 1). Progress: **24/30 done**, **3 open**.
 
 | Layer | Page | Regime | State | Who | Card | When | Note |
 |---:|---:|---|---|---|---|---|---|
@@ -11,7 +11,7 @@ Kit `nf-2` (`natural_firing_4c`, **Input-Side Natural-Firing: "when a neuron fir
 | 4 | 5 | early_mid (c60/r0.5) | running | anon 8053c709 | NVIDIA GeForce RTX 5090 32 GB | ? |  |
 | 5 | 6 | early_mid (c60/r0.5) | checking | anon 1ad61086 | NVIDIA GeForce RTX 5090 32 GB | 2026-12-25T14:07Z |  |
 | 6 | 7 | early_mid (c60/r0.3) | checking | anon 484a1796 | NVIDIA GeForce RTX 5090 32 GB | 2026-12-24T14:22Z |  |
-| 7 | 8 | early_mid (c60/r0.5) | checking | anon f00e3c0f | NVIDIA GeForce RTX 5090 32 GB | 2026-12-24T00:42Z |  |
+| 7 | 8 | early_mid (c60/r0.5) | done | anon f00e3c0f | NVIDIA GeForce RTX 5090 32 GB |  | home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 6,786 (31.6%) emp_q<=0.05, 5,574 (25.9%) margin_fdp05 |
 | 8 | 9 | early_mid (c60/r0.5) | done | anon b529ab92 | NVIDIA GeForce RTX 5090 32 GB |  | home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 6,694 (31.1%) emp_q<=0.05, 5,388 (25.1%) margin_fdp05 |
 | 9 | 10 | early_mid (c60/r0.5) | done | anon aa2259fa | NVIDIA GeForce RTX 5090 32 GB |  | home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 4,786 (22.3%) emp_q<=0.05, 1,922 (8.9%) margin_fdp05 |
 | 10 | 11 | early_mid (c60/r0.3) | done | owner (RunPod) | NVIDIA RTX PRO 6000 96 GB |  | 2 Dec 2026, whole pilot (nf-2, r=0.3); 4,030 (18.7%) emp_q<=0.05, 3,899 (18.1%) mFDP05, nullQ05=0.29%, audit wilP=9.2e-17 |
@@ -55,5 +55,6 @@ Judged:
 - L28 anon 31422a61: accepted (home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 2,516 (11.7%) emp_q<=0.05, 1,529 (7.1%) margin_fdp05)
 - L9 anon aa2259fa: accepted (home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 4,786 (22.3%) emp_q<=0.05, 1,922 (8.9%) margin_fdp05)
 - L8 anon b529ab92: accepted (home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 6,694 (31.1%) emp_q<=0.05, 5,388 (25.1%) margin_fdp05)
+- L7 anon f00e3c0f: accepted (home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 6,786 (31.6%) emp_q<=0.05, 5,574 (25.9%) margin_fdp05)
 
-Holds: 36 h after RESERVE to START; then ETA + 24 h; max 10 days. Updated 2026-12-25T22:04Z.
+Holds: 36 h after RESERVE to START; then ETA + 24 h; max 10 days. Updated 2026-12-25T23:13Z.
