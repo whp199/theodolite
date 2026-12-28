@@ -1,0 +1,27 @@
+{
+  "alpha": 0.05,
+  "bars_sha256": "ef56ce49eb9802e2911c91ee0e8937a26fdb4ee5b218286097323dca0e165fe1",
+  "brief_id": "935d9f723200a38d42a715d1a8b405b3106fb90f1639a7a7bdc3ff7b2f4b676b",
+  "calibrated_at": "2026-12-28T16:30:31Z",
+  "calibration_book_seqs": [
+    0,
+    1,
+    2
+  ],
+  "gating_batteries": [
+    "neutral_text",
+    "near_misses",
+    "labelled_panel"
+  ],
+  "habitat_kl_max": 0.25,
+  "half_bar_fraction": 0.5,
+  "knobs_match_fraction": 0.95,
+  "min_frames_per_half": 2,
+  "near_miss_abs_max": 0.25,
+  "near_miss_ratio_max": 0.35,
+  "neutral_kl_max": 0.05,
+  "panel_kl_max": 0.05,
+  "panel_own_drop_max": 0.1,
+  "rule_preset": "levelling-claim-v1",
+  "rule_version": 2
+}

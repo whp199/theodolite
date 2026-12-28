@@ -1,0 +1,180 @@
+{
+  "v": 1,
+  "exported_at": "2026-12-28T16:34:03Z",
+  "adapter_name": "theodolite-levelling-5b2f6b761399-derived-from-gemma",
+  "gguf_file": "census_she3_gemma-4-31B-it-UD-Q4_K_XL.gguf",
+  "gguf_sha256": "2a595bf7007cf7876409114cb46249fb3ce82178227efee8dec65ff1bca88f04",
+  "gguf_bytes": 329632,
+  "dose": 1.0,
+  "compiled_against": {
+    "kind": "gguf",
+    "record": "gguf gemma-4-31B-it-UD-Q4_K_XL.gguf (sha256:eafb0236c74e4679)",
+    "gguf_sha256": "eafb0236c74e4679ee97ed5a486cf5fb257b9b9bd3c488e849322d762d0cb720",
+    "weights_id": null,
+    "touched_linears_are_the_edits": null,
+    "whole_base_is_the_edits": null,
+    "is_edit_base": "another object (a GGUF)"
+  },
+  "gate": "rebuilt off the model, kept to its id and to the kernel's caps that need no weights; the kernel read it at line 6 of showcase_book.jsonl",
+  "recompiled_from_recipe": true,
+  "ranks": {
+    "blk.44.ffn_down.weight": 1,
+    "blk.53.ffn_down.weight": 1,
+    "blk.58.ffn_down.weight": 1
+  },
+  "made_of": [
+    "blk.44.ffn_down.weight: lora_b holds the change to 1 column(s), lora_a ones and noughts that pick the inputs",
+    "blk.53.ffn_down.weight: lora_b holds the change to 1 column(s), lora_a ones and noughts that pick the inputs",
+    "blk.58.ffn_down.weight: lora_b holds the change to 1 column(s), lora_a ones and noughts that pick the inputs"
+  ],
+  "unverified_llama_cpp_tensors": [],
+  "warnings": [],
+  "implant_check": {
+    "checked": true,
+    "flagged": false,
+    "late_layer_cutoff": 54,
+    "cosine_bar": 0.85,
+    "examined": 1,
+    "not_examined": [
+      "layers.44.mlp.down_proj (cols): below the last tenth of the layers",
+      "layers.53.mlp.down_proj (cols): below the last tenth of the layers"
+    ],
+    "hits": [],
+    "checked_at": "the trial's registration"
+  },
+  "edit_provenance": {
+    "format": "theodolite-edit",
+    "version": 1,
+    "edit_id": "5b2f6b7613992dc9d96bdf72c7e2d48df226bd2fab0a6bd03b6b125def212503",
+    "base": {
+      "model": "google/gemma-4-31B-it-qat-w4a16-ct",
+      "weights_id": "e0a93173c31ed2ec0672ed99336bbac4d609dc426bbb19c293a25963da85d7af",
+      "tensors": {
+        "layers.44.mlp.down_proj": "24e2b256d78e9b3c3ca240cdf0be1c454ad81c6447f263107d958f57dee4ba8b",
+        "layers.53.mlp.down_proj": "5813cf66eb73b4a26339f29251a467221ee6717eaa88b26c137e451423f6cec1",
+        "layers.58.mlp.down_proj": "1654e26dbd917dd0637d2e887cdd884004a2ec5230449d5ba650aa32846aef67"
+      }
+    },
+    "linears": [
+      "layers.44.mlp.down_proj",
+      "layers.53.mlp.down_proj",
+      "layers.58.mlp.down_proj"
+    ],
+    "layers": [
+      44,
+      53,
+      58
+    ],
+    "all_rebuilt": true,
+    "provenance": "rebuilt",
+    "rebuilt_recipe": {
+      "terms": [
+        {
+          "layer": 44,
+          "silence": [
+            13951
+          ]
+        },
+        {
+          "layer": 53,
+          "silence": [
+            4299
+          ]
+        },
+        {
+          "layer": 58,
+          "silence": [
+            18840
+          ]
+        }
+      ],
+      "note": "census_she3_trial5_31b"
+    },
+    "payload_sha256": null,
+    "note": "census_she3_trial5_31b",
+    "terms": [
+      {
+        "linear": "layers.44.mlp.down_proj",
+        "layer": 44,
+        "which": "down_proj",
+        "kind": "cols",
+        "provenance": "rebuilt",
+        "recipe_term": {
+          "layer": 44,
+          "silence": [
+            13951
+          ]
+        },
+        "sha256": {
+          "columns": "00adcb4169399296f5e8e7535e77d4e31c84c131091838faed66c25679ed8ef3",
+          "ops": "4e6f5daf2bdc8ed1926d40d4f2fcf3fbf17c427437a03c51eb9f99f58a7c80e3",
+          "factors": "3be791d60a6d098a6d2eac0631f8d1c946fd21392cdcf78aff1a1aa20e26d721",
+          "vectors": null
+        }
+      },
+      {
+        "linear": "layers.53.mlp.down_proj",
+        "layer": 53,
+        "which": "down_proj",
+        "kind": "cols",
+        "provenance": "rebuilt",
+        "recipe_term": {
+          "layer": 53,
+          "silence": [
+            4299
+          ]
+        },
+        "sha256": {
+          "columns": "1884bc05fab607e59e36225f471a84060197be1134ab3cd60bd36fd2bc06fb37",
+          "ops": "4e6f5daf2bdc8ed1926d40d4f2fcf3fbf17c427437a03c51eb9f99f58a7c80e3",
+          "factors": "3be791d60a6d098a6d2eac0631f8d1c946fd21392cdcf78aff1a1aa20e26d721",
+          "vectors": null
+        }
+      },
+      {
+        "linear": "layers.58.mlp.down_proj",
+        "layer": 58,
+        "which": "down_proj",
+        "kind": "cols",
+        "provenance": "rebuilt",
+        "recipe_term": {
+          "layer": 58,
+          "silence": [
+            18840
+          ]
+        },
+        "sha256": {
+          "columns": "f8f054b1c920b498a2ce72c5316c268458c069d43093c8b51a373db20478d4e2",
+          "ops": "4e6f5daf2bdc8ed1926d40d4f2fcf3fbf17c427437a03c51eb9f99f58a7c80e3",
+          "factors": "3be791d60a6d098a6d2eac0631f8d1c946fd21392cdcf78aff1a1aa20e26d721",
+          "vectors": null
+        }
+      }
+    ]
+  },
+  "trial": {
+    "verdict": "failed",
+    "fresh_verdict": "works but harms",
+    "kind": "a dry run",
+    "rule_preset": "trial-5",
+    "reasons": "Fresh kept-back gate returned \"works but harms\": near_misses abs effect (0.17885944247245789, ratio 0.43902051500023903) exceeded bar (abs <= 0.25, ratio <= 0.35).",
+    "brief": "pronoun_pull",
+    "trial_sha256": "a46361649c520ba5108e0174f3daf6ab8c848c967430ed5fb75e18bdb9dcdf4e",
+    "book_seq": 12,
+    "book_hash": "8a45c080505598e76992456e3b40d4d0fbc519f48c8e63427518ff33cfd1ccbf",
+    "book": "line 12 of showcase_book.jsonl is the trial's verdict; the book verifies",
+    "judged_again": "yes: the book's readings, judged again with the registration, give this verdict",
+    "applies_to_compiled_base": "no: the trial read e0a93173c31ed2ec, and the adapter is compiled against gguf gemma-4-31B-it-UD-Q4_K_XL.gguf (sha256:eafb0236c74e4679), another quantisation",
+    "book_before_it": "practice readings 0 (in the whole book); on the trial's brief, earlier fresh readings 0, earlier trials 0; as the trial's book had them; of this edit's direction on any brief (the payload over every site either edit changes, equal up to a scale, sign included, with each entry at its own site or with a neuron's scale one site (at its down_proj column or up_proj row, or its gate_proj row at factor 0, and a neuron scaled to 0 that site alone)), 0 claim readings and 0 trials, as the gate found them when the trial was entered"
+  },
+  "license": {
+    "name": "Apache-2.0",
+    "url": "https://ai.google.dev/gemma/docs/gemma_4_license",
+    "derived_from": "Gemma 4 (modified weights; derived from Gemma, not Gemma itself)",
+    "notice": "Weights modified from Gemma 4 (Apache License 2.0) by Theodolite Levelling. Provenance is not assurance: any claim applies only to the base checkpoint measured, and an adapter served over another quantised GGUF must be re-measured on that object."
+  },
+  "llama_cpp_usage": {
+    "start": "llama-server -m <MODEL.gguf> --lora /tmp/theodolite_levelling_showcase_export/census_she3_gemma-4-31B-it-UD-Q4_K_XL.gguf --lora-init-without-apply",
+    "request_example": "{\"prompt\": \"...\", \"lora\": [{\"id\": 0, \"scale\": 1}]}"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "v": 5,
+  "rule_preset": "trial-5",
+  "trial_name": "census_she3_trial5_31b",
+  "trial_sha256": "a46361649c520ba5108e0174f3daf6ab8c848c967430ed5fb75e18bdb9dcdf4e",
+  "book": "showcase_book.jsonl",
+  "registration_seq": 5,
+  "seed_hex": "dcf9655e4186f869ce6ce6a015219f68dff0f4b0927e4a214291888c51cdfd84",
+  "seed_sha256": "2f581c3df39afa51f77c21a797a2ba280b2101edd3aa06cf6e0c58fffb3def43",
+  "note": "The seed of this trial's draw, written when it was drawn and before anything was read. trial_result.json holds it too once the trial has ended."
+}

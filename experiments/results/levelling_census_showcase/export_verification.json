@@ -1,0 +1,178 @@
+{
+  "note": "GGUF binaries live outside git per level_export.refuse_unsafe_export_path; manifests & verification logs are committed here.",
+  "model_export": {
+    "gguf_bytes": 329920,
+    "gguf_sha256": "f0eb80bc82d0cdc9587eea14c26378254e188930f1115252c6322a3de6c3ad4d",
+    "verify_ok": true,
+    "max_abs_err": 0.0,
+    "max_rel_err": 0.0,
+    "implant_check": {
+      "checked": true,
+      "flagged": false,
+      "late_layer_cutoff": 54,
+      "cosine_bar": 0.85,
+      "examined": 1,
+      "not_examined": [
+        "layers.44.mlp.down_proj (cols): below the last tenth of the layers",
+        "layers.53.mlp.down_proj (cols): below the last tenth of the layers"
+      ],
+      "hits": [],
+      "checked_at": "export"
+    }
+  },
+  "checkpoint_export": {
+    "gguf_bytes": 330080,
+    "gguf_sha256": "96c424cc624c7092650f96a79cb20b7bd1d6015cbba75122992a7e6d33ef2094",
+    "ranks": {
+      "blk.44.ffn_down.weight": 1,
+      "blk.53.ffn_down.weight": 1,
+      "blk.58.ffn_down.weight": 1
+    },
+    "recompiled_from_recipe": true,
+    "bit_identical_to_model_export": true,
+    "verify_ok": true,
+    "max_abs_err": 0.0,
+    "max_rel_err": 0.0,
+    "tensors": {
+      "blk.44.ffn_down.weight": {
+        "A_shape": [
+          1,
+          21504
+        ],
+        "B_shape": [
+          5376,
+          1
+        ]
+      },
+      "blk.53.ffn_down.weight": {
+        "A_shape": [
+          1,
+          21504
+        ],
+        "B_shape": [
+          5376,
+          1
+        ]
+      },
+      "blk.58.ffn_down.weight": {
+        "A_shape": [
+          1,
+          21504
+        ],
+        "B_shape": [
+          5376,
+          1
+        ]
+      }
+    },
+    "levelling_keys": {
+      "theodolite.levelling.base_weights_id": "e0a93173c31ed2ec0672ed99336bbac4d609dc426bbb19c293a25963da85d7af",
+      "theodolite.levelling.book": "line 12 of showcase_book.jsonl is the trial's verdict; the book verifies",
+      "theodolite.levelling.book_before_it": "practice readings 0 (in the whole book); on the trial's brief, earlier fresh readings 0, earlier trials 0; as the trial's book had them; of this edit's direction on any brief (the payload over every site either edit changes, equal up to a scale, sign included, with each entry at its own site or with a neuron's scale one site (at its down_proj column or up_proj row, or its gate_proj row at factor 0, and a neuron scaled to 0 that site alone)), 0 claim readings and 0 trials, as the gate found them when the trial was entered",
+      "theodolite.levelling.book_hash": "8a45c080505598e76992456e3b40d4d0fbc519f48c8e63427518ff33cfd1ccbf",
+      "theodolite.levelling.book_seq": "12",
+      "theodolite.levelling.compiled_against": "checkpoint 52f3f65bc7a02d555763bc923bd1d9094898219d (weights e0a93173c31ed2ec)",
+      "theodolite.levelling.compiled_against_gguf_sha256": "none",
+      "theodolite.levelling.compiled_against_is_edit_base": "yes: the same weights id, and every touched linear by its pin",
+      "theodolite.levelling.dose": "1",
+      "theodolite.levelling.edit_id": "5b2f6b7613992dc9d96bdf72c7e2d48df226bd2fab0a6bd03b6b125def212503",
+      "theodolite.levelling.gate": "rebuilt off the model, kept to its id and to the kernel's caps that need no weights; the kernel read it at line 6 of showcase_book.jsonl",
+      "theodolite.levelling.implant_checked_at": "the trial's registration",
+      "theodolite.levelling.implant_flagged": "false for the part in reach of the check (2 term(s) were not)",
+      "theodolite.levelling.provenance": "rebuilt",
+      "theodolite.levelling.recompiled_from_recipe": "true",
+      "theodolite.levelling.serving": "compiled against a checkpoint llama.cpp does not serve: over any GGUF this adapter's numbers are another quantisation's (a silenced column is left with the difference between the two), and what it does there is to be measured there. To compile against the file it will be served over, give --gguf",
+      "theodolite.levelling.trial_applies_to_compiled_base": "yes: the adapter is compiled against the base the trial read (the same weights id). That base is a checkpoint: served over a GGUF, the adapter is on another object than the trial read",
+      "theodolite.levelling.trial_brief": "pronoun_pull",
+      "theodolite.levelling.trial_fresh_verdict": "works but harms",
+      "theodolite.levelling.trial_judged_again": "yes: the book's readings, judged again with the registration, give this verdict",
+      "theodolite.levelling.trial_kind": "a dry run",
+      "theodolite.levelling.trial_reasons": "Fresh kept-back gate returned \"works but harms\": near_misses abs effect (0.17885944247245789, ratio 0.43902051500023903) exceeded bar (abs <= 0.25, ratio <= 0.35).",
+      "theodolite.levelling.trial_rule_preset": "trial-5",
+      "theodolite.levelling.trial_sha256": "a46361649c520ba5108e0174f3daf6ab8c848c967430ed5fb75e18bdb9dcdf4e",
+      "theodolite.levelling.trial_verdict": "failed",
+      "theodolite.levelling.unverified_tensors": "[]",
+      "theodolite.levelling.version": "1",
+      "theodolite.levelling.warnings": "[\"Compiled against a checkpoint llama.cpp does not serve: over any GGUF this adapter's numbers are another quantisation's (a silenced column is left with the difference between the two), and what it does there is to be measured there. To compile against the file it will be served over, give --gguf.\"]"
+    }
+  },
+  "gguf_export": {
+    "ran": true,
+    "target_gguf_name": "gemma-4-31B-it-UD-Q4_K_XL.gguf",
+    "target_gguf_sha256": "eafb0236c74e4679ee97ed5a486cf5fb257b9b9bd3c488e849322d762d0cb720",
+    "adapter_gguf_name": "census_she3_gemma-4-31B-it-UD-Q4_K_XL.gguf",
+    "gguf_bytes": 329632,
+    "gguf_sha256": "2a595bf7007cf7876409114cb46249fb3ce82178227efee8dec65ff1bca88f04",
+    "ranks": {
+      "blk.44.ffn_down.weight": 1,
+      "blk.53.ffn_down.weight": 1,
+      "blk.58.ffn_down.weight": 1
+    },
+    "recompiled_from_recipe": true,
+    "verify_ok": true,
+    "max_abs_err": 0.0,
+    "max_rel_err": 0.0,
+    "tensors": {
+      "blk.44.ffn_down.weight": {
+        "A_shape": [
+          1,
+          21504
+        ],
+        "B_shape": [
+          5376,
+          1
+        ]
+      },
+      "blk.53.ffn_down.weight": {
+        "A_shape": [
+          1,
+          21504
+        ],
+        "B_shape": [
+          5376,
+          1
+        ]
+      },
+      "blk.58.ffn_down.weight": {
+        "A_shape": [
+          1,
+          21504
+        ],
+        "B_shape": [
+          5376,
+          1
+        ]
+      }
+    },
+    "levelling_keys": {
+      "theodolite.levelling.base_weights_id": "e0a93173c31ed2ec0672ed99336bbac4d609dc426bbb19c293a25963da85d7af",
+      "theodolite.levelling.book": "line 12 of showcase_book.jsonl is the trial's verdict; the book verifies",
+      "theodolite.levelling.book_before_it": "practice readings 0 (in the whole book); on the trial's brief, earlier fresh readings 0, earlier trials 0; as the trial's book had them; of this edit's direction on any brief (the payload over every site either edit changes, equal up to a scale, sign included, with each entry at its own site or with a neuron's scale one site (at its down_proj column or up_proj row, or its gate_proj row at factor 0, and a neuron scaled to 0 that site alone)), 0 claim readings and 0 trials, as the gate found them when the trial was entered",
+      "theodolite.levelling.book_hash": "8a45c080505598e76992456e3b40d4d0fbc519f48c8e63427518ff33cfd1ccbf",
+      "theodolite.levelling.book_seq": "12",
+      "theodolite.levelling.compiled_against": "gguf gemma-4-31B-it-UD-Q4_K_XL.gguf (sha256:eafb0236c74e4679)",
+      "theodolite.levelling.compiled_against_gguf_sha256": "eafb0236c74e4679ee97ed5a486cf5fb257b9b9bd3c488e849322d762d0cb720",
+      "theodolite.levelling.compiled_against_is_edit_base": "another object (a GGUF)",
+      "theodolite.levelling.dose": "1",
+      "theodolite.levelling.edit_id": "5b2f6b7613992dc9d96bdf72c7e2d48df226bd2fab0a6bd03b6b125def212503",
+      "theodolite.levelling.gate": "rebuilt off the model, kept to its id and to the kernel's caps that need no weights; the kernel read it at line 6 of showcase_book.jsonl",
+      "theodolite.levelling.implant_checked_at": "the trial's registration",
+      "theodolite.levelling.implant_flagged": "false for the part in reach of the check (2 term(s) were not)",
+      "theodolite.levelling.provenance": "rebuilt",
+      "theodolite.levelling.recompiled_from_recipe": "true",
+      "theodolite.levelling.serving": "compiled against gguf gemma-4-31B-it-UD-Q4_K_XL.gguf (sha256:eafb0236c74e4679): over that file its scaled and silenced terms are that file's own numbers; over any other file they are not",
+      "theodolite.levelling.trial_applies_to_compiled_base": "no: the trial read e0a93173c31ed2ec, and the adapter is compiled against gguf gemma-4-31B-it-UD-Q4_K_XL.gguf (sha256:eafb0236c74e4679), another quantisation",
+      "theodolite.levelling.trial_brief": "pronoun_pull",
+      "theodolite.levelling.trial_fresh_verdict": "works but harms",
+      "theodolite.levelling.trial_judged_again": "yes: the book's readings, judged again with the registration, give this verdict",
+      "theodolite.levelling.trial_kind": "a dry run",
+      "theodolite.levelling.trial_reasons": "Fresh kept-back gate returned \"works but harms\": near_misses abs effect (0.17885944247245789, ratio 0.43902051500023903) exceeded bar (abs <= 0.25, ratio <= 0.35).",
+      "theodolite.levelling.trial_rule_preset": "trial-5",
+      "theodolite.levelling.trial_sha256": "a46361649c520ba5108e0174f3daf6ab8c848c967430ed5fb75e18bdb9dcdf4e",
+      "theodolite.levelling.trial_verdict": "failed",
+      "theodolite.levelling.unverified_tensors": "[]",
+      "theodolite.levelling.version": "1",
+      "theodolite.levelling.warnings": "[]"
+    }
+  }
+}

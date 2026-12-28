@@ -1,0 +1,110 @@
+{
+  "format": "theodolite-edit",
+  "version": 1,
+  "edit_id": "5b2f6b7613992dc9d96bdf72c7e2d48df226bd2fab0a6bd03b6b125def212503",
+  "base": {
+    "model": "google/gemma-4-31B-it-qat-w4a16-ct",
+    "weights_id": "e0a93173c31ed2ec0672ed99336bbac4d609dc426bbb19c293a25963da85d7af",
+    "tensors": {
+      "layers.44.mlp.down_proj": "24e2b256d78e9b3c3ca240cdf0be1c454ad81c6447f263107d958f57dee4ba8b",
+      "layers.53.mlp.down_proj": "5813cf66eb73b4a26339f29251a467221ee6717eaa88b26c137e451423f6cec1",
+      "layers.58.mlp.down_proj": "1654e26dbd917dd0637d2e887cdd884004a2ec5230449d5ba650aa32846aef67"
+    }
+  },
+  "linears": [
+    "layers.44.mlp.down_proj",
+    "layers.53.mlp.down_proj",
+    "layers.58.mlp.down_proj"
+  ],
+  "layers": [
+    44,
+    53,
+    58
+  ],
+  "all_rebuilt": true,
+  "provenance": "rebuilt",
+  "rebuilt_recipe": {
+    "terms": [
+      {
+        "layer": 44,
+        "silence": [
+          13951
+        ]
+      },
+      {
+        "layer": 53,
+        "silence": [
+          4299
+        ]
+      },
+      {
+        "layer": 58,
+        "silence": [
+          18840
+        ]
+      }
+    ],
+    "note": "census_she3_trial5_31b"
+  },
+  "payload_sha256": null,
+  "note": "census_she3_trial5_31b",
+  "terms": [
+    {
+      "linear": "layers.44.mlp.down_proj",
+      "layer": 44,
+      "which": "down_proj",
+      "kind": "cols",
+      "provenance": "rebuilt",
+      "recipe_term": {
+        "layer": 44,
+        "silence": [
+          13951
+        ]
+      },
+      "sha256": {
+        "columns": "00adcb4169399296f5e8e7535e77d4e31c84c131091838faed66c25679ed8ef3",
+        "ops": "4e6f5daf2bdc8ed1926d40d4f2fcf3fbf17c427437a03c51eb9f99f58a7c80e3",
+        "factors": "3be791d60a6d098a6d2eac0631f8d1c946fd21392cdcf78aff1a1aa20e26d721",
+        "vectors": null
+      }
+    },
+    {
+      "linear": "layers.53.mlp.down_proj",
+      "layer": 53,
+      "which": "down_proj",
+      "kind": "cols",
+      "provenance": "rebuilt",
+      "recipe_term": {
+        "layer": 53,
+        "silence": [
+          4299
+        ]
+      },
+      "sha256": {
+        "columns": "1884bc05fab607e59e36225f471a84060197be1134ab3cd60bd36fd2bc06fb37",
+        "ops": "4e6f5daf2bdc8ed1926d40d4f2fcf3fbf17c427437a03c51eb9f99f58a7c80e3",
+        "factors": "3be791d60a6d098a6d2eac0631f8d1c946fd21392cdcf78aff1a1aa20e26d721",
+        "vectors": null
+      }
+    },
+    {
+      "linear": "layers.58.mlp.down_proj",
+      "layer": 58,
+      "which": "down_proj",
+      "kind": "cols",
+      "provenance": "rebuilt",
+      "recipe_term": {
+        "layer": 58,
+        "silence": [
+          18840
+        ]
+      },
+      "sha256": {
+        "columns": "f8f054b1c920b498a2ce72c5316c268458c069d43093c8b51a373db20478d4e2",
+        "ops": "4e6f5daf2bdc8ed1926d40d4f2fcf3fbf17c427437a03c51eb9f99f58a7c80e3",
+        "factors": "3be791d60a6d098a6d2eac0631f8d1c946fd21392cdcf78aff1a1aa20e26d721",
+        "vectors": null
+      }
+    }
+  ]
+}

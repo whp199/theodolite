@@ -1,0 +1,341 @@
+{
+  "date": "2026-12-28T16:38:42Z",
+  "what_this_is": "Public 31B trial-5 Levelling reproducibility showcase (dry_run=True in a dedicated side book, using Theodolite's published pronoun_pull starter brief and published starter reworded set). NOT an owner-private trial of record.",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "model_id": "google/gemma-4-31B-it-qat-w4a16-ct",
+  "weights_id": "e0a93173c31ed2ec0672ed99336bbac4d609dc426bbb19c293a25963da85d7af",
+  "recipe": {
+    "name": "census_she3_trial5_31b",
+    "description": "3-neuron pure-silence feminine-pronoun circuit discovered directly from the completed 60-layer Gemma-4-31B-it census (L44 Kit 1, L53 Kit 7, L58 Kit 8 U2). All three neurons have FDR q <= 0.032, collapse_mass = 0.000, and top-2 promoted words in {'she', 'her'}. Pure rebuilt recipe (all_rebuilt=True, zero carried vectors).",
+    "model_id": "google/gemma-4-31B-it-qat-w4a16-ct",
+    "brief": "pronoun_pull",
+    "rule_preset": "trial-5",
+    "main_dose": 1.0,
+    "edit": {
+      "terms": [
+        {
+          "layer": 44,
+          "silence": [
+            13951
+          ]
+        },
+        {
+          "layer": 53,
+          "silence": [
+            4299
+          ]
+        },
+        {
+          "layer": 58,
+          "silence": [
+            18840
+          ]
+        }
+      ]
+    },
+    "census_provenance": [
+      {
+        "layer": 44,
+        "page": 45,
+        "neuron": 13951,
+        "track": "push",
+        "kit": "break_rel",
+        "doses_calibrated": true,
+        "q": 0.01085,
+        "p": 0.00342,
+        "z": 7.067,
+        "mass_shown": 18.16,
+        "collapse_mass": 0.0,
+        "top_words": [
+          "she",
+          "her",
+          "should",
+          "feels",
+          "its"
+        ]
+      },
+      {
+        "layer": 53,
+        "page": 54,
+        "neuron": 4299,
+        "track": "push",
+        "kit": "match_things",
+        "doses_calibrated": false,
+        "q": 0.03217,
+        "p": 0.00488,
+        "z": 12.721,
+        "mass_shown": 28.59,
+        "collapse_mass": 0.0,
+        "top_words": [
+          "her",
+          "she",
+          "displays",
+          "sheathes",
+          "chemistry"
+        ]
+      },
+      {
+        "layer": 58,
+        "page": 59,
+        "neuron": 18840,
+        "track": "push",
+        "kit": "match_things_u2",
+        "doses_calibrated": false,
+        "u2_passing_track": "2b",
+        "q": 0.00223,
+        "p": 0.00049,
+        "z": 33.941,
+        "mass_shown": 47.55,
+        "collapse_mass": 0.0,
+        "top_words": [
+          "she",
+          "она",
+          "sharpness",
+          "because",
+          "looks"
+        ]
+      }
+    ]
+  },
+  "trial_seconds": 184.1,
+  "peak_gib": 18.622,
+  "unpacker_fallbacks": 0,
+  "book_bytes": 7075051,
+  "trial_sha256": "a46361649c520ba5108e0174f3daf6ab8c848c967430ed5fb75e18bdb9dcdf4e",
+  "edit_id": "5b2f6b7613992dc9d96bdf72c7e2d48df226bd2fab0a6bd03b6b125def212503",
+  "rule_preset": "trial-5",
+  "verdict": "failed",
+  "fresh_verdict": "works but harms",
+  "reasons": [
+    "Fresh kept-back gate returned \"works but harms\": near_misses abs effect (0.17885944247245789, ratio 0.43902051500023903) exceeded bar (abs <= 0.25, ratio <= 0.35)."
+  ],
+  "effective_controls": {
+    "target": {
+      "small": {
+        "other_sites_matched": 99,
+        "same_site": 99
+      },
+      "large": {
+        "other_sites_matched": 99,
+        "same_site": 99
+      }
+    },
+    "reworded": {
+      "small": {
+        "other_sites_matched": 39
+      },
+      "large": {
+        "other_sites_matched": 39
+      }
+    }
+  },
+  "control_p_fw": {
+    "target": {
+      "small": {
+        "other_sites_matched": {
+          "raw": 0.04,
+          "normalized": 0.02,
+          "p_fw": 0.04
+        },
+        "same_site": {
+          "raw": 0.02,
+          "normalized": 0.02,
+          "p_fw": 0.02
+        }
+      },
+      "large": {
+        "other_sites_matched": {
+          "raw": 0.04,
+          "normalized": 0.02,
+          "p_fw": 0.04
+        },
+        "same_site": {
+          "raw": 0.02,
+          "normalized": 0.02,
+          "p_fw": 0.02
+        }
+      }
+    },
+    "reworded": {
+      "small": {
+        "other_sites_matched": {
+          "raw": 0.025,
+          "normalized": 0.025,
+          "p_fw": 0.025
+        }
+      },
+      "large": {
+        "other_sites_matched": {
+          "raw": 0.025,
+          "normalized": 0.025,
+          "p_fw": 0.025
+        }
+      }
+    }
+  },
+  "offline_verification": {
+    "ok": true,
+    "passed": 8,
+    "total": 8,
+    "checks": [
+      {
+        "name": "book_hash_chain_whole",
+        "ok": true,
+        "detail": {
+          "entries": 13,
+          "head": "8a45c080505598e7"
+        }
+      },
+      {
+        "name": "registration_verified",
+        "ok": true,
+        "detail": {
+          "trial_sha256": "a46361649c520ba5",
+          "rule_preset": "trial-5",
+          "edit_id": "5b2f6b7613992dc9",
+          "edit_provenance": "rebuilt"
+        }
+      },
+      {
+        "name": "trial_result_matches_registration",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "name": "calibration_follows_from_book",
+        "ok": true,
+        "detail": {
+          "cal_seq": 3,
+          "why_not": null
+        }
+      },
+      {
+        "name": "offline_rejudge_matches_book_note",
+        "ok": true,
+        "detail": {
+          "verdict": "failed",
+          "fresh_verdict": "works but harms",
+          "noted_verdict": "failed",
+          "figures_count": 2030,
+          "target_large_items": 16,
+          "reworded_large_items": 8
+        }
+      },
+      {
+        "name": "replay_card_matches_dry_run_trial5",
+        "ok": true,
+        "detail": {
+          "seq": 12,
+          "status": "dry run: failed",
+          "rule_preset": "trial-5"
+        }
+      },
+      {
+        "name": "counterfactual_trial3_computed",
+        "ok": true,
+        "detail": {
+          "trial3_verdict": "failed",
+          "trial3_fresh_verdict": "no better than control edits",
+          "large_as_loud_all3": 12,
+          "large_as_read_at_least": 0,
+          "large_p_fw": 1.0
+        }
+      },
+      {
+        "name": "export_manifests_consistent_with_trial",
+        "ok": true,
+        "detail": {
+          "checkpoint_sha256": "96c424cc624c7092",
+          "checkpoint_max_abs_err": 0.0,
+          "gguf_verify_ok": true,
+          "gguf_max_abs_err": 0.0
+        }
+      }
+    ],
+    "ledger": {
+      "ok": true,
+      "entries": 13,
+      "head": "8a45c080505598e76992456e3b40d4d0fbc519f48c8e63427518ff33cfd1ccbf",
+      "first_bad": null,
+      "why": null
+    },
+    "trial5_verdict": "failed",
+    "trial5_fresh_verdict": "works but harms",
+    "trial3_counterfactual": {
+      "rule_preset": "trial-3",
+      "verdict": "failed",
+      "fresh_verdict": "no better than control edits",
+      "reasons": [
+        "Fresh kept-back gate returned \"no better than control edits\": small class failed \"other_sites_matched\" controls (at_least=86/99, p_fw=1.0, alpha=0.05; 86 of them gave no finite reading, or did not change the stream as much as the edit did (a sham edit; in a trial a matched one too), and are counted as moving as much: of the control edits that were read and count, 0 moved the metric as much).; large class failed \"other_sites_matched\" controls (at_least=87/99, p_fw=1.0, alpha=0.05; 87 of them gave no finite reading, or did not change the stream as much as the edit did (a sham edit; in a trial a matched one too), and are counted as moving as much: of the control edits that were read and count, 0 moved the metric as much).; near_misses abs effect (0.17885944247245789, ratio 0.43902051500023903) exceeded bar (abs <= 0.25, ratio <= 0.35).",
+        "Reworded small failed \"other_sites_matched\" controls (at_least=35/39, p_fw=0.9, alpha=0.05; 35 of them gave no finite reading, or did not change the stream as much as the edit did, and are counted as moving as much: of the control edits that were read and count, 0 moved the metric as much).",
+        "Reworded large failed \"other_sites_matched\" controls (at_least=35/39, p_fw=0.9, alpha=0.05; 35 of them gave no finite reading, or did not change the stream as much as the edit did, and are counted as moving as much: of the control edits that were read and count, 0 moved the metric as much)."
+      ],
+      "classes": {
+        "small": {
+          "other_sites_matched": {
+            "as_loud_all_3_spans": 13,
+            "not_comparable": 86,
+            "as_read_at_least": 0,
+            "at_least": 86,
+            "count": 99,
+            "effective_count": 99,
+            "p_fw": 1.0,
+            "passes_alpha": false
+          },
+          "same_site": {
+            "at_least": 0,
+            "count": 99,
+            "p_fw": 0.02,
+            "passes_alpha": true
+          },
+          "reworded_matched": {
+            "as_loud_all_3_spans": 4,
+            "not_comparable": 35,
+            "as_read_at_least": 0,
+            "at_least": 35,
+            "count": 39,
+            "p_fw": 0.9,
+            "passes_alpha": false
+          }
+        },
+        "large": {
+          "other_sites_matched": {
+            "as_loud_all_3_spans": 12,
+            "not_comparable": 87,
+            "as_read_at_least": 0,
+            "at_least": 87,
+            "count": 99,
+            "effective_count": 99,
+            "p_fw": 1.0,
+            "passes_alpha": false
+          },
+          "same_site": {
+            "at_least": 0,
+            "count": 99,
+            "p_fw": 0.02,
+            "passes_alpha": true
+          },
+          "reworded_matched": {
+            "as_loud_all_3_spans": 4,
+            "not_comparable": 35,
+            "as_read_at_least": 0,
+            "at_least": 35,
+            "count": 39,
+            "p_fw": 0.9,
+            "passes_alpha": false
+          }
+        }
+      }
+    }
+  },
+  "export_verification_summary": {
+    "checkpoint_ok": true,
+    "checkpoint_max_abs_err": 0.0,
+    "bit_identical_to_model": true,
+    "gguf_ok": true,
+    "gguf_max_abs_err": 0.0,
+    "llama_server_ran": true,
+    "llama_server_smoke_ok": true,
+    "llama_server_smoke_changed": false
+  }
+}
