@@ -753,9 +753,10 @@ function layerPrimaryCount(r) {
   }
   const q05 = toNum(r.push_q05_count) ?? 0;
   const beats = toNum(r.push_beats_all_controls_count) ?? 0;
-  const u2b = toNum(r.u2_2b_count) ?? 0;
-  // For L30-L59, show push_q05_count if >0, else u2_2b_count or beats_all_controls so low-q layers still remain visible
-  return q05 > 0 ? q05 : Math.max(u2b, beats);
+  const u2a = r.u2_pass_2a ? (toNum(r.u2_2a_count) ?? 0) : 0;
+  const u2b = r.u2_pass_2b ? (toNum(r.u2_2b_count) ?? 0) : 0;
+  // For L30-L59, show push_q05_count if >0, else passing U2 count or beats_all_controls so low-q layers remain visible
+  return q05 > 0 ? q05 : Math.max(u2a, u2b, beats);
 }
 
 function layerSecondaryCount(r) {
@@ -877,10 +878,10 @@ function updateStripReadout(layer) {
         text: cal ? `Output · Push (${r.design}) · calibrated` : `Output · Push (${r.design}) · uncalibrated`,
       }),
     );
-    const extraU2 =
-      toNum(r.u2_2b_count) !== null
-        ? ` · U2 2A: ${fmtInt(r.u2_2a_count)}, 2B: ${fmtInt(r.u2_2b_count)}`
-        : "";
+    const hasU2 = toNum(r.u2_2a_count) !== null || toNum(r.u2_2b_count) !== null;
+    const u2aStr = `${fmtInt(r.u2_2a_count)}${r.u2_pass_2a === false ? " (miss)" : ""}`;
+    const u2bStr = `${fmtInt(r.u2_2b_count)}${r.u2_pass_2b === false ? " (miss)" : ""}`;
+    const extraU2 = hasU2 ? ` · U2 2A: ${u2aStr}, 2B: ${u2bStr}` : "";
     frag.append(
       document.createTextNode(
         `  q≤0.05: ${fmtInt(r.push_q05_count)} · beats all controls: ${fmtInt(r.push_beats_all_controls_count)}${extraU2}`,
@@ -915,6 +916,17 @@ function togglePinLayer(layer) {
   void runSearch();
 }
 
+function resetStripReadout() {
+  dom.stripReadout.replaceChildren(
+    el("span", {
+      class: "muted",
+      text: "Hover or focus any layer bar to inspect yield, calibration, and audit figures; click to filter.",
+    }),
+    dom.clearLayerPinBtn,
+  );
+  dom.clearLayerPinBtn.hidden = true;
+}
+
 function clearLayerPin() {
   state.pinnedLayer = null;
   if (state.track === "nf") {
@@ -930,14 +942,7 @@ function clearLayerPin() {
   state.page = 0;
   syncControlsFromState();
   updateStripHighlight();
-  dom.stripReadout.replaceChildren(
-    el("span", {
-      class: "muted",
-      text: "Hover or focus any layer bar to inspect yield, calibration, and audit figures; click to filter.",
-    }),
-    dom.clearLayerPinBtn,
-  );
-  dom.clearLayerPinBtn.hidden = true;
+  resetStripReadout();
   void runSearch();
 }
 
@@ -1898,7 +1903,8 @@ function generateSinglePyTorchSnippet({ layer, page, neuron, isInput, face }) {
       `    activations.append(x[:, :, NEURON].detach().float().cpu())`,
       `    if SCALE != 1.0:`,
       `        x = x.clone()`,
-      `        x[:, 1:, NEURON] *= SCALE  # spare <bos> attention sink at pos 0`,
+      `        sl = slice(1, None) if x.shape[1] > 1 else slice(None)  # spare <bos> on prefill, act on decode steps`,
+      `        x[:, sl, NEURON] *= SCALE`,
       `        return (x, *inputs[1:])`,
       ``,
       `handle = lm.layers[LAYER].mlp.down_proj.register_forward_pre_hook(hook_down_proj_in)`,
@@ -1928,7 +1934,8 @@ function generateSinglePyTorchSnippet({ layer, page, neuron, isInput, face }) {
     `    h = out[0] if isinstance(out, tuple) else out`,
     `    delta = (DOSE * STREAM_P50) * u.to(h.device, h.dtype)`,
     `    h = h.clone()`,
-    `    h[:, 1:, :] += delta  # spare <bos> attention sink at pos 0`,
+    `    sl = slice(1, None) if h.shape[1] > 1 else slice(None)  # spare <bos> on prefill, steer all decode steps`,
+    `    h[:, sl, :] += delta`,
     `    return (h, *out[1:]) if isinstance(out, tuple) else h`,
     ``,
     `handle = blk.register_forward_hook(hook_resid_post)`,
@@ -2113,11 +2120,21 @@ function renderRecipeDrawer() {
       },
     });
 
+    const l0AddWarn =
+      item.layer === 0 && item.mode === "add"
+        ? el("div", {
+            class: "red",
+            style: "font-size: 13px; margin-top: 2px;",
+            text: "Layer 0 add is excluded from llama.cpp control-vector export (llama.cpp rejects direction.0); use mul or PyTorch hooks.",
+          })
+        : null;
+
     ul.append(
       el("li", { class: "recipe-item" }, [
         el("div", {}, [
           el("div", { class: "mono", text: `L${item.layer} (p.${item.layer + 1}) · N${item.neuron}` }),
           el("div", { class: "muted", style: "font-size: 14px;", text: item.summary || "—" }),
+          l0AddWarn,
         ]),
         el("div", { class: "recipe-item-controls" }, [modeSelect, doseInput, removeBtn]),
       ]),
@@ -2128,16 +2145,39 @@ function renderRecipeDrawer() {
 
   // Combined Snippets
   const addItems = state.recipe.filter((x) => x.mode === "add");
+  const addExportable = addItems.filter((x) => x.layer >= 1);
+  const addL0Skipped = addItems.filter((x) => x.layer === 0);
   const mulItems = state.recipe.filter((x) => x.mode === "mul");
 
+  if (addL0Skipped.length) {
+    frag.append(
+      el("div", { class: "caveat-box is-uncal" }, [
+        el("p", { class: "caveat-title red", text: "Layer 0 Excluded from GGUF Control Vector" }),
+        el("p", {
+          text:
+            `llama.cpp refuses direction.0 (scripts/export_control_vector.py requires layer >= 1), so L0 neuron(s) ` +
+            `${addL0Skipped.map((x) => `N${x.neuron}`).join(", ")} are omitted from the control-vector CLI command below. ` +
+            `Switch them to mode "mul" (export_lora.py supports L0) or use the PyTorch hook snippet instead.`,
+        }),
+      ]),
+    );
+  }
+
   const cliLines = [];
-  if (addItems.length) {
-    const setArg = addItems.map((x) => `${x.layer}:${x.neuron}:${x.dose}`).join(",");
+  if (addExportable.length) {
+    const setArg = addExportable.map((x) => `${x.layer}:${x.neuron}:${x.dose}`).join(",");
     cliLines.push(
-      `# Additive push recipe -> llama.cpp Control Vector GGUF (${addItems.length} neuron${addItems.length === 1 ? "" : "s"}):`,
+      `# Additive push recipe -> llama.cpp Control Vector GGUF (${addExportable.length} neuron${addExportable.length === 1 ? "" : "s"}):`,
       `.venv/bin/python -I scripts/export_control_vector.py \\`,
       `  --set ${setArg} -o theodolite-recipe.gguf`,
       `llama-server -m gemma-4-31B-it-Q4_K_M.gguf --control-vector-scaled theodolite-recipe.gguf:1`,
+    );
+  }
+  if (addL0Skipped.length) {
+    if (cliLines.length) cliLines.push("");
+    cliLines.push(
+      `# Note: skipped L0 add entry/entries (${addL0Skipped.map((x) => `L0:N${x.neuron}`).join(", ")}) — llama.cpp rejects direction.0.`,
+      `# Use mode "mul" via scripts/export_lora.py or the PyTorch hook snippet below for L0.`,
     );
   }
   if (mulItems.length) {
@@ -2169,7 +2209,8 @@ function renderRecipeDrawer() {
     `    if entry["mode"] == "mul":`,
     `        def _pre(_m, inp, n=n, d=d):`,
     `            x = inp[0].clone()`,
-    `            x[:, 1:, n] *= d  # spare <bos>`,
+    `            sl = slice(1, None) if x.shape[1] > 1 else slice(None)  # spare <bos> on prefill, act on decode steps`,
+    `            x[:, sl, n] *= d`,
     `            return (x, *inp[1:])`,
     `        handles.append(blk.mlp.down_proj.register_forward_pre_hook(_pre))`,
     `    else:`,
@@ -2177,7 +2218,8 @@ function renderRecipeDrawer() {
     `        u = u / u.norm().clamp(min=1e-30)`,
     `        def _post(_m, _i, out, u=u, d=d):`,
     `            h = (out[0] if isinstance(out, tuple) else out).clone()`,
-    `            h[:, 1:, :] += (d * 150.0) * u.to(h.device, h.dtype)  # replace 150.0 with layer p50`,
+    `            sl = slice(1, None) if h.shape[1] > 1 else slice(None)  # spare <bos> on prefill, steer decode steps`,
+    `            h[:, sl, :] += (d * 150.0) * u.to(h.device, h.dtype)  # replace 150.0 with layer p50`,
     `            return (h, *out[1:]) if isinstance(out, tuple) else h`,
     `        handles.append(blk.register_forward_hook(_post))`,
     `# Run model.generate(...), then: for h in handles: h.remove()`,
@@ -2262,13 +2304,17 @@ function reportCopyStatus(button, ok) {
   );
 }
 
-function legacyCopy(text) {
+function legacyCopy(text, sourceEl = null) {
   const prev = document.activeElement;
   const area = Object.assign(document.createElement("textarea"), { value: text });
   area.setAttribute("readonly", "");
-  area.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
-  document.body.append(area);
+  area.style.cssText = "position:fixed;inset-block-start:0;inset-inline-start:0;opacity:0;pointer-events:none";
+  // Mount inside any open modal <dialog> so document.body being inert does not block selection/copy
+  const host = sourceEl?.closest?.("dialog[open]") || document.querySelector("dialog[open]") || document.body;
+  host.append(area);
+  area.focus({ preventScroll: true });
   area.select();
+  area.setSelectionRange(0, text.length);
   try {
     return document.execCommand("copy");
   } finally {
@@ -2285,13 +2331,13 @@ async function performCopy(button, target) {
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
-    } else if (!legacyCopy(text)) {
+    } else if (!legacyCopy(text, button)) {
       throw new Error("clipboard unavailable");
     }
     reportCopyStatus(button, true);
   } catch {
     try {
-      if (legacyCopy(text)) {
+      if (legacyCopy(text, button)) {
         reportCopyStatus(button, true);
         return;
       }
@@ -2599,6 +2645,7 @@ function wireEvents() {
     state.page = 0;
     syncControlsFromState();
     updateStripHighlight();
+    resetStripReadout();
     void runSearch();
   });
 
