@@ -273,6 +273,7 @@ All 60 layers are published under **Apache-2.0** (with zero raw corpus text) at 
 
 - **Zero-GPU Browser Search:** [`docs/explorer/index.html`](explorer/index.html) (DuckDB-WASM client querying the HF Parquet files directly across all 60 layers).
 - **Python / Colab Quickstart:** [`examples/census_quickstart.ipynb`](../examples/census_quickstart.ipynb) (load via `datasets` / `duckdb`, search concepts across `L0–L59`, export PyTorch hooks or `llama.cpp` control vectors).
+- **Downstream 31B Weight-Editing Showcase:** [`docs/LEVELLING_SHOWCASE.md`](LEVELLING_SHOWCASE.md) (public 31B `trial-5` Levelling reproducibility showcase using census-discovered neurons `L44 N13951`, `L53 N4299`, `L58 N18840`, offline hash-chain replay, and bit-exact `llama.cpp` GGUF LoRA verification).
 - **Reproduce Figure 1:** `python scripts/plot_census_60layers.py` (reads directly from committed JSONs under `experiments/results/`).
 
 ---

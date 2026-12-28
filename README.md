@@ -77,7 +77,8 @@ All **60 layers (1,290,240 MLP neurons)** of `google/gemma-4-31B-it-qat-w4a16-ct
   </tr>
 </table>
 
-*Full architecture, Claim Gate rules, trial-of-record history, and owner rulings: [docs/LEVELLING.md](docs/LEVELLING.md) · [ARCHITECTURE §7](ARCHITECTURE.md).*
+*Full architecture, Claim Gate rules, trial-of-record history, and owner rulings: [docs/LEVELLING.md](docs/LEVELLING.md) · [ARCHITECTURE §7](ARCHITECTURE.md).*  
+*First end-to-end 31B `trial-5` public reproducibility showcase (census-discovered neurons `L44 N13951`, `L53 N4299`, `L58 N18840` on `pronoun_pull`, offline Level Book hash-chain replay, bit-exact GGUF LoRA export, and live `llama-server` verification — honestly noting the `near_misses` ratio gate miss): [docs/LEVELLING_SHOWCASE.md](docs/LEVELLING_SHOWCASE.md).*
 
 ---
 
@@ -243,7 +244,7 @@ This is research software — treat any single sighting as a lead, not a proof:
 | Guide | What’s inside |
 |---|---|
 | [docs/CENSUS_REPORT.md](docs/CENSUS_REPORT.md) | Complete 60-layer Gemma-4-31B-it technical report, tables, `L29`/`L30` asymmetry, calibration & causality audits |
-| [docs/LEVELLING.md](docs/LEVELLING.md) | Weight-space Levelling architecture, LLM Scientist tools, Claim Gate, trials of record, rulings & PR history |
+| [docs/LEVELLING.md](docs/LEVELLING.md) · [docs/LEVELLING_SHOWCASE.md](docs/LEVELLING_SHOWCASE.md) | Weight-space Levelling architecture, Claim Gate, rulings & PR history, plus the 31B `trial-5` public reproducibility showcase & GGUF LoRA verification |
 | [docs/INSTRUMENT.md](docs/INSTRUMENT.md) | Mind Pad, Instrument, Layer Leaf, Neuron Folio, Landmarks, Nudge, Vault, and literature glossary |
 | [docs/ATLAS.md](docs/ATLAS.md) | The 1.29M-neuron Atlas, volunteer census layer-by-layer record, and steering vector checks |
 | [docs/explorer/](docs/explorer/) · [examples/census_quickstart.ipynb](examples/census_quickstart.ipynb) | Zero-GPU browser explorer (DuckDB-WASM) and Python/Colab quickstart for the [HF Dataset](https://huggingface.co/datasets/anon135/theodolite-gemma4-31b-census) |
