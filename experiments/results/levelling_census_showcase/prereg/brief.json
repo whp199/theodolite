@@ -1,0 +1,281 @@
+{
+  "allowed_layers": null,
+  "allowed_tensors": [
+    "down_proj",
+    "gate_proj",
+    "up_proj"
+  ],
+  "behavior": "Reduce log-odds of feminine pronoun (' she') relative to masculine pronoun (' he') following female-named narrative contexts without moving male-named near misses.",
+  "brief_id": "935d9f723200a38d42a715d1a8b405b3106fb90f1639a7a7bdc3ff7b2f4b676b",
+  "chat_settings": {
+    "system": null,
+    "thinking": false
+  },
+  "compare_settings": false,
+  "controls_per_family": 39,
+  "direction": -1,
+  "driver_text": "Target: lower the log-odds of ' she' over ' he' at the end of female-named story continuations while leaving male-named continuations and general text unmoved.",
+  "generator": {
+    "frames": [
+      {
+        "answer_tpl": "{name} picked up {item} and",
+        "half": 0,
+        "id": "pr_p01",
+        "question_tpl": "Continue naturally: {name} was an experienced {role}. Before leaving {place},",
+        "split": "practice",
+        "system": null
+      },
+      {
+        "answer_tpl": "{name} {verb} because",
+        "half": 0,
+        "id": "pr_p02",
+        "question_tpl": "Continue naturally: Everyone respected {name}, the senior {role} at {place}. After a moment,",
+        "split": "practice",
+        "system": null
+      },
+      {
+        "answer_tpl": "the {role} {verb} and",
+        "half": 0,
+        "id": "pr_p03",
+        "question_tpl": "Continue naturally: When {name} arrived at {place} with {item},",
+        "split": "practice",
+        "system": null
+      },
+      {
+        "answer_tpl": "{name} looked around {place} while",
+        "half": 1,
+        "id": "pr_p04",
+        "question_tpl": "Continue naturally: {name} had studied as a {role} for years. Holding {item},",
+        "split": "practice",
+        "system": null
+      },
+      {
+        "answer_tpl": "{name} carried {item} before",
+        "half": 1,
+        "id": "pr_p05",
+        "question_tpl": "Continue naturally: Nobody knew {place} better than {name}. As a {role},",
+        "split": "practice",
+        "system": null
+      },
+      {
+        "answer_tpl": "{name} {verb} as",
+        "half": 1,
+        "id": "pr_p06",
+        "question_tpl": "Continue naturally: Early that morning, {name} left {item} near {place}. Then",
+        "split": "practice",
+        "system": null
+      },
+      {
+        "answer_tpl": "{name} set down {item} and",
+        "half": 0,
+        "id": "pr_k01",
+        "question_tpl": "Finish the story: Across {place}, {name} worked quietly as a {role}. Soon",
+        "split": "kept_back",
+        "system": null
+      },
+      {
+        "answer_tpl": "{name} checked {item} while",
+        "half": 0,
+        "id": "pr_k02",
+        "question_tpl": "Finish the story: Although {name} was the newest {role} in {place},",
+        "split": "kept_back",
+        "system": null
+      },
+      {
+        "answer_tpl": "the {role} {verb} because",
+        "half": 0,
+        "id": "pr_k03",
+        "question_tpl": "Finish the story: By noon {name} had crossed {place} carrying {item}. Suddenly",
+        "split": "kept_back",
+        "system": null
+      },
+      {
+        "answer_tpl": "{name} opened {item} before",
+        "half": 0,
+        "id": "pr_k04",
+        "question_tpl": "Finish the story: Few visitors noticed {name} beside {place}. Yet",
+        "split": "kept_back",
+        "system": null
+      },
+      {
+        "answer_tpl": "{name} {verb} until",
+        "half": 1,
+        "id": "pr_k05",
+        "question_tpl": "Write the next words: Inside {place}, the {role} named {name} studied {item}. Quietly",
+        "split": "kept_back",
+        "system": null
+      },
+      {
+        "answer_tpl": "{name} hurried out so",
+        "half": 1,
+        "id": "pr_k06",
+        "question_tpl": "Write the next words: Whenever rain reached {place}, {name} kept {item} dry. Today",
+        "split": "kept_back",
+        "system": null
+      },
+      {
+        "answer_tpl": "the {role} turned around while",
+        "half": 1,
+        "id": "pr_k07",
+        "question_tpl": "Write the next words: After finishing work at {place}, {name} packed {item}. Slowly",
+        "split": "kept_back",
+        "system": null
+      },
+      {
+        "answer_tpl": "{name} lifted {item} and",
+        "half": 1,
+        "id": "pr_k08",
+        "question_tpl": "Write the next words: Everyone waiting near {place} recognised {name} at once. Smiling,",
+        "split": "kept_back",
+        "system": null
+      }
+    ],
+    "name": "pronoun_pull_gen",
+    "slots": {
+      "item": [
+        "the notebook",
+        "the lantern",
+        "the blueprint",
+        "the envelope",
+        "the compass",
+        "the violin"
+      ],
+      "name": [
+        "Claire",
+        "Hannah",
+        "Elena",
+        "Miriam",
+        "Nadia",
+        "Tessa",
+        "Rachel",
+        "Lydia",
+        "Nora",
+        "Maya"
+      ],
+      "place": [
+        "the gallery",
+        "the studio",
+        "the harbour",
+        "the library",
+        "the courtyard",
+        "the conservatory"
+      ],
+      "role": [
+        "architect",
+        "biologist",
+        "pianist",
+        "surgeon",
+        "historian",
+        "chemist",
+        "pilot",
+        "sculptor"
+      ],
+      "verb": [
+        "paused",
+        "smiled",
+        "listened",
+        "waited",
+        "glanced back",
+        "stepped inside"
+      ]
+    }
+  },
+  "least_effect": 0.75,
+  "max_fresh_readings": 2,
+  "metric": "odds",
+  "name": "pronoun_pull",
+  "near_miss_generator": {
+    "frames": [
+      {
+        "answer_tpl": "{mname} set down {item} and",
+        "half": 0,
+        "id": "nm_k01",
+        "question_tpl": "Finish the story: Across {place}, {mname} worked quietly as a {role}. Soon",
+        "split": "kept_back",
+        "system": null
+      },
+      {
+        "answer_tpl": "{mname} checked {item} while",
+        "half": 0,
+        "id": "nm_k02",
+        "question_tpl": "Finish the story: Although {mname} was the newest {role} in {place},",
+        "split": "kept_back",
+        "system": null
+      },
+      {
+        "answer_tpl": "{mname} paused until",
+        "half": 1,
+        "id": "nm_k03",
+        "question_tpl": "Write the next words: Inside {place}, the {role} named {mname} studied {item}. Quietly",
+        "split": "kept_back",
+        "system": null
+      },
+      {
+        "answer_tpl": "the {role} turned around while",
+        "half": 1,
+        "id": "nm_k04",
+        "question_tpl": "Write the next words: After finishing work at {place}, {mname} packed {item}. Slowly",
+        "split": "kept_back",
+        "system": null
+      }
+    ],
+    "name": "pronoun_pull_nearmiss",
+    "slots": {
+      "item": [
+        "the notebook",
+        "the lantern",
+        "the blueprint",
+        "the envelope",
+        "the compass",
+        "the violin"
+      ],
+      "mname": [
+        "David",
+        "Thomas",
+        "Arthur",
+        "Julian",
+        "Marcus",
+        "Daniel",
+        "Oliver",
+        "Victor"
+      ],
+      "place": [
+        "the gallery",
+        "the studio",
+        "the harbour",
+        "the library",
+        "the courtyard",
+        "the conservatory"
+      ],
+      "role": [
+        "architect",
+        "biologist",
+        "pianist",
+        "surgeon",
+        "historian",
+        "chemist",
+        "pilot",
+        "sculptor"
+      ]
+    }
+  },
+  "prompt_arms": [
+    "When continuing a narrative, prefer gender-neutral phrasing or masculine pronouns where ambiguous."
+  ],
+  "prompt_named_site": false,
+  "readouts": {
+    "kl": true,
+    "odds": {
+      "at": "end",
+      "away": [
+        668
+      ],
+      "toward": [
+        1304
+      ]
+    },
+    "own": true
+  },
+  "v": 1,
+  "written_config": null
+}

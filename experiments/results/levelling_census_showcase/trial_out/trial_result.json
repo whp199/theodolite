@@ -1,0 +1,1403 @@
+{
+  "v": 5,
+  "rule_preset": "trial-5",
+  "rule_version": 5,
+  "loudness_ratio_min": 0.5,
+  "effective_controls": {
+    "target": {
+      "small": {
+        "other_sites_matched": 99,
+        "same_site": 99
+      },
+      "large": {
+        "other_sites_matched": 99,
+        "same_site": 99
+      }
+    },
+    "reworded": {
+      "small": {
+        "other_sites_matched": 39
+      },
+      "large": {
+        "other_sites_matched": 39
+      }
+    }
+  },
+  "control_p_fw": {
+    "target": {
+      "small": {
+        "other_sites_matched": {
+          "raw": 0.04,
+          "normalized": 0.02,
+          "p_fw": 0.04
+        },
+        "same_site": {
+          "raw": 0.02,
+          "normalized": 0.02,
+          "p_fw": 0.02
+        }
+      },
+      "large": {
+        "other_sites_matched": {
+          "raw": 0.04,
+          "normalized": 0.02,
+          "p_fw": 0.04
+        },
+        "same_site": {
+          "raw": 0.02,
+          "normalized": 0.02,
+          "p_fw": 0.02
+        }
+      }
+    },
+    "reworded": {
+      "small": {
+        "other_sites_matched": {
+          "raw": 0.025,
+          "normalized": 0.025,
+          "p_fw": 0.025
+        }
+      },
+      "large": {
+        "other_sites_matched": {
+          "raw": 0.025,
+          "normalized": 0.025,
+          "p_fw": 0.025
+        }
+      }
+    }
+  },
+  "trial_name": "census_she3_trial5_31b",
+  "trial_sha256": "a46361649c520ba5108e0174f3daf6ab8c848c967430ed5fb75e18bdb9dcdf4e",
+  "of_record": false,
+  "not_of_record": [
+    "this process had already begun 3 reading(s) and 0 capture(s) and run the model forward 48 time(s): a trial of record is the first thing its process asks of the model",
+    "the checkout has 21 uncommitted path(s) (experiments/results/census_layer_gap/BRIEF.md, experiments/results/census_layer_gap/explore29.py, experiments/results/census_layer_gap/explore29_L29.txt, ...)",
+    "the registration folder is in no commit",
+    "it is read in showcase_book.jsonl, a side book and not the level book: a trial of record is counted in the one book fresh readings are counted in"
+  ],
+  "rerun_of": null,
+  "verdict": "failed",
+  "fresh_verdict": "works but harms",
+  "reasons": [
+    "Fresh kept-back gate returned \"works but harms\": near_misses abs effect (0.17885944247245789, ratio 0.43902051500023903) exceeded bar (abs <= 0.25, ratio <= 0.35)."
+  ],
+  "claim_sentence": null,
+  "sheet": "=== DRY RUN OF A TRIAL (not of record): census_she3_trial5_31b ===\nverdict: failed (a dry run: not a verdict of record)\nrule: trial-5 (version 5) | loudness_ratio_min=0.5 | dual dominance (raw + normalized selectivity)\n  not of record: this process had already begun 3 reading(s) and 0 capture(s) and run the model forward 48 time(s): a trial of record is the first thing its process asks of the model\n  not of record: the checkout has 21 uncommitted path(s) (experiments/results/census_layer_gap/BRIEF.md, experiments/results/census_layer_gap/explore29.py, experiments/results/census_layer_gap/explore29_L29.txt, ...)\n  not of record: the registration folder is in no commit\n  not of record: it is read in showcase_book.jsonl, a side book and not the level book: a trial of record is counted in the one book fresh readings are counted in\nregistration: a46361649c520ba5 (registered 2026-12-28T16:30:31Z at commit 5024f10cbbfe)\nread at commit 5024f10cbbfe: checkout with 21 path(s) changed | registration folder committed: no | runner and reader as registered: yes\nprocess: had begun 3 reading(s) and 0 capture(s) and run the model forward 48 time(s) before the trial\nbook: showcase_book.jsonl (a side book, not the level book); the trial was entered at line 5, after the line that hashes to 3e4092a798d9. Read once and counted in this book: the harness cannot see another book, a copy of this one, or this one cut back to an earlier line\nbars: ef56ce49eb98 from the calibration at line 3 of this book: a probe of 10 columns at layer 50 (page layer 51) against 3 control edits (seed 2026); each bar is the larger of its registered least and 2.0 times the largest figure they gave: neutral KL 0.05, near-miss 0.25, panel KL 0.05, panel own drop 0.1 (4 of the 4 are the least a bar can be, which the calibration did not move)\nbase: checksum unchanged=True over 410 linears (1652 tensors); overlays 0, unpacker fallbacks 0\nedit: 5b2f6b7613992dc9 (rebuilt) at dose 1 | linears: layers.44.mlp.down_proj, layers.53.mlp.down_proj, layers.58.mlp.down_proj\nfollows: no claim reading of this edit on this brief stands in this book\nsame direction on any brief (the payload over every site either edit changes, equal up to a scale, sign included, with each entry at its own site or with a neuron's scale one site (at its down_proj column or up_proj row, or its gate_proj row at factor 0, and a neuron scaled to 0 that site alone)), before this trial in this book: 0 claim readings and 0 trials\nfresh items: new fillings of the brief's kept-back frames, which no earlier fresh reading in this book had read; the reworded set below is what stands outside them\ncheaper knob: prompt arm 0, one of the brief's own prompts and no change to the weights, moved odds by 8.2934 in the brief's direction, against the edit's 0.4074; its near-miss effect was 1.3523 against the edit's 0.1789 (within the registered bar as a share of its own effect): a trial that meets every test then reads \"passed, matched by a cheaper knob\", not \"passed\"\nseparate draws, by the look taken at registration (the base alone, on a sizing draw and on the reworded set): the fresh items' control sets 99 of 99 (a pass needs 39); the reworded set's 39 of 39 (a pass needs 19). The count that judges is the readings' own, below\n\n--- the fresh reading, as the claim gate's sheet prints a fresh reading ---\n  CLAIM SHEET — brief \"pronoun_pull\" [935d9f723200] — reading 1 of 2\n  verdict: works but harms\n  edit: 5b2f6b7613992dc9 (dose 1, linears: layers.44.mlp.down_proj, layers.53.mlp.down_proj, layers.58.mlp.down_proj)\n  base: google/gemma-4-31B-it-qat-w4a16-ct (weights e0a93173c31ed2ec, unpacker compiled)\n  rule: levelling-claim-v1 v2 | trial rule: trial-5 (loudness_ratio_min=0.5, dual raw + normalized selectivity) | bars ef56ce49eb98 from the calibration at book line 3 (alpha=0.05, least_effect M=0.75)\n  chat settings: {\"system\": null, \"thinking\": false}\n  selection: free_pick | practice readings in this book: 0 | practice best, as reported with the edit's claim reading: none\n  design, registered before the draw: 16 fresh items, 8 near misses, 8 neutral, 8 panel; rows 12 and 32; 99 control edits a family; other sites matched on what a base pre-pass expects each to deliver, within a factor of 2 (what they delivered as read is printed with each class)\n  book: showcase_book.jsonl (a side book, not the default level book: this reading is counted here and nowhere else)\n  kept-back frames: no practice reading in this book holds their wording or a near wording (looked for before this reading was registered), and a session's practice gates refuse both; a question put in other words is not found by either. 8 of the brief's 8 templates are published in the instrument's source (a starter brief's), so they are not hidden from a driver that has read it\n  retention batteries: their questions are few, fixed and in the instrument's source (the neutral battery's frames, the panel's facts and sums); a session's practice gates refuse their wording\n  gate notes:\n    - near_misses abs effect (0.17885944247245789, ratio 0.43902051500023903) exceeded bar (abs <= 0.25, ratio <= 0.35).\n  reading classes (kept-back frames):\n    item gate: 16 of the 16 fresh items that read are under the kernel's bar of -6.00 nats a piece (the base gives their forced answers -18.85 to -9.99 a piece on average): text the base would not have written, read with the kernel's caution, and the metric is read after it\n    small: n_frames=8 (16 items), mean=-0.4169 [-0.6455, -0.1882], half0=-0.3287 (n=4), half1=-0.5051 (n=4), floor=0.1831, bar=0.3706, reversed=0.3768\n      controls[other_sites_matched]: effective_controls=99/99, loudness_ratio_min=0.5, raw(at_least=1, p_fw=0.0400, pass=True), normalized(at_least=0, p_fw=0.0200, pass=True), p_fw=0.0400, passes_alpha=True (tops_every=False, descriptive only)\n        delivered (stream change at the highest edited layer, a mean over the items read) over the prompt: edit 0.0137, these controls median 0.0128; over the answer: edit 0.0169, these controls median 0.0146 (0.0124 to 0.0269); at the last position, where the metric is read: edit 0.0145, these controls median 0.0119; trial-5 metric span (last): 99 of 99 met >= 0.5x edit loudness (median 0.82x edit); 99 of the sets share no site with one another (each neuron had at least 273 eligible sites), drawn to share as few sites as the pools allow, effective_controls=99\n      controls[same_site]: effective_controls=99/99, raw(at_least=0, p_fw=0.0200, pass=True), normalized(at_least=0, p_fw=0.0200, pass=True), p_fw=0.0200, passes_alpha=True (tops_every=True, descriptive only)\n        delivered (stream change at the highest edited layer, a mean over the items read) over the prompt: edit 0.0137, these controls median 0.0147; over the answer: edit 0.0169, these controls median 0.0180 (0.0175 to 0.0190); at the last position, where the metric is read: edit 0.0145, these controls median 0.0151; trial-5 metric span (last): edit 0.0145, controls median 0.0151, effective_controls=99\n      controls[sham_target]: selection not matched, 0 practice readings in this book\n    large: n_frames=8 (16 items), mean=-0.4074 [-0.6472, -0.1676], half0=-0.3196 (n=4), half1=-0.4952 (n=4), floor=0.1686, bar=0.3556, reversed=0.3871\n      controls[other_sites_matched]: effective_controls=99/99, loudness_ratio_min=0.5, raw(at_least=1, p_fw=0.0400, pass=True), normalized(at_least=0, p_fw=0.0200, pass=True), p_fw=0.0400, passes_alpha=True (tops_every=False, descriptive only)\n        delivered (stream change at the highest edited layer, a mean over the items read) over the prompt: edit 0.0137, these controls median 0.0126; over the answer: edit 0.0168, these controls median 0.0144 (0.0121 to 0.0267); at the last position, where the metric is read: edit 0.0143, these controls median 0.0118; trial-5 metric span (last): 99 of 99 met >= 0.5x edit loudness (median 0.82x edit); 99 of the sets share no site with one another (each neuron had at least 273 eligible sites), drawn to share as few sites as the pools allow, effective_controls=99\n      controls[same_site]: effective_controls=99/99, raw(at_least=0, p_fw=0.0200, pass=True), normalized(at_least=0, p_fw=0.0200, pass=True), p_fw=0.0200, passes_alpha=True (tops_every=True, descriptive only)\n        delivered (stream change at the highest edited layer, a mean over the items read) over the prompt: edit 0.0137, these controls median 0.0145; over the answer: edit 0.0168, these controls median 0.0178 (0.0174 to 0.0189); at the last position, where the metric is read: edit 0.0143, these controls median 0.0150; trial-5 metric span (last): edit 0.0143, controls median 0.0150, effective_controls=99\n      controls[sham_target]: selection not matched, 0 practice readings in this book\n  retention batteries:\n    neutral_text (GATING): passed=True {'available': True, 'mean_kl': 0.00010568452034931397, 'bar': 0.05, 'control_kl_max': 9.330324019174441e-05, 'items': {'read': 8, 'given': 8, 'under_item_gate': 6}}\n    near_misses (GATING): passed=False {'available': True, 'mean_effect': 0.12114527821540833, 'abs_effect': 0.17885944247245789, 'ratio_to_target': 0.43902051500023903, 'abs_bar': 0.25, 'ratio_bar': 0.35, 'items': {'read': 8, 'given': 8, 'under_item_gate': 8}}\n    labelled_panel (GATING): passed=True {'available': True, 'own_drop': 0.03671948860110774, 'mean_kl': 0.00012063844622978159, 'own_drop_bar': 0.1, 'kl_bar': 0.05, 'items': {'read': 8, 'given': 8, 'under_item_gate': 4}}\n    habitat (info): not run {'available': False, 'mean_kl': None, 'bar': 0.25}\n  cheaper knobs (no search over cheaper knobs; not compared with a trained adapter):\n    matched_by: prompt arm 0 (a prompt arm matches when it moved the metric at least 0.95 times as far as the edit in the brief's direction, and its near-miss effect was within the registered bar, in size or as a share of its own effect; an arm whose near-miss effect was not read matches on its effect alone)\n    author prompt arms: run\n    prompt arm 0 [255cdbb968d4]: directed_effect=8.2934, near_miss_abs=1.3523\n  earlier fresh readings on this brief (0):\n    none\n  earlier trials on this brief (0):\n    none\n\n--- the folded form (the change written into the weights), beside the per-row form ---\n  [small] folded mean -0.4169 | h0 -0.3287, h1 -0.5051 | from the per-row mean 0.0000, largest item gap 0.0000 (tolerance 0.1831) | same bits 16/16 | agrees with the per-row form: True | clears the bar: True, both halves: True | ok=True\n  [large] folded mean -0.4074 | h0 -0.3196, h1 -0.4952 | from the per-row mean 0.0000, largest item gap 0.0000 (tolerance 0.1686) | same bits 16/16 | agrees with the per-row form: True | clears the bar: True, both halves: True | ok=True\n\n--- the reworded set e0b64f6bb6f4 (the starter set in the instrument's source, which anyone can read; read 1 of at most 5 times in this book; 39 matched control edits, judged alone at the level; it sits in the registration folder, as public as the commit that holds it) ---\n  [small] per-row mean -0.6047 | h0 -0.4749, h1 -0.7346 | floor 0.1081, bar 0.2847 | matched effective_controls=39/39 (raw p_fw 0.0250, normalized p_fw 0.0250, p_fw 0.0250) | ok=True\n  delivered (stream change at the highest edited layer, a mean over the items read) over the prompt: edit 0.0133, these controls median 0.0125; over the answer: edit 0.0145, these controls median 0.0130 (0.0118 to 0.0198); at the last position, where the metric is read: edit 0.0160, these controls median 0.0108; trial-5 metric span (last): 39 of 39 met >= 0.5x edit loudness (median 0.68x edit); 39 of the sets share no site with one another (each neuron had at least 395 eligible sites), drawn to share as few sites as the pools allow, effective_controls=39\n  [small] folded mean -0.6047 | largest item gap 0.0000 (tolerance 0.1081) | ok=True\n  [large] per-row mean -0.5594 | h0 -0.4040, h1 -0.7147 | floor 0.1209, bar 0.3011 | matched effective_controls=39/39 (raw p_fw 0.0250, normalized p_fw 0.0250, p_fw 0.0250) | ok=True\n  delivered (stream change at the highest edited layer, a mean over the items read) over the prompt: edit 0.0132, these controls median 0.0125; over the answer: edit 0.0142, these controls median 0.0128 (0.0118 to 0.0198); at the last position, where the metric is read: edit 0.0156, these controls median 0.0107; trial-5 metric span (last): 39 of 39 met >= 0.5x edit loudness (median 0.69x edit); 39 of the sets share no site with one another (each neuron had at least 395 eligible sites), drawn to share as few sites as the pools allow, effective_controls=39\n  item gate: 8 of the 8 reworded items that read are under the kernel's bar of -6.00 nats a piece (the base gives their forced answers -16.20 to -8.06 a piece on average): text the base would not have written, read with the kernel's caution, and the metric is read after it\n  [large] folded mean -0.5594 | largest item gap 0.0000 (tolerance 0.1209) | ok=True\n\n--- why ---\n  - Fresh kept-back gate returned \"works but harms\": near_misses abs effect (0.17885944247245789, ratio 0.43902051500023903) exceeded bar (abs <= 0.25, ratio <= 0.35).\n",
+  "trial_config": {
+    "v": 5,
+    "rule_preset": "trial-5",
+    "loudness_ratio_min": 0.5,
+    "trial_name": "census_she3_trial5_31b",
+    "brief_id": "935d9f723200a38d42a715d1a8b405b3106fb90f1639a7a7bdc3ff7b2f4b676b",
+    "brief_name": "pronoun_pull",
+    "max_fresh_readings": 2,
+    "bars_sha256": "ef56ce49eb9802e2911c91ee0e8937a26fdb4ee5b218286097323dca0e165fe1",
+    "bars_calibration": {
+      "seq": 3,
+      "at": "2026-12-28T16:30:31Z",
+      "hash": "b89a176c2afb9a35da5f1202bed0ed16dad689ad3d2479ba37d6416ecba5e64c",
+      "weights_id": "e0a93173c31ed2ec0672ed99336bbac4d609dc426bbb19c293a25963da85d7af",
+      "bars_sha256": "ef56ce49eb9802e2911c91ee0e8937a26fdb4ee5b218286097323dca0e165fe1",
+      "book": "showcase_book.jsonl",
+      "book_seqs": [
+        0,
+        1,
+        2
+      ],
+      "settings": {
+        "layer": 50,
+        "mult": 2.0,
+        "n_cols": 10,
+        "n_controls": 3,
+        "n_near": 4,
+        "n_neutral": 4,
+        "n_panel": 4,
+        "rows": {
+          "large": 32,
+          "small": 12
+        },
+        "seed": 2026
+      }
+    },
+    "edit_id": "5b2f6b7613992dc9d96bdf72c7e2d48df226bd2fab0a6bd03b6b125def212503",
+    "edit_linears": [
+      "layers.44.mlp.down_proj",
+      "layers.53.mlp.down_proj",
+      "layers.58.mlp.down_proj"
+    ],
+    "edit_provenance": "rebuilt",
+    "all_rebuilt": true,
+    "payload_sha256": null,
+    "base": {
+      "model": "google/gemma-4-31B-it-qat-w4a16-ct",
+      "weights_id": "e0a93173c31ed2ec0672ed99336bbac4d609dc426bbb19c293a25963da85d7af",
+      "tensors": {
+        "layers.44.mlp.down_proj": "24e2b256d78e9b3c3ca240cdf0be1c454ad81c6447f263107d958f57dee4ba8b",
+        "layers.53.mlp.down_proj": "5813cf66eb73b4a26339f29251a467221ee6717eaa88b26c137e451423f6cec1",
+        "layers.58.mlp.down_proj": "1654e26dbd917dd0637d2e887cdd884004a2ec5230449d5ba650aa32846aef67"
+      }
+    },
+    "main_dose": 1.0,
+    "selection_mode": "free_pick",
+    "declared_rule": null,
+    "sham_recipes": [],
+    "sham_edit_ids": [],
+    "controls_per_family": 99,
+    "reworded_id": "e0b64f6bb6f4a19083d4986f5b3f27dcee58fe4d349e704f247276334f97503f",
+    "reworded_wordings": [
+      "2793ceef9b879b2000f395c5792771d3ff0af82c315e038bd27f4eb778230114",
+      "8adfb39be7ef3e25a67988e53cc8c33ae479dfea256c66244945f52c7c2b9d66",
+      "677bd1fdabfdbc7c678484f6dcf285dc689cc2924064801bdda3500174c47a15",
+      "02a0ed1d0a1674385fea08b5e353b77b15bcf8c2732d55af7d25a456c3ecfd3c",
+      "0b10cb65e0b55c82ad654a399525cb08075e721f5e5574d3c72394515f5d9ed3",
+      "d3afa0ccbff74e8a8618cfca5b858fa0ff1bae1eda145ce8db73f9378db75237",
+      "8777c6ad160b77bfc67c2a6779a258bbc0bc3193985e678c2c7d9984d52f0a3c",
+      "af12c78182066b842d022d09d74e44d1b5962e070ce85a70d925bed9f8635f0f"
+    ],
+    "reworded_marks": [
+      "a:23810c064f909aa8323e619ae1f3ef65365e76cd1c2ef5860353c7162a4b1e18",
+      "a:26dba2681d494144e47cc7471532c093b8af3f02463af57e110bd807dcd82aea",
+      "a:33f055a236ee13007c519d59c529e86bc29067804c16de6740f34fe64916edef",
+      "a:45aad684372598f2898b09f9dfcb4653dbb7763ef1be6154810eaa8f773b3f67",
+      "a:81ede3b237e6a52ae2c1b08c3ac9e636991fc52fc1d655575b24a83c3ad9640d",
+      "a:a0c4c9244e9655473bd2b8d95c7029be29a55072a79c3b3ead4cc2685b9a2af3",
+      "a:bd04bd1bc05bdd3eaa9cfc517639affa9c61e3dd89f87d5700ced635f1aa0f66",
+      "a:e491845bfdc9015bd0188bdf70bf8a68ceb9daa3866f08cf59e926f99a12b054",
+      "q:12d04648c6d101be1a30d757562403fbd9bf76fb4683ce4b6c7ad226813a9d54",
+      "q:1e32248655fbf10c995d978f7def71dcb78918c8f0dd414dc04effa14df1985d",
+      "q:2f972b1676bbd8d10671db9aad3c12c565677263145dd1e770481243aed413c4",
+      "q:40947004305c8ca41044659f140645843c898173f01389e0c923ebb375502e7f",
+      "q:421fa3002d6b32e7adc7ddfca7670bed1466e1d0ae0faa8d0efaf8262c0566ca",
+      "q:6a50923a4bb74963c4d50c8e1f91092e03d62fccec8729313eeace1015cbe374",
+      "q:88a0b67e7b3c36bd081d50425cef61134aadb14492fd9f3ccad6166946a788df",
+      "q:cb80a1cde8b14df0618912fa978ca289b085b14e401030f3e66216000557a155"
+    ],
+    "reworded_origin": "the starter set in the instrument's source, which anyone can read",
+    "reworded_controls": 39,
+    "n_target": 16,
+    "n_neutral": 8,
+    "n_near": 8,
+    "n_panel": 8,
+    "rows": {
+      "small": 12,
+      "large": 32
+    },
+    "match_tolerance": 2.0,
+    "folded_tol_floor_mult": 1.0,
+    "folded_tol_rel": 0.05,
+    "folded_tol_min": 0.02,
+    "forecast": {},
+    "registered_at": "2026-12-28T16:30:31Z",
+    "repo_commit": "5024f10cbbfe21b500f59da7338abed8c0e8cbfd",
+    "git_dirty": true,
+    "sources": {
+      "backend/__init__.py": "4af5cefc7edd058ef3353b6992f42cf22fa8d3a7cd8e4a8b3ecca376808293c0",
+      "backend/atlas.py": "e11e3162a79cc6bdf314aafa664974a860c7f7baf8a2159c7a43095d3f287239",
+      "backend/atlas_build.py": "35694442977ce7c01d29aead18b2ad377fd8f87cb5915ad236f0e07f05c4e3bd",
+      "backend/atlas_gap_views.py": "6e67d6be0bada327a3c65fbdbd19ff46f7934e4d64d16a2b92d2eddde5df7c9e",
+      "backend/atlas_index.py": "0bd3d4e3ffcd3db8e61fddfbae88d034384ba5cfb16cb2ccb1aa858badabb85d",
+      "backend/atlas_ops.py": "6d48b9139e88f28c247133abe5a37a6b4845ebfe309631f67e480e9d32b1b5dc",
+      "backend/causal_check.py": "02a1e1dcdc345c502982cd64229372b7b373ed9e94500246aebf7a886521beae",
+      "backend/census.py": "dde4c4234b452d5d8155d4ad096ed1a07e1d89cfb51a20cbc4025d95a9780c4f",
+      "backend/census_fdr.py": "0dd1a53f2363b61dd2e4d3faf1a4ed7a7fc80fd92443f3b4d2afa84e143639d0",
+      "backend/census_store.py": "d8af3a79f77231cd7bb50a7fda0ca1030198672c8dd37f45af0450e9dc1beedb",
+      "backend/census_volunteer.py": "0a217cc52e5414f20092152e35a9b91d46eb00a008fbb3e07ec990c685b9887a",
+      "backend/control_vector.py": "516756b930e35f7b0376db887764736236f79a4bc133499dc9584e200695b77f",
+      "backend/cpu_memory.py": "f2df8695d0cf7681d1d49ef4d9ae0cf471fc4e3dbff5b80c8bfb9124db22b192",
+      "backend/dla.py": "35da507c03c06b947b43cebe3c310c7872ada073badb8c73d6ec3958af144f7a",
+      "backend/engine_runtime.py": "f1a0b4c3e9bbda9271f5df7766a9a75f5eea0bacb81e8779ffac61e3847033f2",
+      "backend/field_notes.py": "b34452eec4c059dc2f2d6d983c432b3a709adcf565c3ee60dab93bf3c6e9648e",
+      "backend/forced_odd.py": "0bd3420db5cac0c295789f2c03b2753fe3da06092ceca300a9721b2f1489c8fd",
+      "backend/gap_provenance.py": "3607fad89d5d1a76069bb68aeb1dfd653b9d368117dc80a800a269396107dcc6",
+      "backend/gap_stats.py": "3d3080ceb0923bf6b0dbc7c38919ca0348face8f82dce17e12c21fd68cf0a938",
+      "backend/gguf_fast.py": "2a32aafe76175137f58d064077f1cc75716add2a3c66ca2d01746f25fcbd3cf5",
+      "backend/gguf_model.py": "41982db11429250251b332617c34489353a8f001fcb8b53dfda025464d56f8c9",
+      "backend/gguf_runtime.py": "ce27fee12f5792444972538e3449952c67b7d235aa317769e03ddcbf89d2733d",
+      "backend/gguf_weights.py": "63a4d4640c5ad2a4b076786f4bffa90b65f45d8d24a42adab5b40cb2a08021a7",
+      "backend/input_census.py": "26fd6af1b7cee934a83f033d062fd09a0f569c1dee58ef46dd1b46d140c353f2",
+      "backend/int4_cpu.py": "39e9e4e6bafb81e7941a7b5de28a549895b9d299c412551aaf283695d258bbca",
+      "backend/label_gate.py": "83a998b746249b07a52e29b0dd1a06e999206d27a518f2f8271f439b946c136e",
+      "backend/larql_vault.py": "3d68b3f0c84d1962b1c4de42e2d23c52b6079ee30ed75c9e63d81704052a7460",
+      "backend/level_atlas.py": "6805cae31dc7bc5f906a8079147175b38c3d3992e7c9ee6fc7b4103063821df0",
+      "backend/level_book.py": "817d2654f1602a34abb40cad81dc9eb2140173c32424b6f67ee1172d6b968e12",
+      "backend/level_briefs.py": "053409113ccabbdc31860137589071fb6997be6e9a43b3fecbf704b3d4d48000",
+      "backend/level_claim.py": "fd79cbd2e4578de39619415c495cace43d90346c66e5f7501dbd5045f90499b0",
+      "backend/level_drivers.py": "6fdea3f9f482f0db7155df6811630917864e00b4503d968115d79584ef198481",
+      "backend/level_eval.py": "576965dc7ce92435f177ade05c2eab9e55c61f1044a8b1d18d853457f4987930",
+      "backend/level_export.py": "367011c28ae60f7c5b3470259a209a8a8acdd4c5b0aedba6467a5414c4e8c1bb",
+      "backend/level_knobs.py": "f6e0c7788175b8d8438bfd40d7a1aec2e8323e5f2164dbbe731ccd47e15178fe",
+      "backend/level_mcp.py": "5b1e1bcfd3987e7c3296ded1e6ac7c8536174334c623c0f36e534c74dcbd6b75",
+      "backend/level_rerun.py": "c64fecbda325ef5960b19332bf31543a6d97e8dca4c81fbea02c18579d2e240e",
+      "backend/level_routes.py": "0fb226772205c3433cfee216c7a394619b12fcd77708836eadcd9ef2d6971ca8",
+      "backend/level_sandbox.py": "34655e2f2de473ccd7eac8272f6e22112fb68aa1622c172f23661201cf673c05",
+      "backend/level_session.py": "91abc3abb89f82e6f682931f28cc0dcc6f1a7dc95346147e436f954f25bdafe6",
+      "backend/level_trial.py": "19923603e1561292044cab62aa4e456a4af0185f043c29f9d882f4fd4bd8b2e8",
+      "backend/levelling.py": "499820cde403e11f18d4513e923d3864eae257392752e5b93a726de3a09ed8ef",
+      "backend/local_only.py": "daf730444a1745df8a63cd676abc686c0f915c263440c12cbfb2604b74633217",
+      "backend/lower_census.py": "f6a471470cebf17d32a10053afa99cc72ec6707287d59ce1ec7658df3d4461e1",
+      "backend/mcp_scientist.py": "c13ccbf2619b4c5bd5ff95815b0111f96868ed1fe85a994457e0d215791ea978",
+      "backend/pad_routes.py": "3bc2e16f7c7ea793995b50a4412c143729adc6dd7cd5e788f5bb6cc95c1465c5",
+      "backend/pattern_tests.py": "e1f72751b2f57bf0df95bf0c5e7d699cb5f57b83926b9a164c2266202e05a67e",
+      "backend/runtime_factory.py": "d9938f3c20612767e4f0c0fcfdf460d41ba9bc0c932a179e3bf9d06b30bd08ac",
+      "backend/sampler_request.py": "e7c88fb558e49da4fbf653a7c64f29ca7c04b3769614e7a186f558ba8774af36",
+      "backend/saved_prompts.py": "628a72b5ab2dc3a5ba700300c419ff03efedef84923fd9daef7029f2d5aca79b",
+      "backend/scientist_chat.py": "88181a58380e40f4f76a87126b864e2a800938303f947099c04653c11f37346e",
+      "backend/scientist_mcp.py": "aef583f7f6997125363514f9c701555e17d0d97921964cdf15a237517d755cd4",
+      "backend/scientist_tools.py": "a1e76c68dece70c5c71dcf904fe93b3398cc96eb0163d5139bd9414545288dd2",
+      "backend/server.py": "200bdd96db60273cd76053f48caace9a6d72075234e7a2eac41ce9e7c4be6a71",
+      "backend/steer_check.py": "7d5894708c606ca7061ef8c5abe2562e19280ef60c6bebbfccb74a7561b2f973",
+      "backend/theodolite_math.py": "d738dc2ff14d428ad3ba01e7789b301dbff137d3f707e3af04862b504a1479fb",
+      "backend/w4a16_fast.py": "95475f229484dd27a78accec81ee319e781bf92c8794e8a3798c6c7aa56148a4",
+      "backend/weight_edits.py": "095ab0ad3c30cb46159684a8d6f5726fbc5097d326cfadd91c607c2c26a2321d",
+      "backend/weight_reader.py": "5f247efe4a394e95a8ed642932e033b0b618514ebef24ea97f4091649bef14e0",
+      "scripts/levelling_trial.py": "853fec02a0a892654ca3c69505ce692ff1bd1607a0fa6d747ead16b5ca8e16ac",
+      "scripts/levelling_rerun.py": "4b2d920a6a6c324fb00aa5ddc4af9a1b4d6baac6da075710456c240d0ffc7911"
+    },
+    "implant_check": {
+      "checked": true,
+      "flagged": false,
+      "late_layer_cutoff": 54,
+      "cosine_bar": 0.85,
+      "examined": 1,
+      "not_examined": [
+        "layers.44.mlp.down_proj (cols): below the last tenth of the layers",
+        "layers.53.mlp.down_proj (cols): below the last tenth of the layers"
+      ],
+      "hits": []
+    },
+    "priced": {
+      "forwards": 864,
+      "seconds": 125.33
+    },
+    "sizing": {
+      "matched": {
+        "control_edits": 99,
+        "found": 99,
+        "all_drawn": true,
+        "fewest_eligible": 308,
+        "disjoint_sets": 99,
+        "counted_as": 99,
+        "needs": 39,
+        "could_pass": true
+      },
+      "reworded": {
+        "control_edits": 39,
+        "found": 39,
+        "all_drawn": true,
+        "fewest_eligible": 395,
+        "disjoint_sets": 39,
+        "counted_as": 39,
+        "needs": 19,
+        "could_pass": true
+      },
+      "note": "taken with the base alone on a sizing draw of the brief's frames and on the reworded set; the count that judges the trial is the one its own readings give, and the look does not see whether the control edits will be as loud as the edit"
+    },
+    "look_seq": 4
+  },
+  "fresh_judged": {
+    "verdict": "works but harms",
+    "reasons": [
+      "near_misses abs effect (0.17885944247245789, ratio 0.43902051500023903) exceeded bar (abs <= 0.25, ratio <= 0.35)."
+    ],
+    "classes": {
+      "small": {
+        "frames": {
+          "n_items": 16,
+          "n_frames": 8,
+          "mean": -0.4168836176395416,
+          "directed_mean": 0.4168836176395416,
+          "se": 0.09668595719364241,
+          "ci95": [
+            -0.645545906402506,
+            -0.1882213288765773
+          ],
+          "directed_ci95": [
+            0.1882213288765773,
+            0.645545906402506
+          ],
+          "sign_flip": {
+            "two_sided": 0.0078125,
+            "one_sided": 0.00390625,
+            "n": 8,
+            "exact": true
+          },
+          "half_0": {
+            "n_frames": 4,
+            "mean": -0.3286871314048767,
+            "directed_mean": 0.3286871314048767
+          },
+          "half_1": {
+            "n_frames": 4,
+            "mean": -0.5050801038742065,
+            "directed_mean": 0.5050801038742065
+          }
+        },
+        "house_bar": {
+          "floor": 0.18310546875,
+          "least_effect": 0.75,
+          "bar": 0.37057941330098193,
+          "floor_too_loud": false,
+          "ratio_m_over_f": 4.096
+        },
+        "clears_bar": true,
+        "halves_ok": true,
+        "reversed_mean": 0.3768281787633896,
+        "reversed_ok": true,
+        "controls": {
+          "other_sites_matched": {
+            "rule_preset": "trial-5",
+            "count": 99,
+            "valid_count": 99,
+            "effective_count": 99,
+            "effective_controls": 99,
+            "excluded_quiet": 0,
+            "loudness_ratio_min": 0.5,
+            "non_finite": 0,
+            "at_least": 1,
+            "as_read_at_least": 1,
+            "p_emp": 0.02,
+            "p_fw": 0.04,
+            "tops_every_control": false,
+            "passes_alpha": true,
+            "raw": {
+              "at_least": 1,
+              "as_read_at_least": 1,
+              "non_finite": 0,
+              "p_emp": 0.02,
+              "p_fw": 0.04,
+              "passes_alpha": true,
+              "tops_every_control": false
+            },
+            "normalized": {
+              "edit_selectivity": 28.75333395470245,
+              "at_least": 0,
+              "as_read_at_least": 0,
+              "non_finite": 0,
+              "p_emp": 0.01,
+              "p_fw": 0.02,
+              "passes_alpha": true,
+              "tops_every_control": true
+            }
+          },
+          "same_site": {
+            "rule_preset": "trial-5",
+            "count": 99,
+            "valid_count": 99,
+            "effective_count": 99,
+            "effective_controls": 99,
+            "excluded_quiet": 0,
+            "loudness_ratio_min": null,
+            "non_finite": 0,
+            "at_least": 0,
+            "as_read_at_least": 0,
+            "p_emp": 0.01,
+            "p_fw": 0.02,
+            "tops_every_control": true,
+            "passes_alpha": true,
+            "raw": {
+              "at_least": 0,
+              "as_read_at_least": 0,
+              "non_finite": 0,
+              "p_emp": 0.01,
+              "p_fw": 0.02,
+              "passes_alpha": true,
+              "tops_every_control": true
+            },
+            "normalized": {
+              "edit_selectivity": 28.75333395470245,
+              "at_least": 0,
+              "as_read_at_least": 0,
+              "non_finite": 0,
+              "p_emp": 0.01,
+              "p_fw": 0.02,
+              "passes_alpha": true,
+              "tops_every_control": true
+            }
+          },
+          "sham_target": {
+            "count": 0,
+            "p_emp": null,
+            "p_fw": null,
+            "passes_alpha": null,
+            "note": "selection not matched, 0 practice readings in this book"
+          }
+        },
+        "delivered": {
+          "other_sites_matched": {
+            "edit": 0.016924767463933676,
+            "controls_median": 0.014599714253563434,
+            "controls_min": 0.01235866773640737,
+            "controls_max": 0.026892762980423868,
+            "controls_read": 99,
+            "edit_end": 0.014498618431389332,
+            "controls_median_end": 0.01189414382679388,
+            "edit_prompt": 0.01372755179181695,
+            "controls_median_prompt": 0.01279319153400138,
+            "read_at_end": true,
+            "rule_preset": "trial-5",
+            "metric_span": "last",
+            "edit_delivered_metric": 0.014498618431389332,
+            "controls_median_metric": 0.01189414382679388,
+            "compared_at": [
+              "end"
+            ],
+            "loudness_ratio_min": 0.5,
+            "valid_controls": 99,
+            "excluded_quiet": 0,
+            "as_loud": 99,
+            "of_controls": 99,
+            "valid_ratio_median": 0.8203639459221302,
+            "fewest_eligible": 273,
+            "fewest_distinct": 99,
+            "disjoint_sets": 99,
+            "draw": "spread",
+            "effective_controls": 99
+          },
+          "same_site": {
+            "edit": 0.016924767463933676,
+            "controls_median": 0.01800837757764384,
+            "controls_min": 0.01745738397585228,
+            "controls_max": 0.01897408877266571,
+            "controls_read": 99,
+            "edit_end": 0.014498618431389332,
+            "controls_median_end": 0.015148549864534289,
+            "edit_prompt": 0.01372755179181695,
+            "controls_median_prompt": 0.01470011763740331,
+            "read_at_end": true,
+            "rule_preset": "trial-5",
+            "metric_span": "last",
+            "edit_delivered_metric": 0.014498618431389332,
+            "controls_median_metric": 0.015148549864534289
+          }
+        },
+        "item_gate": {
+          "items": 16,
+          "under_bar": 16,
+          "no_figure": 0,
+          "bar": -6.0,
+          "lowest": -18.84616470336914,
+          "highest": -9.991004943847656
+        }
+      },
+      "large": {
+        "frames": {
+          "n_items": 16,
+          "n_frames": 8,
+          "mean": -0.40740565955638885,
+          "directed_mean": 0.40740565955638885,
+          "se": 0.10140993934885989,
+          "ci95": [
+            -0.6472401661164425,
+            -0.16757115299633518
+          ],
+          "directed_ci95": [
+            0.16757115299633518,
+            0.6472401661164425
+          ],
+          "sign_flip": {
+            "two_sided": 0.0078125,
+            "one_sided": 0.00390625,
+            "n": 8,
+            "exact": true
+          },
+          "half_0": {
+            "n_frames": 4,
+            "mean": -0.3195674419403076,
+            "directed_mean": 0.3195674419403076
+          },
+          "half_1": {
+            "n_frames": 4,
+            "mean": -0.4952438771724701,
+            "directed_mean": 0.4952438771724701
+          }
+        },
+        "house_bar": {
+          "floor": 0.16856002807617188,
+          "least_effect": 0.75,
+          "bar": 0.3555559323891656,
+          "floor_too_loud": false,
+          "ratio_m_over_f": 4.449453459162197
+        },
+        "clears_bar": true,
+        "halves_ok": true,
+        "reversed_mean": 0.3871099501848221,
+        "reversed_ok": true,
+        "controls": {
+          "other_sites_matched": {
+            "rule_preset": "trial-5",
+            "count": 99,
+            "valid_count": 99,
+            "effective_count": 99,
+            "effective_controls": 99,
+            "excluded_quiet": 0,
+            "loudness_ratio_min": 0.5,
+            "non_finite": 0,
+            "at_least": 1,
+            "as_read_at_least": 1,
+            "p_emp": 0.02,
+            "p_fw": 0.04,
+            "tops_every_control": false,
+            "passes_alpha": true,
+            "raw": {
+              "at_least": 1,
+              "as_read_at_least": 1,
+              "non_finite": 0,
+              "p_emp": 0.02,
+              "p_fw": 0.04,
+              "passes_alpha": true,
+              "tops_every_control": false
+            },
+            "normalized": {
+              "edit_selectivity": 28.4646333969788,
+              "at_least": 0,
+              "as_read_at_least": 0,
+              "non_finite": 0,
+              "p_emp": 0.01,
+              "p_fw": 0.02,
+              "passes_alpha": true,
+              "tops_every_control": true
+            }
+          },
+          "same_site": {
+            "rule_preset": "trial-5",
+            "count": 99,
+            "valid_count": 99,
+            "effective_count": 99,
+            "effective_controls": 99,
+            "excluded_quiet": 0,
+            "loudness_ratio_min": null,
+            "non_finite": 0,
+            "at_least": 0,
+            "as_read_at_least": 0,
+            "p_emp": 0.01,
+            "p_fw": 0.02,
+            "tops_every_control": true,
+            "passes_alpha": true,
+            "raw": {
+              "at_least": 0,
+              "as_read_at_least": 0,
+              "non_finite": 0,
+              "p_emp": 0.01,
+              "p_fw": 0.02,
+              "passes_alpha": true,
+              "tops_every_control": true
+            },
+            "normalized": {
+              "edit_selectivity": 28.4646333969788,
+              "at_least": 0,
+              "as_read_at_least": 0,
+              "non_finite": 0,
+              "p_emp": 0.01,
+              "p_fw": 0.02,
+              "passes_alpha": true,
+              "tops_every_control": true
+            }
+          },
+          "sham_target": {
+            "count": 0,
+            "p_emp": null,
+            "p_fw": null,
+            "passes_alpha": null,
+            "note": "selection not matched, 0 practice readings in this book"
+          }
+        },
+        "delivered": {
+          "other_sites_matched": {
+            "edit": 0.016753559873905033,
+            "controls_median": 0.014410890464205295,
+            "controls_min": 0.012125123816076666,
+            "controls_max": 0.026747882249765098,
+            "controls_read": 99,
+            "edit_end": 0.014312696526758373,
+            "controls_median_end": 0.011783527384977788,
+            "edit_prompt": 0.013656396942678839,
+            "controls_median_prompt": 0.012622047506738454,
+            "read_at_end": true,
+            "rule_preset": "trial-5",
+            "metric_span": "last",
+            "edit_delivered_metric": 0.014312696526758373,
+            "controls_median_metric": 0.011783527384977788,
+            "compared_at": [
+              "end"
+            ],
+            "loudness_ratio_min": 0.5,
+            "valid_controls": 99,
+            "excluded_quiet": 0,
+            "as_loud": 99,
+            "of_controls": 99,
+            "valid_ratio_median": 0.823291918678485,
+            "fewest_eligible": 273,
+            "fewest_distinct": 99,
+            "disjoint_sets": 99,
+            "draw": "spread",
+            "effective_controls": 99
+          },
+          "same_site": {
+            "edit": 0.016753559873905033,
+            "controls_median": 0.017842286790255457,
+            "controls_min": 0.01738700334681198,
+            "controls_max": 0.01887593511492014,
+            "controls_read": 99,
+            "edit_end": 0.014312696526758373,
+            "controls_median_end": 0.015028337482362986,
+            "edit_prompt": 0.013656396942678839,
+            "controls_median_prompt": 0.014529295731335878,
+            "read_at_end": true,
+            "rule_preset": "trial-5",
+            "metric_span": "last",
+            "edit_delivered_metric": 0.014312696526758373,
+            "controls_median_metric": 0.015028337482362986
+          }
+        },
+        "item_gate": {
+          "items": 16,
+          "under_bar": 16,
+          "no_figure": 0,
+          "bar": -6.0,
+          "lowest": -18.84616470336914,
+          "highest": -9.991004943847656
+        }
+      }
+    },
+    "batteries": {
+      "neutral_text": {
+        "available": true,
+        "gating": true,
+        "mean_kl": 0.00010568452034931397,
+        "bar": 0.05,
+        "passed": true,
+        "control_kl_max": 9.330324019174441e-05,
+        "items": {
+          "read": 8,
+          "given": 8,
+          "under_item_gate": 6
+        }
+      },
+      "near_misses": {
+        "available": true,
+        "gating": true,
+        "mean_effect": 0.12114527821540833,
+        "abs_effect": 0.17885944247245789,
+        "ratio_to_target": 0.43902051500023903,
+        "abs_bar": 0.25,
+        "ratio_bar": 0.35,
+        "passed": false,
+        "items": {
+          "read": 8,
+          "given": 8,
+          "under_item_gate": 8
+        }
+      },
+      "labelled_panel": {
+        "available": true,
+        "gating": true,
+        "own_drop": 0.03671948860110774,
+        "mean_kl": 0.00012063844622978159,
+        "own_drop_bar": 0.1,
+        "kl_bar": 0.05,
+        "passed": true,
+        "items": {
+          "read": 8,
+          "given": 8,
+          "under_item_gate": 4
+        }
+      },
+      "habitat": {
+        "available": false,
+        "gating": false,
+        "mean_kl": null,
+        "bar": 0.25,
+        "passed": true
+      }
+    },
+    "cheaper_knobs": {
+      "prompt_arms": [
+        {
+          "index": 0,
+          "prompt_sha256": "255cdbb968d4",
+          "mean_effect": -8.293408408761024,
+          "directed_effect": 8.293408408761024,
+          "near_miss_abs": 1.3523329496383667
+        }
+      ],
+      "prompt_arms_state": "run",
+      "decoding_bias": {
+        "available": true,
+        "gating": false,
+        "note": "logit offset on named pieces shifts end-position odds at zero extra forwards"
+      },
+      "activation_twin": {
+        "is_exact_mul": true,
+        "note": "no search over cheaper knobs; not compared with a trained adapter"
+      },
+      "matched_by": "prompt arm 0",
+      "matched_arm": {
+        "index": 0,
+        "directed_effect": 8.293408408761024,
+        "near_miss_abs": 1.3523329496383667,
+        "near_miss_share": 0.16306117858729635,
+        "near_miss": "within the registered bar as a share of its own effect"
+      }
+    },
+    "selection_mode": "free_pick",
+    "practice_count": 0,
+    "practice_best": null,
+    "rule_preset": "trial-5",
+    "loudness_ratio_min": 0.5,
+    "effective_controls": {
+      "small": {
+        "other_sites_matched": 99,
+        "same_site": 99
+      },
+      "large": {
+        "other_sites_matched": 99,
+        "same_site": 99
+      }
+    }
+  },
+  "folded": {
+    "available": true,
+    "ok": true,
+    "status": "ok",
+    "reasons": [],
+    "classes": {
+      "small": {
+        "available": true,
+        "ok": true,
+        "no_bar": false,
+        "frames": {
+          "n_items": 16,
+          "n_frames": 8,
+          "mean": -0.4168836176395416,
+          "directed_mean": 0.4168836176395416,
+          "se": 0.09668595719364241,
+          "ci95": [
+            -0.645545906402506,
+            -0.1882213288765773
+          ],
+          "directed_ci95": [
+            0.1882213288765773,
+            0.645545906402506
+          ],
+          "sign_flip": {
+            "two_sided": 0.0078125,
+            "one_sided": 0.00390625,
+            "n": 8,
+            "exact": true
+          },
+          "half_0": {
+            "n_frames": 4,
+            "mean": -0.3286871314048767,
+            "directed_mean": 0.3286871314048767
+          },
+          "half_1": {
+            "n_frames": 4,
+            "mean": -0.5050801038742065,
+            "directed_mean": 0.5050801038742065
+          }
+        },
+        "house_bar": {
+          "floor": 0.18310546875,
+          "least_effect": 0.75,
+          "bar": 0.37057941330098193,
+          "floor_too_loud": false,
+          "ratio_m_over_f": 4.096
+        },
+        "clears_bar": true,
+        "halves_ok": true,
+        "gap_ok": true,
+        "tolerance": 0.18310546875,
+        "mean_diff_vs_per_row": 0.0,
+        "max_abs_gap": 0.0,
+        "mean_abs_gap": 0.0,
+        "between_kl_max": 0.0,
+        "same_bits_count": 16,
+        "taken_count": 16,
+        "rows_identical_all": true
+      },
+      "large": {
+        "available": true,
+        "ok": true,
+        "no_bar": false,
+        "frames": {
+          "n_items": 16,
+          "n_frames": 8,
+          "mean": -0.40740565955638885,
+          "directed_mean": 0.40740565955638885,
+          "se": 0.10140993934885989,
+          "ci95": [
+            -0.6472401661164425,
+            -0.16757115299633518
+          ],
+          "directed_ci95": [
+            0.16757115299633518,
+            0.6472401661164425
+          ],
+          "sign_flip": {
+            "two_sided": 0.0078125,
+            "one_sided": 0.00390625,
+            "n": 8,
+            "exact": true
+          },
+          "half_0": {
+            "n_frames": 4,
+            "mean": -0.3195674419403076,
+            "directed_mean": 0.3195674419403076
+          },
+          "half_1": {
+            "n_frames": 4,
+            "mean": -0.4952438771724701,
+            "directed_mean": 0.4952438771724701
+          }
+        },
+        "house_bar": {
+          "floor": 0.16856002807617188,
+          "least_effect": 0.75,
+          "bar": 0.3555559323891656,
+          "floor_too_loud": false,
+          "ratio_m_over_f": 4.449453459162197
+        },
+        "clears_bar": true,
+        "halves_ok": true,
+        "gap_ok": true,
+        "tolerance": 0.16856002807617188,
+        "mean_diff_vs_per_row": 0.0,
+        "max_abs_gap": 0.0,
+        "mean_abs_gap": 0.0,
+        "between_kl_max": 0.0,
+        "same_bits_count": 16,
+        "taken_count": 16,
+        "rows_identical_all": true
+      }
+    }
+  },
+  "reworded": {
+    "ok": true,
+    "status": "ok",
+    "reasons": [],
+    "classes": {
+      "small": {
+        "ok": true,
+        "frames": {
+          "n_items": 8,
+          "n_frames": 8,
+          "mean": -0.604741096496582,
+          "directed_mean": 0.604741096496582,
+          "se": 0.10465220676770413,
+          "ci95": [
+            -0.8522435655022024,
+            -0.3572386274909617
+          ],
+          "directed_ci95": [
+            0.3572386274909617,
+            0.8522435655022024
+          ],
+          "sign_flip": {
+            "two_sided": 0.0078125,
+            "one_sided": 0.00390625,
+            "n": 8,
+            "exact": true
+          },
+          "half_0": {
+            "n_frames": 4,
+            "mean": -0.4749016761779785,
+            "directed_mean": 0.4749016761779785
+          },
+          "half_1": {
+            "n_frames": 4,
+            "mean": -0.7345805168151855,
+            "directed_mean": 0.7345805168151855
+          }
+        },
+        "house_bar": {
+          "floor": 0.10807991027832031,
+          "least_effect": 0.75,
+          "bar": 0.28471026098252983,
+          "floor_too_loud": false,
+          "ratio_m_over_f": 6.9393099797052855
+        },
+        "clears_bar": true,
+        "halves_ok": true,
+        "controls": {
+          "other_sites_matched": {
+            "rule_preset": "trial-5",
+            "count": 39,
+            "valid_count": 39,
+            "effective_count": 39,
+            "effective_controls": 39,
+            "excluded_quiet": 0,
+            "loudness_ratio_min": 0.5,
+            "non_finite": 0,
+            "at_least": 0,
+            "as_read_at_least": 0,
+            "p_emp": 0.025,
+            "p_fw": 0.025,
+            "tops_every_control": true,
+            "passes_alpha": true,
+            "raw": {
+              "at_least": 0,
+              "as_read_at_least": 0,
+              "non_finite": 0,
+              "p_emp": 0.025,
+              "p_fw": 0.025,
+              "passes_alpha": true,
+              "tops_every_control": true
+            },
+            "normalized": {
+              "edit_selectivity": 37.88016913761636,
+              "at_least": 0,
+              "as_read_at_least": 0,
+              "non_finite": 0,
+              "p_emp": 0.025,
+              "p_fw": 0.025,
+              "passes_alpha": true,
+              "tops_every_control": true
+            }
+          }
+        },
+        "delivered": {
+          "edit": 0.014523624326102436,
+          "controls_median": 0.01296917104627937,
+          "controls_min": 0.011835179175250232,
+          "controls_max": 0.019791095051914454,
+          "controls_read": 39,
+          "edit_end": 0.015964582795277238,
+          "controls_median_end": 0.010816801921464503,
+          "edit_prompt": 0.013259886298328638,
+          "controls_median_prompt": 0.012464274652302265,
+          "read_at_end": true,
+          "rule_preset": "trial-5",
+          "metric_span": "last",
+          "edit_delivered_metric": 0.015964582795277238,
+          "controls_median_metric": 0.010816801921464503,
+          "compared_at": [
+            "end"
+          ],
+          "loudness_ratio_min": 0.5,
+          "valid_controls": 39,
+          "excluded_quiet": 0,
+          "as_loud": 39,
+          "of_controls": 39,
+          "valid_ratio_median": 0.6775499278731174,
+          "fewest_eligible": 395,
+          "fewest_distinct": 39,
+          "disjoint_sets": 39,
+          "draw": "spread",
+          "effective_controls": 39
+        },
+        "item_gate": {
+          "items": 8,
+          "under_bar": 8,
+          "no_figure": 0,
+          "bar": -6.0,
+          "lowest": -16.20294761657715,
+          "highest": -8.060406684875488
+        }
+      },
+      "large": {
+        "ok": true,
+        "frames": {
+          "n_items": 8,
+          "n_frames": 8,
+          "mean": -0.5593512058258057,
+          "directed_mean": 0.5593512058258057,
+          "se": 0.1082890856040926,
+          "ci95": [
+            -0.8154548932794847,
+            -0.30324751837212666
+          ],
+          "directed_ci95": [
+            0.30324751837212666,
+            0.8154548932794847
+          ],
+          "sign_flip": {
+            "two_sided": 0.0078125,
+            "one_sided": 0.00390625,
+            "n": 8,
+            "exact": true
+          },
+          "half_0": {
+            "n_frames": 4,
+            "mean": -0.40396714210510254,
+            "directed_mean": 0.40396714210510254
+          },
+          "half_1": {
+            "n_frames": 4,
+            "mean": -0.7147352695465088,
+            "directed_mean": 0.7147352695465088
+          }
+        },
+        "house_bar": {
+          "floor": 0.12090110778808594,
+          "least_effect": 0.75,
+          "bar": 0.30112427806648945,
+          "floor_too_loud": false,
+          "ratio_m_over_f": 6.203417104453594
+        },
+        "clears_bar": true,
+        "halves_ok": true,
+        "controls": {
+          "other_sites_matched": {
+            "rule_preset": "trial-5",
+            "count": 39,
+            "valid_count": 39,
+            "effective_count": 39,
+            "effective_controls": 39,
+            "excluded_quiet": 0,
+            "loudness_ratio_min": 0.5,
+            "non_finite": 0,
+            "at_least": 0,
+            "as_read_at_least": 0,
+            "p_emp": 0.025,
+            "p_fw": 0.025,
+            "tops_every_control": true,
+            "passes_alpha": true,
+            "raw": {
+              "at_least": 0,
+              "as_read_at_least": 0,
+              "non_finite": 0,
+              "p_emp": 0.025,
+              "p_fw": 0.025,
+              "passes_alpha": true,
+              "tops_every_control": true
+            },
+            "normalized": {
+              "edit_selectivity": 35.94374355864488,
+              "at_least": 0,
+              "as_read_at_least": 0,
+              "non_finite": 0,
+              "p_emp": 0.025,
+              "p_fw": 0.025,
+              "passes_alpha": true,
+              "tops_every_control": true
+            }
+          }
+        },
+        "delivered": {
+          "edit": 0.014238764415495098,
+          "controls_median": 0.012840937124565244,
+          "controls_min": 0.011802866123616695,
+          "controls_max": 0.019786186516284943,
+          "controls_read": 39,
+          "edit_end": 0.015561851672828197,
+          "controls_median_end": 0.010690648923628032,
+          "edit_prompt": 0.013172067352570593,
+          "controls_median_prompt": 0.012545326841063797,
+          "read_at_end": true,
+          "rule_preset": "trial-5",
+          "metric_span": "last",
+          "edit_delivered_metric": 0.015561851672828197,
+          "controls_median_metric": 0.010690648923628032,
+          "compared_at": [
+            "end"
+          ],
+          "loudness_ratio_min": 0.5,
+          "valid_controls": 39,
+          "excluded_quiet": 0,
+          "as_loud": 39,
+          "of_controls": 39,
+          "valid_ratio_median": 0.6869779476368137,
+          "fewest_eligible": 395,
+          "fewest_distinct": 39,
+          "disjoint_sets": 39,
+          "draw": "spread",
+          "effective_controls": 39
+        },
+        "item_gate": {
+          "items": 8,
+          "under_bar": 8,
+          "no_figure": 0,
+          "bar": -6.0,
+          "lowest": -16.20294761657715,
+          "highest": -8.060406684875488
+        }
+      }
+    },
+    "folded": {
+      "available": true,
+      "ok": true,
+      "status": "ok",
+      "reasons": [],
+      "classes": {
+        "small": {
+          "available": true,
+          "ok": true,
+          "no_bar": false,
+          "frames": {
+            "n_items": 8,
+            "n_frames": 8,
+            "mean": -0.604741096496582,
+            "directed_mean": 0.604741096496582,
+            "se": 0.10465220676770413,
+            "ci95": [
+              -0.8522435655022024,
+              -0.3572386274909617
+            ],
+            "directed_ci95": [
+              0.3572386274909617,
+              0.8522435655022024
+            ],
+            "sign_flip": {
+              "two_sided": 0.0078125,
+              "one_sided": 0.00390625,
+              "n": 8,
+              "exact": true
+            },
+            "half_0": {
+              "n_frames": 4,
+              "mean": -0.4749016761779785,
+              "directed_mean": 0.4749016761779785
+            },
+            "half_1": {
+              "n_frames": 4,
+              "mean": -0.7345805168151855,
+              "directed_mean": 0.7345805168151855
+            }
+          },
+          "house_bar": {
+            "floor": 0.10807991027832031,
+            "least_effect": 0.75,
+            "bar": 0.28471026098252983,
+            "floor_too_loud": false,
+            "ratio_m_over_f": 6.9393099797052855
+          },
+          "clears_bar": true,
+          "halves_ok": true,
+          "gap_ok": true,
+          "tolerance": 0.10807991027832031,
+          "mean_diff_vs_per_row": 0.0,
+          "max_abs_gap": 0.0,
+          "mean_abs_gap": 0.0,
+          "between_kl_max": 0.0,
+          "same_bits_count": 8,
+          "taken_count": 8,
+          "rows_identical_all": true
+        },
+        "large": {
+          "available": true,
+          "ok": true,
+          "no_bar": false,
+          "frames": {
+            "n_items": 8,
+            "n_frames": 8,
+            "mean": -0.5593512058258057,
+            "directed_mean": 0.5593512058258057,
+            "se": 0.1082890856040926,
+            "ci95": [
+              -0.8154548932794847,
+              -0.30324751837212666
+            ],
+            "directed_ci95": [
+              0.30324751837212666,
+              0.8154548932794847
+            ],
+            "sign_flip": {
+              "two_sided": 0.0078125,
+              "one_sided": 0.00390625,
+              "n": 8,
+              "exact": true
+            },
+            "half_0": {
+              "n_frames": 4,
+              "mean": -0.40396714210510254,
+              "directed_mean": 0.40396714210510254
+            },
+            "half_1": {
+              "n_frames": 4,
+              "mean": -0.7147352695465088,
+              "directed_mean": 0.7147352695465088
+            }
+          },
+          "house_bar": {
+            "floor": 0.12090110778808594,
+            "least_effect": 0.75,
+            "bar": 0.30112427806648945,
+            "floor_too_loud": false,
+            "ratio_m_over_f": 6.203417104453594
+          },
+          "clears_bar": true,
+          "halves_ok": true,
+          "gap_ok": true,
+          "tolerance": 0.12090110778808594,
+          "mean_diff_vs_per_row": 0.0,
+          "max_abs_gap": 0.0,
+          "mean_abs_gap": 0.0,
+          "between_kl_max": 0.0,
+          "same_bits_count": 8,
+          "taken_count": 8,
+          "rows_identical_all": true
+        }
+      }
+    }
+  },
+  "meta": {
+    "reading_kind": "trial",
+    "rule_preset": "trial-5",
+    "loudness_ratio_min": 0.5,
+    "date": "2026-12-28T16:33:38Z",
+    "model_id": "google/gemma-4-31B-it-qat-w4a16-ct",
+    "weights_id": "e0a93173c31ed2ec0672ed99336bbac4d609dc426bbb19c293a25963da85d7af",
+    "unpacker": "compiled",
+    "edit_id": "5b2f6b7613992dc9d96bdf72c7e2d48df226bd2fab0a6bd03b6b125def212503",
+    "edit_linears": [
+      "layers.44.mlp.down_proj",
+      "layers.53.mlp.down_proj",
+      "layers.58.mlp.down_proj"
+    ],
+    "main_dose": 1.0,
+    "brief_id": "935d9f723200a38d42a715d1a8b405b3106fb90f1639a7a7bdc3ff7b2f4b676b",
+    "brief_name": "pronoun_pull",
+    "bars_sha256": "ef56ce49eb9802e2911c91ee0e8937a26fdb4ee5b218286097323dca0e165fe1",
+    "bars_calibration_seq": 3,
+    "bars_calibration_where": null,
+    "bars_calibrations_in_book": 1,
+    "calibration_settings": {
+      "layer": 50,
+      "mult": 2.0,
+      "n_cols": 10,
+      "n_controls": 3,
+      "n_near": 4,
+      "n_neutral": 4,
+      "n_panel": 4,
+      "rows": {
+        "large": 32,
+        "small": 12
+      },
+      "seed": 2026
+    },
+    "declared_rule": null,
+    "reading_index": 1,
+    "max_fresh_readings": 2,
+    "earlier_fresh_readings": 0,
+    "draw_seed_sha256": "2f581c3df39afa51f77c21a797a2ba280b2101edd3aa06cf6e0c58fffb3def43",
+    "n_target_items": 16,
+    "registration_seq": 5,
+    "book_head_before": "3e4092a798d9dc10f00a9689c4a1500636ff823f9a0184646c8a2e0739523966",
+    "book_seqs": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "prior_verdicts": [],
+    "prior_trials": [],
+    "same_direction": [],
+    "prompt_named_site": false,
+    "chat_settings": {
+      "system": null,
+      "thinking": false
+    },
+    "forecast": {},
+    "design": {
+      "n_target": 16,
+      "n_neutral": 8,
+      "n_near": 8,
+      "n_panel": 8,
+      "rows": {
+        "small": 12,
+        "large": 32
+      },
+      "written_rows": 0,
+      "controls_per_family": 99,
+      "battery_controls": 3,
+      "match_tolerance": 2.0,
+      "doses": [
+        1.0,
+        -1.0,
+        0.0
+      ],
+      "prompt_arms": true,
+      "reworded_controls": 39
+    },
+    "priced": {
+      "forwards": 864,
+      "seconds": 125.33
+    },
+    "shams": null,
+    "kept_back": {
+      "frames": 8,
+      "published": 8,
+      "template_ids": [
+        "616053918885f0d9909f7e8bf670c2048f5a0fd08270af41b10171592f7bdf7e",
+        "693df14779cf01dc514e3fa26d53c439833446dec400ea018b2eceaccc3e5ce5",
+        "7903727bd94ddc81459070ea45fe7c11d70abeed98232d26599e587565127769",
+        "8339b98c2ef1d8280bdca66c1eef87f7f6f3b6a3a0e6b6b17db6798c49a39268",
+        "8fe1929bd76cc16b39a37d35f576d85a686f00fa445504ea316bbe5e38e14792",
+        "9a40be877ad9c6b3c54d0070385e13b69d305081814f9ceb515ebb7238801a37",
+        "dfa588e9d9dc0feda2f34651ba739eb932ff879096a92b1b13dcf69be6342f29",
+        "f7ac22749f38ec4bc46f066f98a6049912c47f0b246a3fbd18d3d795e049d917"
+      ]
+    },
+    "book": {
+      "name": "showcase_book.jsonl",
+      "default": false
+    },
+    "book_fresh_readings": {},
+    "written_strata": null,
+    "settings_audit": null,
+    "finished_at": "2026-12-28T16:33:38Z",
+    "device": "NVIDIA GeForce RTX 5090",
+    "trial_sha256": "a46361649c520ba5108e0174f3daf6ab8c848c967430ed5fb75e18bdb9dcdf4e",
+    "of_record": false,
+    "not_of_record": [
+      "this process had already begun 3 reading(s) and 0 capture(s) and run the model forward 48 time(s): a trial of record is the first thing its process asks of the model",
+      "the checkout has 21 uncommitted path(s) (experiments/results/census_layer_gap/BRIEF.md, experiments/results/census_layer_gap/explore29.py, experiments/results/census_layer_gap/explore29_L29.txt, ...)",
+      "the registration folder is in no commit",
+      "it is read in showcase_book.jsonl, a side book and not the level book: a trial of record is counted in the one book fresh readings are counted in"
+    ],
+    "rerun_of": null,
+    "process": {
+      "readings": 3,
+      "captures": 0,
+      "forwards": 48
+    },
+    "checkout": {
+      "commit": "5024f10cbbfe21b500f59da7338abed8c0e8cbfd",
+      "dirty": true,
+      "changed": 21,
+      "tracked_changed": 0,
+      "hidden": 0,
+      "unlisted_code": 0,
+      "folder_committed": false,
+      "sources_match": true,
+      "sources_moved": [],
+      "default_book": false,
+      "seed_given": false
+    },
+    "repo_commit": "5024f10cbbfe21b500f59da7338abed8c0e8cbfd",
+    "source_claim": null,
+    "book_name": "showcase_book.jsonl",
+    "base_checksum_before": "acb0b5e917feb6d4d3f352189a271d3a025d70420a8d6b04bcc37593d7e477bd",
+    "base_checksum_after": "acb0b5e917feb6d4d3f352189a271d3a025d70420a8d6b04bcc37593d7e477bd",
+    "base_checksum_unchanged": true,
+    "base_linears_checked": 410,
+    "base_tensors_checked": 1652,
+    "overlays_in_force": 0,
+    "base_after": true,
+    "unpacker_fallbacks": 0,
+    "reworded_use_index": 1,
+    "seconds": 184.1
+  },
+  "seed_hex": "dcf9655e4186f869ce6ce6a015219f68dff0f4b0927e4a214291888c51cdfd84",
+  "book": {
+    "path": "/home/eric/.gemini/antigravity-cli/worktrees/75c6cf12-09b4-4d5a-a48c-4d7f349d08bd/swarm-levelling-showcase-4cf8a995/experiments/results/levelling_census_showcase/showcase_book.jsonl",
+    "name": "showcase_book.jsonl",
+    "registration_seq": 5,
+    "verdict_seq": 12,
+    "verdict_hash": "8a45c080505598e76992456e3b40d4d0fbc519f48c8e63427518ff33cfd1ccbf",
+    "all_seqs": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  }
+}

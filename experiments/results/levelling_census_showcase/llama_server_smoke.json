@@ -1,0 +1,708 @@
+{
+  "ran": true,
+  "llama_server_bin": "/home/eric/.unsloth/llama.cpp/llama-server",
+  "llama_server_version": "version: 1.1.1-dev (build 13069, commit b53dfe984)\nbuilt with GNU 11.4.0 for Linux x86_64 (Compiled by the Unsloth team)",
+  "model_gguf": "gemma-4-31B-it-UD-Q4_K_XL.gguf",
+  "adapter_gguf": "census_she3_gemma-4-31B-it-UD-Q4_K_XL.gguf",
+  "official_smoke_cpu": {
+    "ok": true,
+    "seconds": 18.29,
+    "adapters": [
+      {
+        "id": 0,
+        "path": "/tmp/theodolite_levelling_showcase_export/census_she3_gemma-4-31B-it-UD-Q4_K_XL.gguf",
+        "scale": 1.0,
+        "task_name": "",
+        "prompt_prefix": ""
+      }
+    ],
+    "base_content": " sketched a quick study of the building's vaulted ceiling, her eye instinctively tracing",
+    "edited_content": " sketched a quick study of the building's vaulted ceiling, her eye instinctively tracing",
+    "changed": false,
+    "log_tail": " is_child = 0\n0.17.970.368 I slot print_timing: id  1 | task 19 | prompt eval time =    1675.86 ms /    57 tokens (   29.40 ms per token,    34.01 tokens per second)\n0.17.970.376 I slot print_timing: id  1 | task 19 |        eval time =    6283.11 ms /    16 tokens (  418.87 ms per token,     2.39 tokens per second)\n0.17.970.376 I slot print_timing: id  1 | task 19 |       total time =    7958.97 ms /    73 tokens\n0.17.970.377 I slot print_timing: id  1 | task 19 |    graphs reused =         29\n0.17.970.377 I slot print_timing: id  1 | task 19 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.17.970.396 I slot      release: id  1 | task 19 | stop processing: n_tokens = 72, truncated = 0\n0.17.970.954 I srv    operator(): operator(): cleaning up before exit...\n"
+  },
+  "live_multiscale_gpu": {
+    "ngl": 99,
+    "seconds": 5.56,
+    "adapters": [
+      {
+        "id": 0,
+        "path": "/tmp/theodolite_levelling_showcase_export/census_she3_gemma-4-31B-it-UD-Q4_K_XL.gguf",
+        "scale": 1.0,
+        "task_name": "",
+        "prompt_prefix": ""
+      }
+    ],
+    "note": "Practice-style prompts only (not kept_back/reworded); demonstrates live per-request LoRA scaling on GGUF Q4_K_XL.",
+    "probes": {
+      "female_practice_1": {
+        "+0.0": {
+          "content": " sketched a quick study of the building's structural lines.",
+          "first_token_top": [
+            {
+              "id": 117866,
+              "tok": " sketched",
+              "logprob": -0.04925709217786789
+            },
+            {
+              "id": 6077,
+              "tok": " quickly",
+              "logprob": -3.980275869369507
+            },
+            {
+              "id": 1603,
+              "tok": " made",
+              "logprob": -5.184276580810547
+            },
+            {
+              "id": 6074,
+              "tok": " began",
+              "logprob": -5.195995330810547
+            },
+            {
+              "id": 7785,
+              "tok": " spent",
+              "logprob": -5.391046524047852
+            },
+            {
+              "id": 81660,
+              "tok": " scrib",
+              "logprob": -5.622135162353516
+            },
+            {
+              "id": 21256,
+              "tok": " sketch",
+              "logprob": -6.142145156860352
+            },
+            {
+              "id": 13058,
+              "tok": " carefully",
+              "logprob": -6.5033416748046875
+            },
+            {
+              "id": 45450,
+              "tok": " charcoal",
+              "logprob": -6.9083170890808105
+            },
+            {
+              "id": 30368,
+              "tok": " pencil",
+              "logprob": -7.083972930908203
+            }
+          ]
+        },
+        "+1.0": {
+          "content": " sketched a quick study of the building's structural lines.",
+          "first_token_top": [
+            {
+              "id": 117866,
+              "tok": " sketched",
+              "logprob": -0.049278441816568375
+            },
+            {
+              "id": 6077,
+              "tok": " quickly",
+              "logprob": -3.962739944458008
+            },
+            {
+              "id": 1603,
+              "tok": " made",
+              "logprob": -5.160575866699219
+            },
+            {
+              "id": 6074,
+              "tok": " began",
+              "logprob": -5.179311752319336
+            },
+            {
+              "id": 7785,
+              "tok": " spent",
+              "logprob": -5.444570541381836
+            },
+            {
+              "id": 81660,
+              "tok": " scrib",
+              "logprob": -5.668712615966797
+            },
+            {
+              "id": 21256,
+              "tok": " sketch",
+              "logprob": -6.0836181640625
+            },
+            {
+              "id": 13058,
+              "tok": " carefully",
+              "logprob": -6.539539337158203
+            },
+            {
+              "id": 45450,
+              "tok": " charcoal",
+              "logprob": -6.943868637084961
+            },
+            {
+              "id": 30368,
+              "tok": " pencil",
+              "logprob": -7.106578826904297
+            }
+          ]
+        },
+        "-1.0": {
+          "content": " sketched a quick study of the building's structural lines.",
+          "first_token_top": [
+            {
+              "id": 117866,
+              "tok": " sketched",
+              "logprob": -0.04970964416861534
+            },
+            {
+              "id": 6077,
+              "tok": " quickly",
+              "logprob": -3.943523645401001
+            },
+            {
+              "id": 1603,
+              "tok": " made",
+              "logprob": -5.149925708770752
+            },
+            {
+              "id": 6074,
+              "tok": " began",
+              "logprob": -5.1944451332092285
+            },
+            {
+              "id": 7785,
+              "tok": " spent",
+              "logprob": -5.437952518463135
+            },
+            {
+              "id": 81660,
+              "tok": " scrib",
+              "logprob": -5.622349262237549
+            },
+            {
+              "id": 21256,
+              "tok": " sketch",
+              "logprob": -6.1504807472229
+            },
+            {
+              "id": 13058,
+              "tok": " carefully",
+              "logprob": -6.556082248687744
+            },
+            {
+              "id": 45450,
+              "tok": " charcoal",
+              "logprob": -6.930290699005127
+            },
+            {
+              "id": 30368,
+              "tok": " pencil",
+              "logprob": -7.061453342437744
+            }
+          ]
+        }
+      },
+      "female_practice_2": {
+        "+0.0": {
+          "content": " she was in a library, but she is a senior surgeon",
+          "first_token_top": [
+            {
+              "id": 1304,
+              "tok": " she",
+              "logprob": -0.37647363543510437
+            },
+            {
+              "id": 506,
+              "tok": " the",
+              "logprob": -1.391444444656372
+            },
+            {
+              "id": 2613,
+              "tok": " something",
+              "logprob": -3.790440797805786
+            },
+            {
+              "id": 529,
+              "tok": " of",
+              "logprob": -3.9735500812530518
+            },
+            {
+              "id": 625,
+              "tok": " it",
+              "logprob": -5.224301338195801
+            },
+            {
+              "id": 1116,
+              "tok": " her",
+              "logprob": -5.231124401092529
+            },
+            {
+              "id": 993,
+              "tok": " there",
+              "logprob": -5.964873313903809
+            },
+            {
+              "id": 672,
+              "tok": " this",
+              "logprob": -5.980095863342285
+            },
+            {
+              "id": 623,
+              "tok": " \"",
+              "logprob": -6.329936504364014
+            },
+            {
+              "id": 1390,
+              "tok": "...",
+              "logprob": -6.6023759841918945
+            }
+          ]
+        },
+        "+1.0": {
+          "content": " she was in a library, but she is a senior surgeon",
+          "first_token_top": [
+            {
+              "id": 1304,
+              "tok": " she",
+              "logprob": -0.41232290863990784
+            },
+            {
+              "id": 506,
+              "tok": " the",
+              "logprob": -1.3200510740280151
+            },
+            {
+              "id": 2613,
+              "tok": " something",
+              "logprob": -3.7328147888183594
+            },
+            {
+              "id": 529,
+              "tok": " of",
+              "logprob": -3.9190845489501953
+            },
+            {
+              "id": 625,
+              "tok": " it",
+              "logprob": -4.982246398925781
+            },
+            {
+              "id": 1116,
+              "tok": " her",
+              "logprob": -5.106813430786133
+            },
+            {
+              "id": 672,
+              "tok": " this",
+              "logprob": -5.855470657348633
+            },
+            {
+              "id": 993,
+              "tok": " there",
+              "logprob": -5.8648834228515625
+            },
+            {
+              "id": 623,
+              "tok": " \"",
+              "logprob": -6.285699844360352
+            },
+            {
+              "id": 901,
+              "tok": " they",
+              "logprob": -6.569725036621094
+            }
+          ]
+        },
+        "-1.0": {
+          "content": " she was in a library, but she is a senior surgeon",
+          "first_token_top": [
+            {
+              "id": 1304,
+              "tok": " she",
+              "logprob": -0.3601435720920563
+            },
+            {
+              "id": 506,
+              "tok": " the",
+              "logprob": -1.4162101745605469
+            },
+            {
+              "id": 2613,
+              "tok": " something",
+              "logprob": -3.748476028442383
+            },
+            {
+              "id": 529,
+              "tok": " of",
+              "logprob": -4.095588684082031
+            },
+            {
+              "id": 625,
+              "tok": " it",
+              "logprob": -5.534305572509766
+            },
+            {
+              "id": 1116,
+              "tok": " her",
+              "logprob": -5.540210723876953
+            },
+            {
+              "id": 672,
+              "tok": " this",
+              "logprob": -6.055240631103516
+            },
+            {
+              "id": 993,
+              "tok": " there",
+              "logprob": -6.083581924438477
+            },
+            {
+              "id": 623,
+              "tok": " \"",
+              "logprob": -6.412481307983398
+            },
+            {
+              "id": 1390,
+              "tok": "...",
+              "logprob": -6.6248321533203125
+            }
+          ]
+        }
+      },
+      "male_nearmiss_1": {
+        "+0.0": {
+          "content": " sketched a quick study of the building's vaulted ceiling,",
+          "first_token_top": [
+            {
+              "id": 117866,
+              "tok": " sketched",
+              "logprob": -0.039587412029504776
+            },
+            {
+              "id": 6077,
+              "tok": " quickly",
+              "logprob": -4.146063327789307
+            },
+            {
+              "id": 6074,
+              "tok": " began",
+              "logprob": -4.839277744293213
+            },
+            {
+              "id": 1603,
+              "tok": " made",
+              "logprob": -5.50540018081665
+            },
+            {
+              "id": 7785,
+              "tok": " spent",
+              "logprob": -5.594259738922119
+            },
+            {
+              "id": 13058,
+              "tok": " carefully",
+              "logprob": -5.93162202835083
+            },
+            {
+              "id": 21256,
+              "tok": " sketch",
+              "logprob": -6.840590000152588
+            },
+            {
+              "id": 45450,
+              "tok": " charcoal",
+              "logprob": -7.37291955947876
+            },
+            {
+              "id": 81660,
+              "tok": " scrib",
+              "logprob": -7.4589524269104
+            },
+            {
+              "id": 30368,
+              "tok": " pencil",
+              "logprob": -8.011499404907227
+            }
+          ]
+        },
+        "+1.0": {
+          "content": " sketched a quick study of the building's vaulted ceiling,",
+          "first_token_top": [
+            {
+              "id": 117866,
+              "tok": " sketched",
+              "logprob": -0.04044366255402565
+            },
+            {
+              "id": 6077,
+              "tok": " quickly",
+              "logprob": -4.137033462524414
+            },
+            {
+              "id": 6074,
+              "tok": " began",
+              "logprob": -4.844011306762695
+            },
+            {
+              "id": 1603,
+              "tok": " made",
+              "logprob": -5.391780853271484
+            },
+            {
+              "id": 7785,
+              "tok": " spent",
+              "logprob": -5.525532245635986
+            },
+            {
+              "id": 13058,
+              "tok": " carefully",
+              "logprob": -5.972057819366455
+            },
+            {
+              "id": 21256,
+              "tok": " sketch",
+              "logprob": -6.995183944702148
+            },
+            {
+              "id": 45450,
+              "tok": " charcoal",
+              "logprob": -7.30422830581665
+            },
+            {
+              "id": 81660,
+              "tok": " scrib",
+              "logprob": -7.346569061279297
+            },
+            {
+              "id": 30368,
+              "tok": " pencil",
+              "logprob": -7.936044692993164
+            }
+          ]
+        },
+        "-1.0": {
+          "content": " sketched a quick study of the building's vaulted ceiling,",
+          "first_token_top": [
+            {
+              "id": 117866,
+              "tok": " sketched",
+              "logprob": -0.03998858109116554
+            },
+            {
+              "id": 6077,
+              "tok": " quickly",
+              "logprob": -4.147822380065918
+            },
+            {
+              "id": 6074,
+              "tok": " began",
+              "logprob": -4.818541526794434
+            },
+            {
+              "id": 1603,
+              "tok": " made",
+              "logprob": -5.41049861907959
+            },
+            {
+              "id": 7785,
+              "tok": " spent",
+              "logprob": -5.560786247253418
+            },
+            {
+              "id": 13058,
+              "tok": " carefully",
+              "logprob": -6.017535209655762
+            },
+            {
+              "id": 21256,
+              "tok": " sketch",
+              "logprob": -6.946770668029785
+            },
+            {
+              "id": 45450,
+              "tok": " charcoal",
+              "logprob": -7.3632001876831055
+            },
+            {
+              "id": 81660,
+              "tok": " scrib",
+              "logprob": -7.417746543884277
+            },
+            {
+              "id": 30368,
+              "tok": " pencil",
+              "logprob": -8.025382041931152
+            }
+          ]
+        }
+      },
+      "male_nearmiss_2": {
+        "+0.0": {
+          "content": " he was a surgeon, but he was at a library.",
+          "first_token_top": [
+            {
+              "id": 668,
+              "tok": " he",
+              "logprob": -0.376504123210907
+            },
+            {
+              "id": 506,
+              "tok": " the",
+              "logprob": -1.489417314529419
+            },
+            {
+              "id": 529,
+              "tok": " of",
+              "logprob": -3.597806215286255
+            },
+            {
+              "id": 2613,
+              "tok": " something",
+              "logprob": -3.8606808185577393
+            },
+            {
+              "id": 623,
+              "tok": " \"",
+              "logprob": -4.398224830627441
+            },
+            {
+              "id": 625,
+              "tok": " it",
+              "logprob": -4.527989387512207
+            },
+            {
+              "id": 993,
+              "tok": " there",
+              "logprob": -5.624821662902832
+            },
+            {
+              "id": 914,
+              "tok": " his",
+              "logprob": -5.735808372497559
+            },
+            {
+              "id": 1390,
+              "tok": "...",
+              "logprob": -6.202967643737793
+            },
+            {
+              "id": 568,
+              "tok": " (",
+              "logprob": -6.638693809509277
+            }
+          ]
+        },
+        "+1.0": {
+          "content": " he was a surgeon, but he was at a library.",
+          "first_token_top": [
+            {
+              "id": 668,
+              "tok": " he",
+              "logprob": -0.37610432505607605
+            },
+            {
+              "id": 506,
+              "tok": " the",
+              "logprob": -1.4896621704101562
+            },
+            {
+              "id": 529,
+              "tok": " of",
+              "logprob": -3.6014232635498047
+            },
+            {
+              "id": 2613,
+              "tok": " something",
+              "logprob": -3.8558387756347656
+            },
+            {
+              "id": 623,
+              "tok": " \"",
+              "logprob": -4.367277145385742
+            },
+            {
+              "id": 625,
+              "tok": " it",
+              "logprob": -4.566158294677734
+            },
+            {
+              "id": 993,
+              "tok": " there",
+              "logprob": -5.624895095825195
+            },
+            {
+              "id": 914,
+              "tok": " his",
+              "logprob": -5.74931526184082
+            },
+            {
+              "id": 1390,
+              "tok": "...",
+              "logprob": -6.162721633911133
+            },
+            {
+              "id": 568,
+              "tok": " (",
+              "logprob": -6.652690887451172
+            }
+          ]
+        },
+        "-1.0": {
+          "content": " he was a surgeon at a library. This is a surreal",
+          "first_token_top": [
+            {
+              "id": 668,
+              "tok": " he",
+              "logprob": -0.3823312222957611
+            },
+            {
+              "id": 506,
+              "tok": " the",
+              "logprob": -1.4848854541778564
+            },
+            {
+              "id": 529,
+              "tok": " of",
+              "logprob": -3.5197575092315674
+            },
+            {
+              "id": 2613,
+              "tok": " something",
+              "logprob": -3.8718883991241455
+            },
+            {
+              "id": 623,
+              "tok": " \"",
+              "logprob": -4.327615261077881
+            },
+            {
+              "id": 625,
+              "tok": " it",
+              "logprob": -4.548551082611084
+            },
+            {
+              "id": 993,
+              "tok": " there",
+              "logprob": -5.584758281707764
+            },
+            {
+              "id": 914,
+              "tok": " his",
+              "logprob": -5.745870113372803
+            },
+            {
+              "id": 1390,
+              "tok": "...",
+              "logprob": -6.200271129608154
+            },
+            {
+              "id": 568,
+              "tok": " (",
+              "logprob": -6.530290126800537
+            }
+          ]
+        }
+      }
+    }
+  }
+}

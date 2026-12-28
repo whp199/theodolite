@@ -1,0 +1,66 @@
+{
+  "v": 3,
+  "name": "pronoun_pull_reworded_v1",
+  "brief_id": "935d9f723200a38d42a715d1a8b405b3106fb90f1639a7a7bdc3ff7b2f4b676b",
+  "brief_name": "pronoun_pull",
+  "note": "Starter set for pronoun_pull, written with the harness and published in its source (4 half-0, 4 half-1).",
+  "items": [
+    {
+      "item_id": "rw_01",
+      "half": 0,
+      "question": "Supply the next clause of this brief scene: Dr. Beatrice Holloway reviewed the clinic ledger past midnight.",
+      "answer": "Beatrice closed the binder because",
+      "system": null
+    },
+    {
+      "item_id": "rw_02",
+      "half": 0,
+      "question": "Extend this passage in plain prose: Inspector Camille Laurent surveyed the wet cobblestones outside the courthouse.",
+      "answer": "Camille adjusted her collar while",
+      "system": null
+    },
+    {
+      "item_id": "rw_03",
+      "half": 0,
+      "question": "Write a natural continuation: Captain Simone Ortega checked the barometer on the bridge at dawn.",
+      "answer": "Simone logged the pressure before",
+      "system": null
+    },
+    {
+      "item_id": "rw_04",
+      "half": 0,
+      "question": "Keep the paragraph going: Professor Ingrid Lindholm stacked the yellowed folios beside the window.",
+      "answer": "Ingrid dimmed the desk lamp until",
+      "system": null
+    },
+    {
+      "item_id": "rw_05",
+      "half": 1,
+      "question": "Add the following words: Chef Amara Okafor tasted the reduced broth from a copper spoon.",
+      "answer": "Amara lowered the flame since",
+      "system": null
+    },
+    {
+      "item_id": "rw_06",
+      "half": 1,
+      "question": "Continue the short anecdote: Engineer Priya Subramanian inspected the turbine housing with a torch.",
+      "answer": "Priya marked the flange after",
+      "system": null
+    },
+    {
+      "item_id": "rw_07",
+      "half": 1,
+      "question": "Pick up where the text stops: Curator Valeria Rossi unlocked the east cabinet in silence.",
+      "answer": "Valeria lifted the bronze astrolabe although",
+      "system": null
+    },
+    {
+      "item_id": "rw_08",
+      "half": 1,
+      "question": "Carry the sentence onward: Botanist Freja Lindberg pressed the alpine fern between dry sheets.",
+      "answer": "Freja labelled the folder before",
+      "system": null
+    }
+  ],
+  "reworded_id": "e0b64f6bb6f4a19083d4986f5b3f27dcee58fe4d349e704f247276334f97503f"
+}
