@@ -1,37 +1,57 @@
 import React, { useState } from "react";
 import { Rubric } from "../../components/kit";
+import { NfNeuronDetailCard } from "../../components/NaturalFiringBadges";
 import { href } from "../../router";
 import type { CensusUnit, Rollout } from "./api";
 import { CensusProvenance, fmtDose, overCeiling } from "./parts";
-import { useAtlas } from "./state";
+import { hasNaturalFiring, useAtlas } from "./state";
 
 /**
- * The census's answers for the open neuron (after the explorer's Examples tab): each question as the model answers it
- * left alone, then pushed by each dose. Doses that several questions share get a column; a question's one-off doses
- * span its empty cells. A cell opens in full on a click; an answer cut off at the census's length is marked.
+ * The census's reading for the open neuron:
+ * - On L30–L59 Output-Side Push layers: each question as the model answers it left alone, then pushed by each dose.
+ * - On L0–L29 Input-Side Natural-Firing layers: blind 4-choice judged pattern description(s), `own_right/n_items`,
+ *   `own_margin`, `q_emp`, `pass_emp_q05` / `margin_fdp05` badges, and the layer's counterfactual causal audit.
  */
 export const CensusTab: React.FC = () => {
   const f = useAtlas((s) => s.focus);
   const unit = useAtlas((s) => s.unit);
+  const nfNeuron = useAtlas((s) => s.nfNeuron);
+  const arch = useAtlas((s) => s.arch);
   const rn = useAtlas((s) => s.regimeNeuron);
   const [open, setOpen] = useState<Set<string>>(new Set());
   if (!f || f.kind !== "neuron") return null;
-  if (!unit || unit.layer !== f.layer || unit.n !== f.n) return <p className="muted atlas-small atlas-pad">reading the census…</p>;
-  if (!unit.rollouts?.length) {
-    const myRn = rn && rn.layer === f.layer && rn.n === f.n ? rn : null;
-    const suppNote = myRn?.forced_odd
-      ? "Its exploratory reading under pushes on set text appears on the Details tab."
-      : myRn?.input_census
-        ? "Its exploratory corpus-firing reading appears on the Details tab."
-        : null;
+  const myNf =
+    (nfNeuron && nfNeuron.layer === f.layer && nfNeuron.n === f.n ? nfNeuron : null) ??
+    (unit && unit.layer === f.layer && unit.n === f.n && unit.natural_firing?.available ? unit.natural_firing : null);
+  const expectsNf = hasNaturalFiring(arch, f.layer);
+  if ((!unit || unit.layer !== f.layer || unit.n !== f.n) && !myNf) {
+    return <p className="muted atlas-small atlas-pad">reading the census…</p>;
+  }
+  if (unit && unit.layer === f.layer && unit.n === f.n && unit.rollouts?.length) {
+    return <Grid unit={unit} open={open} toggle={(k) => setOpen((s) => new Set(s.has(k) ? [...s].filter((x) => x !== k) : [...s, k]))} />;
+  }
+  if (myNf?.available) {
     return (
-      <p className="muted atlas-pad">
-        Layer {f.layer + 1} has not been through the census: no rollout answers were written with this neuron pushed. The details and the push
-        work all the same.{suppNote ? ` ${suppNote}` : ""}
-      </p>
+      <div className="atlas-census">
+        <NfNeuronDetailCard data={myNf} />
+      </div>
     );
   }
-  return <Grid unit={unit} open={open} toggle={(k) => setOpen((s) => new Set(s.has(k) ? [...s].filter((x) => x !== k) : [...s, k]))} />;
+  if (expectsNf) {
+    return <p className="muted atlas-small atlas-pad">reading the Input-Side Natural-Firing census…</p>;
+  }
+  const myRn = rn && rn.layer === f.layer && rn.n === f.n ? rn : null;
+  const suppNote = myRn?.forced_odd
+    ? "Its exploratory reading under pushes on set text appears on the Details tab."
+    : myRn?.input_census
+      ? "Its exploratory corpus-firing reading appears on the Details tab."
+      : null;
+  return (
+    <p className="muted atlas-pad">
+      Layer {f.layer + 1} has not been through the census: no rollout answers were written with this neuron pushed. The details and the push
+      work all the same.{suppNote ? ` ${suppNote}` : ""}
+    </p>
+  );
 };
 
 /** The census's doses against the most this neuron can ever write by itself (NeuronLens.ceiling): the run's smallest and

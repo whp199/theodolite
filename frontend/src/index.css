@@ -1798,10 +1798,12 @@ pre.raw {
 /* many layers: the bars closer, their numbers free to overhang (only a few are shown) */
 .atlas-depth.many {
   gap: 1px;
+  padding-right: 6px;
 }
 .atlas-depth.many .no {
   overflow: visible;
   white-space: nowrap;
+  font-size: 10.5px;
 }
 /* a layer whose doses are not calibrated: its bar an outline, not a fill */
 .atlas-depth button.hollow .bar {
@@ -1809,7 +1811,19 @@ pre.raw {
   box-shadow: inset 0 0 0 1px var(--rubric);
   min-height: 4px;
 }
+/* lower-layer Input-Side Natural-Firing (L0–L29): lapis blue bar, distinct from output-side push gilt */
+.atlas-depth button.nf .bar {
+  background: #2e4a7d;
+  opacity: 0.72;
+}
+.atlas-depth button.regime-split {
+  margin-right: 2px;
+  padding-right: 2px;
+  border-right: 1px dashed var(--rubric);
+}
 .atlas-depth .no {
+  display: block;
+  min-height: 1.2em;
   font-size: 11.5px;
   line-height: 1.2;
   font-variant-numeric: lining-nums tabular-nums;
@@ -2263,6 +2277,209 @@ textarea.atlas-note-box {
 .atlas-details-disc > p {
   margin: 4px 0 0;
   line-height: 1.45;
+}
+
+/* ----------------------------------------------------- Lower-Layer Input-Side Natural-Firing (L0–L29) */
+.nf-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  padding: 1px 6px;
+  border-radius: 2px;
+  border: 1px solid var(--hair);
+  white-space: nowrap;
+  font-weight: 500;
+}
+.nf-badge.input {
+  background: rgba(46, 74, 125, 0.1);
+  border-color: rgba(46, 74, 125, 0.45);
+  color: #1f3b68;
+}
+.nf-badge.push {
+  background: rgba(160, 122, 46, 0.12);
+  border-color: rgba(160, 122, 46, 0.5);
+  color: var(--gilt-text, #7a5c28);
+}
+.nf-badge.q05 {
+  background: rgba(46, 74, 125, 0.08);
+  border-color: rgba(46, 74, 125, 0.35);
+  color: #24406f;
+}
+.nf-badge.margin {
+  background: rgba(160, 122, 46, 0.1);
+  border-color: rgba(160, 122, 46, 0.4);
+  color: #6a4b14;
+}
+.nf-badge.acc {
+  background: rgba(107, 93, 77, 0.08);
+  border-color: var(--hair);
+  color: var(--muted);
+}
+.nf-badge-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.nf-depth-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 3px 0 4px;
+  font-size: 12px;
+}
+.nf-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  vertical-align: -1px;
+  border-radius: 1px;
+}
+.nf-swatch.input {
+  background: #2e4a7d;
+}
+.nf-swatch.push {
+  background: var(--gilt);
+}
+.nf-sec-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 4px 0 2px;
+}
+.nf-search-section {
+  padding-top: 4px;
+}
+.nf-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0;
+}
+.nf-regex-btn {
+  background: transparent;
+  border: 1px solid var(--hair);
+  border-radius: 2px;
+  padding: 2px 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nf-regex-btn.on {
+  border-color: var(--rubric);
+  color: var(--rubric);
+  background: rgba(143, 43, 30, 0.08);
+}
+.nf-sort {
+  font-size: 12.5px;
+  padding: 1px 4px;
+}
+.nf-rows li {
+  align-items: flex-start;
+}
+.nf-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.nf-row-pattern {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.nf-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nf-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.nf-faces-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nf-face-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.nf-face-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.nf-pattern {
+  margin: 2px 0;
+  padding: 8px 12px;
+  border-left: 2px solid #2e4a7d;
+  background: rgba(46, 74, 125, 0.04);
+  font-size: 16.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.nf-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.nf-mlab {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-right: 3px;
+}
+.nf-audit-block {
+  border-top: 1px solid var(--hair-faint);
+  padding-top: 6px;
+}
+.nf-audit-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.nf-audit-bar strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+.nf-sample-audit {
+  padding-top: 4px;
+  border-top: 1px dashed var(--hair-faint);
+  color: var(--muted);
+}
+.nf-vault-drawer {
+  padding: 16px 20px;
+  border: 1px solid rgba(46, 74, 125, 0.35);
+  background: rgba(246, 240, 227, 0.72);
+  border-radius: 3px;
+}
+.nf-vault-row:hover {
+  background: rgba(46, 74, 125, 0.04);
+}
+.nf-vault-row.active {
+  background: rgba(46, 74, 125, 0.08);
 }
 
 /* ---------- Vault Phase 4: single-row scrollable tablist, three-voice compare, responsive tables ---------- */

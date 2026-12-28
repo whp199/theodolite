@@ -5,22 +5,25 @@ import { PassagesTab } from "./PassagesTab";
 import { PushTab } from "./PushTab";
 import { Scientist } from "./Scientist";
 import { useScientist } from "./scientist";
-import { useAtlas, type RightTab } from "./state";
+import { hasNaturalFiring, useAtlas, type RightTab } from "./state";
 
 const LABEL: Record<RightTab, string> = { census: "census", push: "push", details: "details", passages: "passages", scientist: "scientist" };
 
-/** The open neuron's panel (its census answers, the push, its details, its stored passages) and the scientist; for a
- * head, the scientist only (the head itself opens in the left panel). */
+/** The open neuron's panel (its census answers or lower-layer natural-firing reading, the push, its details, its stored
+ * passages) and the scientist; for a head, the scientist only (the head itself opens in the left panel). */
 export const RightPanel: React.FC = () => {
   const open = useAtlas((s) => s.rightOpen);
   const tab = useAtlas((s) => s.rightTab);
   const f = useAtlas((s) => s.focus);
   const unit = useAtlas((s) => s.unit);
+  const nfNeuron = useAtlas((s) => s.nfNeuron);
+  const arch = useAtlas((s) => s.arch);
   const unseen = useScientist((s) => s.unseen);
   if (!open) return null;
   const neuron = f?.kind === "neuron";
   const known = neuron && unit && unit.layer === f.layer && unit.n === f.n;
-  const hasCensus = known ? !!unit.rollouts?.length : neuron;
+  const hasNf = neuron && (hasNaturalFiring(arch, f.layer) || (nfNeuron?.layer === f.layer && nfNeuron.n === f.n && nfNeuron.available));
+  const hasCensus = known ? !!unit.rollouts?.length || !!unit.natural_firing?.available || hasNf : neuron;
   const tabs: RightTab[] = neuron ? [...(hasCensus ? (["census"] as const) : []), "push", "details", "passages", "scientist"] : ["scientist"];
   const shown = tabs.includes(tab) ? tab : tabs[0];
   const pick = (t: RightTab) => {

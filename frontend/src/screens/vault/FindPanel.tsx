@@ -22,6 +22,7 @@ import { GLOSSES } from "./glossary";
 import { esc, nearestStatement } from "./lql";
 import { agreement, asNearest, cleanWords, clock, findNearestEntry, num, prettyJson } from "./live";
 import { EmptyAnswer, FaceMark, OwnWords, chipStyle, f1, fmtCos, rawJson, roman, sentenceInput, show, signedFixed, smallCaps } from "./bits";
+import { VaultNaturalFiringSection } from "./NaturalFiringPanel";
 import { runFind, toConsole, useVaultUi } from "./ui";
 
 /** The study's test, per neuron (repo index:neuron) → [selective at BH q < 0.05 (1) or not (0), Cohen d]. */
@@ -696,6 +697,7 @@ export const FindPanel: React.FC = () => {
           ) : null}
         </Apparatus>
       </section>
+      {fLOk && fL <= 30 ? <VaultNaturalFiringSection layer={fL - 1} /> : null}
     </section>
   );
 };

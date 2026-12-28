@@ -9,7 +9,7 @@ import { num } from "./live";
  * The vault itself lives in the store: executeLarql / larqlLog / activeEdits / larqlQuery.
  * Opening values are the approved board's.
  */
-export type VaultTab = "find" | "edit" | "compare" | "history" | "lql";
+export type VaultTab = "find" | "firing" | "edit" | "compare" | "history" | "lql";
 
 interface Asked {
   word: string;
@@ -29,6 +29,8 @@ interface VaultUi {
   naked: boolean;
   gate: number;
   faRaw: boolean;
+  /** selected 1-based layer (1..30) in the Vault's natural-firing tab */
+  nfLayer: number;
   // edit
   eKind: "update" | "delete";
   eN: string;
@@ -70,6 +72,7 @@ export const useVaultUi = create<VaultUi>((set) => ({
   naked: false,
   gate: 0,
   faRaw: false,
+  nfLayer: 1,
   eKind: "update",
   eN: String(EXAMPLE_EDIT.n),
   eLayer: String(EXAMPLE_EDIT.layer),

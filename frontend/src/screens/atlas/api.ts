@@ -126,6 +126,16 @@ export interface ScaleSource {
   /** set while a vault edit is in force: the stats index was read before it (backend/atlas.py STATS_STALE) */
   stale?: string;
 }
+export interface NfArchEntry {
+  track: "natural_firing_4c";
+  side: "input";
+  emp_q05: number;
+  margin_fdp05: number;
+  named_union: number;
+  regime?: string | null;
+  causal_mode?: string | null;
+}
+
 export interface Arch {
   model: string;
   stand_in: boolean;
@@ -139,6 +149,8 @@ export interface Arch {
   census: Record<string, string>;
   /** layers whose only census is not read, and why (a run taken before the controls were shaped as neurons' writes) */
   census_refused?: Record<string, string>;
+  /** validated lower-layer Input-Side Natural-Firing census (L0-L29, natural_firing_4c) */
+  natural_firing_census?: Record<string, NfArchEntry>;
   /** exploratory supplementary readings (push on set text L55-L59, corpus firing L0-L29); never counts layers taken */
   supplementary_census?: SupplementaryCensus;
   supplementary_refused?: Record<string, string>;
@@ -238,6 +250,7 @@ export interface Hover {
   links: { down: Link[]; up: Link[] } | null;
   name: string;
   regime?: HoverRegime;
+  natural_firing?: NfHoverSummary;
   ready: boolean;
 }
 export interface ActRange {
@@ -549,20 +562,47 @@ export interface CensusSearchReply {
   /** layers whose run is not ranked yet, so not searched */
   not_read: number[];
   says: string;
+  stale?: string;
+  /** L0-L29 Input-Side Natural-Firing matches, kept separate from L30-L59 Output-Side Push */
+  natural_firing?: NfSearchReply;
 }
-/** One layer with a census, from its ranking alone (GET /census/layers). */
+/** One layer with a census (GET /census/layers): L0-L29 Input-Side Natural-Firing OR L30-L59 Output-Side Push. */
 export interface CensusLayerRow {
   layer: number;
-  run: string;
-  design: string | null;
+  track?: "push" | "natural_firing_4c";
+  side?: "output" | "input";
+  run?: string;
+  design?: string | null;
   ranked: boolean;
-  doses_calibrated: boolean;
+  doses_calibrated?: boolean;
   neurons?: number;
   controls?: number;
   above_all?: number;
   above_all_by_chance?: number | null;
   q05?: number;
   q05_neurons?: number;
+  // Natural-firing fields (track === "natural_firing_4c")
+  kit_version?: string | null;
+  regime?: string | null;
+  causal_mode?: string | null;
+  total_neurons?: number;
+  eligible_faces?: number | null;
+  faces_ge8?: number | null;
+  emp_q05_count?: number;
+  emp_q05_of_layer?: number | null;
+  margin_fdp05_count?: number;
+  margin_fdp05_of_layer?: number | null;
+  acc_fdp05_count?: number;
+  named_union_count?: number;
+  named_union_of_layer?: number | null;
+  null_faces?: number | null;
+  p0_emp?: number | null;
+  own_share?: number | null;
+  null_share?: number | null;
+  margin_auc?: number | null;
+  causality_audit?: NfCausalityAudit;
+  causality_cond_whole_q05?: NfCausalityCond;
+  stale?: string;
 }
 /** What every census reply says of its run (backend/atlas.py census_card). */
 export interface CensusCard {
@@ -654,6 +694,7 @@ export interface CensusUnit {
   stats?: CensusStats | null;
   rank?: number | null;
   n_ranked?: number;
+  natural_firing?: NfNeuronReply;
 }
 export interface Spread {
   x?: number[];
@@ -1183,4 +1224,274 @@ export function inputCensusMetaText(m: InputCensusMeta, detailed = false): strin
     ? ` Held-out doc precision: mean ${m.precision_pilot.face_prec50_trig_mean ?? "—"}, ≥20% & 3× ${pct1(m.precision_pilot.frac_prec20_and_lift3x)}${detailed ? `, AUC ${m.precision_pilot.auc_vs_freq_ctl ?? "—"}` : ""}.`
     : "";
   return `Layer ${m.layer + 1}: ${m.eligible_faces.toLocaleString()} / ${m.total_faces.toLocaleString()} eligible faces; ${m.named_2plus2_count.toLocaleString()} replicated ≥2 docs/half (${m.split_kind ?? "document_disjoint"}); unseen-doc recall ${pct1(m.smp_named_rate)} (shuf ${pct1(m.smp_shuf_rate, 2)}).${ab}${pr}`;
+}
+
+/* ------------------------------------------------------------------ lower-layer input-side natural-firing (L0-L29) */
+
+export type NfFilterMode = "all" | "emp_q05" | "margin_fdp05" | "both" | "acc_fdp05";
+export type NfSortMode = "q_emp" | "margin" | "accuracy" | "neuron";
+
+export interface NfCausalityAudit {
+  faces?: number;
+  fire_texts?: number;
+  fire_rate?: number;
+  quiet_texts?: number;
+  quiet_fire_rate?: number;
+  other_texts?: number;
+  other_fire_rate?: number;
+  clean_2of3_0quiet?: number;
+  clean_2of3_0quiet_rate?: number;
+  clean_1of3_0quiet?: number;
+  clean_1of3_0quiet_rate?: number;
+  mean_apart?: number;
+  paired_fire_gt_quiet_rate?: number;
+  mean_fire_rel?: number;
+  mean_quiet_rel?: number;
+  mean_other_rel?: number;
+  wilcoxon_fire_gt_quiet_p?: number;
+  lift_fdp05_vs_other_count?: number;
+  lift_fdp05_vs_other_rate?: number;
+  mode?: string;
+  own_holds_ge_minrel?: number;
+  own_holds_mean?: number;
+}
+
+export interface NfCausalityCondSlice {
+  n: number;
+  fire_rate: number;
+  quiet_rate: number;
+  mean_fire: number;
+  mean_quiet: number;
+  pair_win: number;
+}
+
+export interface NfCausalityCond {
+  pass_emp_q05?: NfCausalityCondSlice;
+  fail_emp_q05?: NfCausalityCondSlice;
+}
+
+export interface NfYieldWhole {
+  p0_emp?: number;
+  emp_q05_count?: number;
+  emp_q05_of_ge8?: number;
+  emp_q05_of_layer?: number;
+  emp_q10_count?: number;
+  emp_q10_of_ge8?: number;
+  emp_q10_of_layer?: number;
+  margin_fdp05_count?: number;
+  margin_fdp05_of_ge8?: number;
+  margin_fdp05_of_layer?: number;
+  margin_fdp10_count?: number;
+  acc_fdp05_count?: number;
+  acc_fdp05_of_layer?: number;
+  named_union_count?: number;
+  named_union_of_layer?: number;
+  null_q05_rate?: number;
+  null_q10_rate?: number;
+}
+
+export interface NfJudgeWhole {
+  own_items?: number;
+  own_share?: number;
+  null_faces?: number;
+  null_items?: number;
+  null_share?: number;
+  own_minus_null?: number;
+  strict_own_share?: number;
+  strict_null_share?: number;
+  strict_lead?: number;
+  same_token_item_frac?: number;
+  margin_auc?: number;
+  acc_auc?: number;
+  paired_wilcoxon_acc_p?: number;
+}
+
+export interface NfProvenance {
+  card?: string | null;
+  kit?: string | null;
+  accepted?: boolean | null;
+  exact_match?: boolean | null;
+  spot_faces?: number | null;
+  accepted_at?: string | null;
+}
+
+export interface NfLayerSummary {
+  layer: number;
+  track: "natural_firing_4c";
+  side: "input";
+  kit_version?: string | null;
+  judge_prefix?: string | null;
+  read_at?: string | null;
+  total_neurons: number;
+  eligible_faces?: number | null;
+  faces_ge8?: number | null;
+  n_shards?: number | null;
+  canary_sha256?: string | null;
+  config?: {
+    layer?: number;
+    ctx_before?: number;
+    drop_k?: number;
+    min_rel?: number;
+    causal_mode?: string;
+    regime?: string;
+  };
+  yield_whole: NfYieldWhole;
+  judge_whole: NfJudgeWhole;
+  causality_audit: NfCausalityAudit;
+  causality_cond_whole_q05: NfCausalityCond;
+  provenance?: NfProvenance | null;
+}
+
+export interface NfAuditSample {
+  fire_rels: number[];
+  quiet_rels: number[];
+  other_rels: number[];
+  n_fire: number;
+  n_quiet: number;
+  n_other: number;
+  fire_ge_half: number;
+  quiet_ge_half: number;
+  mean_fire_rel: number | null;
+  mean_quiet_rel: number | null;
+  mean_other_rel: number | null;
+}
+
+export interface NfUnitRow {
+  rank: number;
+  layer: number;
+  neuron: number;
+  n: number;
+  face: "pos" | "neg";
+  sign: "+" | "-";
+  key: string;
+  track: "natural_firing_4c";
+  side: "input";
+  pattern: string;
+  n_items: number;
+  own_right: number;
+  accuracy: number | null;
+  own_margin: number;
+  n_strict: number;
+  strict_right: number;
+  q_emp: number;
+  q_nom: number;
+  pass_emp_q05: boolean;
+  pass_emp_q10: boolean;
+  pass_margin_fdp05: boolean;
+  pass_acc_fdp05: boolean;
+  name: string;
+  causal_audit_sample?: NfAuditSample | null;
+}
+
+export interface NfUnitsReply {
+  layer: number;
+  track: "natural_firing_4c";
+  side: "input";
+  label: string;
+  available: boolean;
+  summary: NfLayerSummary | null;
+  filter: NfFilterMode;
+  face: string;
+  sort: NfSortMode;
+  query: string;
+  regex: boolean;
+  total: number;
+  matched: number;
+  offset: number;
+  limit: number;
+  has_more: boolean;
+  rows: NfUnitRow[];
+  stale?: string;
+}
+
+export interface NfNeuronReply {
+  layer: number;
+  n: number;
+  neuron: number;
+  track: "natural_firing_4c";
+  side: "input";
+  label: string;
+  available: boolean;
+  name: string;
+  faces: NfUnitRow[];
+  by_face: { pos: NfUnitRow | null; neg: NfUnitRow | null };
+  n_named_faces: number;
+  n_layer_named: number;
+  layer_summary: NfLayerSummary | null;
+  stale?: string;
+}
+
+export interface NfSearchLayerRow {
+  layer: number;
+  track: "natural_firing_4c";
+  side: "input";
+  matched: number;
+  emp_q05_matched: number;
+  total_named: number;
+}
+
+export interface NfSearchReply {
+  track: "natural_firing_4c";
+  side: "input";
+  label: string;
+  query: string;
+  regex: boolean;
+  filter: NfFilterMode;
+  face: string;
+  lo: number;
+  hi: number;
+  total: number;
+  offset: number;
+  limit: number;
+  has_more: boolean;
+  says: string;
+  layers: NfSearchLayerRow[];
+  results: NfUnitRow[];
+  stale?: string;
+}
+
+export interface NfLayersReply {
+  track: "natural_firing_4c";
+  side: "input";
+  label: string;
+  available: boolean;
+  n_layers: number;
+  total_emp_q05: number;
+  total_margin_fdp05: number;
+  total_named_union: number;
+  total_acc_fdp05: number;
+  has_deeper_atlas_data: boolean;
+  layers: NfLayerSummary[];
+  stale?: string;
+}
+
+export interface NfHoverSummary {
+  track: "natural_firing_4c";
+  side: "input";
+  stale?: string;
+  faces: {
+    face: "pos" | "neg";
+    sign: "+" | "-";
+    rank: number;
+    pattern: string;
+    own_right: number;
+    n_items: number;
+    own_margin: number;
+    q_emp: number;
+    pass_emp_q05: boolean;
+    pass_margin_fdp05: boolean;
+  }[];
+}
+
+export function fmtQEmp(q: number | null | undefined): string {
+  if (q == null || !Number.isFinite(q)) return "—";
+  if (q === 0) return "0";
+  if (q < 0.001) return q.toExponential(1);
+  if (q < 0.01) return q.toFixed(4);
+  return q.toFixed(3);
+}
+
+export function fmtPct(v: number | null | undefined, digits = 1): string {
+  if (v == null || !Number.isFinite(v)) return "—";
+  return `${(100 * v).toFixed(digits)}%`;
 }

@@ -1,11 +1,19 @@
 import React, { useEffect, useRef, useState } from "react";
 import { IfApparatus, LensCaution, Rubric } from "../../components/kit";
+import {
+  NfCausalAuditBlock,
+  NfPassBadges,
+  NfTrackBadge,
+  PushTrackBadge,
+} from "../../components/NaturalFiringBadges";
 import { href } from "../../router";
 import { wp } from "../../lib/words";
 import {
   causalOffsetLabel,
   cite,
   citeHead,
+  fmtPct,
+  fmtQEmp,
   forcedOddMetaText,
   get,
   inputCensusMetaText,
@@ -17,6 +25,9 @@ import {
   type CensusSearchReply,
   type ForcedOddMeta,
   type InputCensusMeta,
+  type NfFilterMode,
+  type NfSortMode,
+  type NfUnitRow,
   type RunRow,
   type SearchRow,
 } from "./api";
@@ -25,8 +36,11 @@ import {
   clearTrail,
   closeFocus,
   goToNeuron,
+  hasNaturalFiring,
   layerRegimeOf,
+  loadNfUnits,
   loadRegimeUnits,
+  nfUnitsCacheKey,
   openHead,
   runView,
   saveNote,
@@ -116,9 +130,13 @@ const CopyLink: React.FC<{ f: { kind: "neuron" | "head"; layer: number; n: numbe
 const FocusHead: React.FC = () => {
   const f = useAtlas((s) => s.focus);
   const unit = useAtlas((s) => s.unit);
+  const nfNeuron = useAtlas((s) => s.nfNeuron);
   const rn = useAtlas((s) => s.regimeNeuron);
   if (!f) return null;
   const s = unit?.stats;
+  const myNf =
+    (nfNeuron && nfNeuron.layer === f.layer && nfNeuron.n === f.n && nfNeuron.available ? nfNeuron : null) ??
+    (unit && unit.layer === f.layer && unit.n === f.n && unit.natural_firing?.available ? unit.natural_firing : null);
   const myRn = rn && rn.layer === f.layer && rn.n === f.n ? rn : null;
   const fo = myRn?.forced_odd;
   const ic = myRn?.input_census;
@@ -140,6 +158,20 @@ const FocusHead: React.FC = () => {
           {s.null_pct === 1 && unit?.card?.null.above_all_by_chance != null
             ? ` · a lead: about ${unit.card.null.above_all_by_chance.toFixed(0)} of the layer would beat them all by chance`
             : ""}
+        </div>
+      ) : f.kind === "neuron" && myNf ? (
+        <div className="muted atlas-small" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 6px" }}>
+          <NfTrackBadge compact />
+          {myNf.faces.length ? (
+            myNf.faces.map((fc) => (
+              <span key={fc.key} className="num">
+                {fc.sign === "+" ? "+" : "−"} #{fc.rank.toLocaleString()} of {myNf.n_layer_named.toLocaleString()} ·{" "}
+                {fc.own_right}/{fc.n_items} · m {fc.own_margin.toFixed(1)} · q {fmtQEmp(fc.q_emp)}
+              </span>
+            ))
+          ) : (
+            <span>not above layer threshold ({myNf.n_layer_named.toLocaleString()} named)</span>
+          )}
         </div>
       ) : f.kind === "neuron" && fo ? (
         <div className="muted atlas-small">
@@ -207,11 +239,15 @@ const Trail: React.FC = () => {
  * search's matches by depth. A layer whose doses are not calibrated is drawn hollow. A click opens the layer. With
  * many layers (a census at every one is sixty) only the first, the last, every tenth and the open one are numbered,
  * and each bar's title still names its layer. */
-const LayerBars: React.FC<{ bars: { layer: number; value: number; title: string; hollow?: boolean }[]; label: string }> = ({ bars, label }) => {
+const LayerBars: React.FC<{
+  bars: { layer: number; value: number; title: string; hollow?: boolean; nf?: boolean; splitAfter?: boolean }[];
+  label: string;
+}> = ({ bars, label }) => {
   const layer = useAtlas((s) => s.layer);
   const top = Math.max(1e-9, ...bars.map((b) => b.value));
   const many = bars.length > 20;
-  const numbered = (b: { layer: number }, i: number) => !many || i === 0 || i === bars.length - 1 || (b.layer + 1) % 10 === 0 || b.layer === layer;
+  const numbered = (b: { layer: number }, i: number) =>
+    !many || i === 0 || i === bars.length - 1 || (b.layer + 1) % 10 === 0 || b.layer === layer;
   const go = (l: number) => {
     void setLayer(l);
     const m = theMap();
@@ -222,38 +258,68 @@ const LayerBars: React.FC<{ bars: { layer: number; value: number; title: string;
     <div className={`atlas-depth${many ? " many" : ""}`} role="group" aria-label={label}>
       {bars.map((b, i) => (
         <button
-          key={b.layer}
+          key={`${b.layer}-${b.nf ? "nf" : "p"}`}
           type="button"
-          className={`${b.layer === layer ? "on" : ""}${b.hollow ? " hollow" : ""}`}
+          className={`${b.layer === layer ? "on" : ""}${b.hollow ? " hollow" : ""}${b.nf ? " nf" : ""}${b.splitAfter ? " regime-split" : ""}`}
           title={b.title}
           aria-label={b.title}
           onClick={() => go(b.layer)}
         >
           <span className="bar" style={{ height: `${Math.round(2 + 22 * (b.value / top))}px` }} />
-          <span className="no">{numbered(b, i) ? b.layer + 1 : " "}</span>
+          <span className="no">{numbered(b, i) ? b.layer + 1 : "\u00a0"}</span>
         </button>
       ))}
     </div>
   );
 };
 
-/** Every layer with a census, each bar the share of its neurons whose rank is set apart from random pushes (a
- * false-discovery q of 0.05 or less): where the census is, and how much of each layer it singles out. */
+/** Every layer with a census (L1–30 Input-Side Natural-Firing in lapis; L31–60 Output-Side Push in gilt). */
 const CensusDepth: React.FC = () => {
   const layers = useAtlas((s) => s.censusLayers);
   if (!layers || layers.length < 2) return null;
+  const hasNf = layers.some((c) => c.track === "natural_firing_4c");
+  const hasPush = layers.some((c) => c.track !== "natural_firing_4c");
   return (
-    <LayerBars
-      label="the layers with a census"
-      bars={layers.map((c) => ({
-        layer: c.layer,
-        value: c.ranked && c.neurons ? (c.q05_neurons ?? 0) / c.neurons : 0,
-        hollow: c.ranked && !c.doses_calibrated,
-        title: c.ranked
-          ? `layer ${c.layer + 1}: ${(c.q05_neurons ?? 0).toLocaleString()} of ${(c.neurons ?? 0).toLocaleString()} neurons set apart from random pushes (q ≤ 0.05)${c.doses_calibrated ? "" : " · doses not calibrated at this layer"}`
-          : `layer ${c.layer + 1}: its census is not ranked yet (open the layer to rank it)`,
-      }))}
-    />
+    <>
+      <LayerBars
+        label="the layers with a census"
+        bars={layers.map((c, idx) => {
+          const isNf = c.track === "natural_firing_4c";
+          const next = layers[idx + 1];
+          const splitAfter = isNf && !!next && next.track !== "natural_firing_4c";
+          if (isNf) {
+            const total = c.total_neurons ?? c.neurons ?? 21504;
+            const q05 = c.emp_q05_count ?? c.q05_neurons ?? 0;
+            const union = c.named_union_count ?? q05;
+            return {
+              layer: c.layer,
+              value: total ? q05 / total : 0,
+              nf: true,
+              splitAfter,
+              title: `layer ${c.layer + 1} (Input-Side Natural-Firing): ${q05.toLocaleString()} of ${total.toLocaleString()} emp q≤0.05 (${fmtPct(c.emp_q05_of_layer)}), ${union.toLocaleString()} union`,
+            };
+          }
+          return {
+            layer: c.layer,
+            value: c.ranked && c.neurons ? (c.q05_neurons ?? 0) / c.neurons : 0,
+            hollow: c.ranked && !c.doses_calibrated,
+            title: c.ranked
+              ? `layer ${c.layer + 1} (Output-Side Push): ${(c.q05_neurons ?? 0).toLocaleString()} of ${(c.neurons ?? 0).toLocaleString()} neurons set apart from random pushes (q ≤ 0.05)${c.doses_calibrated ? "" : " · doses not calibrated at this layer"}`
+              : `layer ${c.layer + 1}: its census is not ranked yet (open the layer to rank it)`,
+          };
+        })}
+      />
+      {hasNf && hasPush ? (
+        <div className="nf-depth-legend atlas-small muted">
+          <span>
+            <i className="nf-swatch input" /> L1–30 Input-Side Natural-Firing
+          </span>
+          <span>
+            <i className="nf-swatch push" /> L31–60 Output-Side Push
+          </span>
+        </div>
+      ) : null}
+    </>
   );
 };
 
@@ -507,11 +573,43 @@ const CensusHitItem: React.FC<{ x: CensusHit; bare: boolean }> = ({ x, bare }) =
   );
 };
 
-/** A search of every census at once: the neurons whose push made the model write the word, with where they lie by
- * depth. Each layer's random controls, searched the same way, are the null: how often they match says how many of the
- * neurons would by chance alone, and that count is what sets the list against chance. A row is faded where a control
- * of its layer brought the word as hard (or its layer has no controls); a bright row is not thereby beyond chance. */
+const NfSearchHitItem: React.FC<{ x: NfUnitRow; showLayer?: boolean }> = ({ x, showLayer = true }) => {
+  const f = useAtlas((s) => s.focus);
+  const selected = f?.kind === "neuron" && f.layer === x.layer && f.n === x.n;
+  return (
+    <li
+      className={selected ? "sel" : ""}
+      title={`Input-Side Natural-Firing · #${x.rank} in layer ${x.layer + 1} · ${x.own_right}/${x.n_items} · margin ${x.own_margin.toFixed(2)} · q_emp ${fmtQEmp(x.q_emp)}`}
+      onClick={() => goToNeuron(x.layer, x.n)}
+      onMouseEnter={() => theMap()?.hover(x.layer, x.n)}
+      onMouseLeave={() => theMap()?.hover(null)}
+    >
+      <span className={`atlas-sg ${x.sign === "+" ? "up" : "down"}`}>{x.sign === "+" ? "+" : "−"}</span>
+      <span className="atlas-id-small">{showLayer ? cite(x.layer, x.n) : `N${x.n}`}</span>
+      <span className="atlas-w">
+        <span className="nf-row-meta num">
+          {x.name ? <NameMark layer={x.layer} n={x.n} name={x.name} /> : null}
+          <span>
+            {x.own_right}/{x.n_items}
+          </span>
+          <span>· m {x.own_margin.toFixed(1)}</span>
+          <span>· q {fmtQEmp(x.q_emp)}</span>
+          <NfPassBadges row={x} compact />
+        </span>
+        <span className="nf-row-pattern">{x.pattern}</span>
+      </span>
+    </li>
+  );
+};
+
+/** A search across all 60 layers at once: L1–30 Input-Side Natural-Firing descriptions and L31–60 Output-Side Push
+ * census words, kept strictly separated and badged by track. */
 const CensusSearchRows: React.FC<{ r: CensusSearchReply }> = ({ r }) => {
+  const [trackView, setTrackView] = useState<"all" | "nf" | "push">("all");
+  const nf = r.natural_firing;
+  const hasNf = !!nf && (nf.layers.length > 0 || nf.total > 0);
+  const hasPush = r.layers.length > 0;
+
   const sum = (f: (c: CensusSearchReply["layers"][number]) => number) => r.layers.reduce((a, c) => a + f(c), 0);
   const neurons = sum((c) => c.neurons);
   const ch = r.chance;
@@ -526,59 +624,295 @@ const CensusSearchRows: React.FC<{ r: CensusSearchReply }> = ({ r }) => {
           ? `fewer than about ${Math.round(ch.at_most).toLocaleString()} would by chance alone (none of ${ch.of_controls.toLocaleString()} random controls brought it)`
           : `about ${Math.round(ch.expected).toLocaleString()} would by chance alone (random controls brought it ${ch.controls === 1 ? "once" : `${ch.controls.toLocaleString()} times`} in ${ch.of_controls.toLocaleString()})`
       }`;
-  if (!r.layers.length)
+
+  if (!hasPush && !hasNf) {
     return (
       <p className="muted atlas-small" style={{ padding: "6px 0" }}>
         No layer has a ranked census to search yet{r.not_read.length ? ` (layers ${r.not_read.map((l) => l + 1).join(", ")} are not ranked: open one to rank it)` : ""}.
       </p>
     );
+  }
+
+  const combinedBars: { layer: number; value: number; title: string; hollow?: boolean; nf?: boolean; splitAfter?: boolean }[] = [];
+  if (hasNf && nf && trackView !== "push") {
+    nf.layers.forEach((c, idx) => {
+      combinedBars.push({
+        layer: c.layer,
+        value: c.matched,
+        nf: true,
+        splitAfter: hasPush && trackView === "all" && idx === nf.layers.length - 1,
+        title: `layer ${c.layer + 1} (Input-Side Natural-Firing): ${c.matched.toLocaleString()} patterns matched (${c.emp_q05_matched.toLocaleString()} emp q≤0.05)`,
+      });
+    });
+  }
+  if (hasPush && trackView !== "nf") {
+    r.layers.forEach((c) => {
+      combinedBars.push({
+        layer: c.layer,
+        value: c.neurons,
+        hollow: !c.doses_calibrated,
+        title:
+          `layer ${c.layer + 1} (Output-Side Push): ${c.neurons.toLocaleString()} neurons brought it; ` +
+          (c.by_chance == null
+            ? "its census has no random controls, so nothing sets that against chance"
+            : `${c.controls} of ${c.of_controls.toLocaleString()} random controls did, which among its neurons would be about ${Math.round(c.by_chance).toLocaleString()}`) +
+          (c.doses_calibrated ? "" : " · doses not calibrated at this layer"),
+      });
+    });
+  }
+
   return (
     <>
-      <LayerBars
-        label="where the matches lie, by layer"
-        bars={r.layers.map((c) => ({
-          layer: c.layer,
-          value: c.neurons,
-          hollow: !c.doses_calibrated,
-          title:
-            `layer ${c.layer + 1}: ${c.neurons.toLocaleString()} neurons brought it; ` +
-            (c.by_chance == null
-              ? "its census has no random controls, so nothing sets that against chance"
-              : `${c.controls} of ${c.of_controls.toLocaleString()} random controls did, which among its neurons would be about ${Math.round(c.by_chance).toLocaleString()}`) +
-            (c.doses_calibrated ? "" : " · doses not calibrated at this layer"),
-        }))}
-      />
-      <ol className="atlas-rows atlas-hits">
-        <li className="atlas-rows-head">
-          {neurons.toLocaleString()} neurons in {r.layers.filter((c) => c.neurons).length} of {r.layers.length} layers brought it; {against}
-          {weaker ? ` · ${weaker.toLocaleString()} no harder than a random control of their layer (faded)` : ""}
-          {unset ? ` · ${unset.toLocaleString()} in layers without controls (faded)` : ""}
-          {uncal.length ? (
-            <span className="red">
-              {" "}
-              · layer{uncal.length > 1 ? "s" : ""} {uncal.join(", ")}: doses not calibrated there, so a match or a miss may only say the dose was
-              wrong
+      {hasNf && hasPush ? (
+        <div className="row" style={{ gap: 8, padding: "4px 0 2px", flexWrap: "wrap", alignItems: "center" }}>
+          <span className="atlas-seg" role="group" aria-label="filter search results by track">
+            <button type="button" aria-pressed={trackView === "all"} onClick={() => setTrackView("all")}>
+              all 60 ({(nf!.total + r.total).toLocaleString()})
+            </button>
+            <button type="button" aria-pressed={trackView === "nf"} onClick={() => setTrackView("nf")}>
+              L1–30 firing ({nf!.total.toLocaleString()})
+            </button>
+            <button type="button" aria-pressed={trackView === "push"} onClick={() => setTrackView("push")}>
+              L31–60 push ({r.total.toLocaleString()})
+            </button>
+          </span>
+        </div>
+      ) : null}
+
+      {combinedBars.length > 1 ? <LayerBars label="where the matches lie, by layer" bars={combinedBars} /> : null}
+
+      {hasNf && nf && trackView !== "push" ? (
+        <div className="nf-search-section">
+          <div className="nf-sec-banner">
+            <NfTrackBadge />
+            <span className="muted atlas-small">
+              L1–30 · {nf.total.toLocaleString()} matched
+              {nf.total > nf.results.length ? ` (first ${nf.results.length} shown)` : ""}
             </span>
+          </div>
+          {nf.stale ? <p className="red atlas-small" style={{ margin: "2px 0" }}>{nf.stale}</p> : null}
+          {nf.results.length ? (
+            <ol className="atlas-rows atlas-hits nf-rows">
+              {nf.results.map((x) => (
+                <NfSearchHitItem key={x.key} x={x} />
+              ))}
+            </ol>
+          ) : (
+            <p className="muted atlas-small" style={{ padding: "4px 0" }}>
+              No L1–30 Input-Side Natural-Firing pattern matched “{nf.query}”.
+            </p>
+          )}
+        </div>
+      ) : null}
+
+      {hasPush && trackView !== "nf" ? (
+        <div className="nf-search-section">
+          {hasNf ? (
+            <div className="nf-sec-banner">
+              <PushTrackBadge />
+              <span className="muted atlas-small">L31–60 · {neurons.toLocaleString()} matched</span>
+            </div>
           ) : null}
-          {r.total > r.results.length ? ` · the first ${r.results.length} shown` : ""}
-          {r.not_read.length ? ` · layers ${r.not_read.map((l) => l + 1).join(", ")} not ranked yet` : ""}
-        </li>
-        {r.results.map((x) => (
-          <CensusHitItem key={`${x.layer}/${x.n}`} x={x} bare={bare.has(x.layer)} />
-        ))}
-      </ol>
-      {r.total === 0 ? (
-        <p className="muted atlas-small" style={{ padding: "6px 0" }}>
-          No neuron’s census words {r.terms[0]?.startsWith("*") ? "hold" : "begin with"} it. A census word is a whole word of three letters or more
-          {r.terms[0]?.startsWith("*") ? "." : `; write *${r.terms[0] ?? ""} to match inside words too.`}
+          <ol className="atlas-rows atlas-hits">
+            <li className="atlas-rows-head">
+              {neurons.toLocaleString()} neurons in {r.layers.filter((c) => c.neurons).length} of {r.layers.length} layers brought it; {against}
+              {weaker ? ` · ${weaker.toLocaleString()} no harder than a random control of their layer (faded)` : ""}
+              {unset ? ` · ${unset.toLocaleString()} in layers without controls (faded)` : ""}
+              {uncal.length ? (
+                <span className="red">
+                  {" "}
+                  · layer{uncal.length > 1 ? "s" : ""} {uncal.join(", ")}: doses not calibrated there, so a match or a miss may only say the dose was
+                  wrong
+                </span>
+              ) : null}
+              {r.total > r.results.length ? ` · the first ${r.results.length} shown` : ""}
+              {r.not_read.length ? ` · layers ${r.not_read.map((l) => l + 1).join(", ")} not ranked yet` : ""}
+            </li>
+            {r.results.map((x) => (
+              <CensusHitItem key={`${x.layer}/${x.n}`} x={x} bare={bare.has(x.layer)} />
+            ))}
+          </ol>
+          {r.total === 0 ? (
+            <p className="muted atlas-small" style={{ padding: "6px 0" }}>
+              No neuron’s push census words {r.terms[0]?.startsWith("*") ? "hold" : "begin with"} it. A push census word is a whole word of three letters or more
+              {r.terms[0]?.startsWith("*") ? "." : `; write *${r.terms[0] ?? ""} to match inside words too.`}
+            </p>
+          ) : null}
+          <Rubric style={{ fontSize: 14, margin: "6px 0 0" }}>
+            Each Output-Side Push row made the model write the word more often when pushed than random directions pushed as far, on six fixed
+            questions. Input-Side Natural-Firing rows (layers 1–30) instead describe what input context wakes the neuron on corpus text.
+          </Rubric>
+        </div>
+      ) : null}
+    </>
+  );
+};
+
+/** Layer 1–30 (L0–L29) validated Input-Side Natural-Firing list: searchable (substring/regex), filterable, paginated. */
+const NaturalFiringRows: React.FC<{ layer: number }> = ({ layer }) => {
+  const [qInput, setQInput] = useState("");
+  const [qDebounced, setQDebounced] = useState("");
+  const [regex, setRegex] = useState(false);
+  const [filter, setFilter] = useState<NfFilterMode>("all");
+  const [face, setFace] = useState<"both" | "+" | "-">("both");
+  const [sort, setSort] = useState<NfSortMode>("q_emp");
+  const key = nfUnitsCacheKey(layer, { q: qDebounced, regex, filter, face, sort });
+  const reply = useAtlas((s) => s.nfUnits[key]);
+  const err = useAtlas((s) => s.nfUnitsError[key]);
+  const filterId = `nf-filter-${layer}`;
+
+  useEffect(() => {
+    setQInput("");
+    setQDebounced("");
+    setRegex(false);
+    setFilter("all");
+    setFace("both");
+    setSort("q_emp");
+  }, [layer]);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setQDebounced(qInput), 200);
+    return () => window.clearTimeout(t);
+  }, [qInput]);
+
+  useEffect(() => {
+    if (!reply && !err) {
+      void loadNfUnits(layer, { q: qDebounced, regex, filter, face, sort, offset: 0, limit: 100 });
+    }
+  }, [layer, qDebounced, regex, filter, face, sort, reply, err]);
+
+  return (
+    <div className="nf-left-wrap">
+      <div className="nf-sec-banner" style={{ marginTop: 4 }}>
+        <NfTrackBadge />
+        <span className="muted atlas-small">layer {layer + 1} (L{layer}) · blind 4-choice judged</span>
+      </div>
+      <Rubric style={{ fontSize: 13.5, margin: "4px 0 6px" }}>
+        Describes <strong>what input context makes each neuron fire</strong> on unseen corpus text — not an output-side push effect.
+      </Rubric>
+      {reply?.stale ? (
+        <p className="red atlas-small" style={{ margin: "0 0 4px" }}>
+          {reply.stale}
         </p>
       ) : null}
-      <Rubric style={{ fontSize: 14, margin: "6px 0 0" }}>
-        Each of these made the model write the word more often when it was pushed than the average random direction pushed as far, on six
-        fixed questions. The number is how far the word stands above the random pushes. Some of any list is chance: the line above says about
-        how many, not which. A faded row is a weaker lead still. A lead to test with a push of your own, not what the neuron means.
-      </Rubric>
-    </>
+      {reply?.summary ? <NfCausalAuditBlock summary={reply.summary} compact /> : null}
+
+      <div className="nf-controls">
+        <div className="row" style={{ gap: 6, width: "100%" }}>
+          <search style={{ flex: 1, display: "flex" }}>
+            <label htmlFor={filterId} className="visually-hidden">
+              Search Input-Side Natural-Firing patterns by substring, regex, neuron number, or name
+            </label>
+            <input
+              id={filterId}
+              className="input-line"
+              placeholder={regex ? "regex over pattern (e.g. \\bYork\\b)" : "search patterns, neuron, or name"}
+              value={qInput}
+              onChange={(e) => setQInput(e.target.value)}
+              style={{ width: "100%" }}
+            />
+          </search>
+          <button
+            type="button"
+            className={`nf-regex-btn${regex ? " on" : ""}`}
+            aria-pressed={regex}
+            title="Toggle regular expression search over pattern descriptions"
+            onClick={() => setRegex((v) => !v)}
+          >
+            .*
+          </button>
+        </div>
+
+        <div className="row" style={{ gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+          <span className="atlas-seg" role="group" aria-label="significance filter">
+            {(
+              [
+                ["all", "union"],
+                ["emp_q05", "emp q≤0.05"],
+                ["margin_fdp05", "margin"],
+                ["both", "both"],
+              ] as const
+            ).map(([v, label]) => (
+              <button key={v} type="button" aria-pressed={filter === v} onClick={() => setFilter(v)}>
+                {label}
+              </button>
+            ))}
+          </span>
+          <span className="atlas-seg" role="group" aria-label="which face to show">
+            {(["both", "+", "-"] as const).map((sg) => (
+              <button key={sg} type="button" aria-pressed={face === sg} onClick={() => setFace(sg)}>
+                {sg === "both" ? "±" : sg === "+" ? "+" : "−"}
+              </button>
+            ))}
+          </span>
+          <select
+            className="atlas-select nf-sort"
+            aria-label="sort natural-firing neurons"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as NfSortMode)}
+          >
+            <option value="q_emp">by q_emp</option>
+            <option value="margin">by margin</option>
+            <option value="accuracy">by accuracy</option>
+            <option value="neuron">by neuron #</option>
+          </select>
+        </div>
+      </div>
+
+      {err ? (
+        <div className="row" style={{ gap: 8, padding: "4px 0" }}>
+          <ErrorLine error={err} />
+          <button
+            type="button"
+            className="btn-link"
+            onClick={() => void loadNfUnits(layer, { q: qDebounced, regex, filter, face, sort, offset: 0, limit: 100 })}
+          >
+            try again
+          </button>
+        </div>
+      ) : !reply ? (
+        <p className="muted atlas-small">reading Input-Side Natural-Firing census…</p>
+      ) : !reply.available ? (
+        <p className="muted atlas-small" style={{ padding: "6px 0" }}>
+          Layer {layer + 1} has no Input-Side Natural-Firing census data on disk.
+        </p>
+      ) : (
+        <>
+          <ol className="atlas-rows nf-rows">
+            <li className="atlas-rows-head">
+              {qDebounced.trim() || filter !== "all" || face !== "both"
+                ? `showing ${reply.rows.length.toLocaleString()} of ${reply.matched.toLocaleString()} matching (${reply.total.toLocaleString()} named union)`
+                : `${reply.total.toLocaleString()} named union · showing ${reply.rows.length.toLocaleString()}`}
+            </li>
+            {reply.rows.map((r) => (
+              <NfSearchHitItem key={r.key} x={r} showLayer={false} />
+            ))}
+          </ol>
+          {reply.has_more ? (
+            <div style={{ padding: "8px 0", textAlign: "center" }}>
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() =>
+                  void loadNfUnits(layer, {
+                    q: qDebounced,
+                    regex,
+                    filter,
+                    face,
+                    sort,
+                    offset: reply.rows.length,
+                    limit: 100,
+                    append: true,
+                  })
+                }
+              >
+                load more ({(reply.matched - reply.rows.length).toLocaleString()} remaining)
+              </button>
+            </div>
+          ) : null}
+        </>
+      )}
+    </div>
   );
 };
 
@@ -772,6 +1106,14 @@ const CensusRows: React.FC = () => {
       ? `doses not calibrated at this layer (only at layer${span.length > 1 ? "s" : ""} ${layersSaid(span)})`
       : "doses not yet calibrated on this model";
   if (!arch?.census[String(layer)]) {
+    if (hasNaturalFiring(arch ?? null, layer)) {
+      return (
+        <>
+          <CensusDepth />
+          <NaturalFiringRows layer={layer} />
+        </>
+      );
+    }
     const primaryRegime = layerRegimeOf(arch ?? null, layer);
     if (primaryRegime) {
       return (

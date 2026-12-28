@@ -28,6 +28,9 @@ export const INKS = {
   swept: C("#8b7d66"),
   lo: C("#c9a85f"),
   hi: C("#6a4b14"),
+  // lower-layer input-side natural-firing census: lapis ramp, distinct from output-side push gilt
+  nfLo: C("#7fa0c8"),
+  nfHi: C("#1f3b68"),
   // a census whose doses are not calibrated at its layer: no gilt, a plain ramp
   dullLo: C("#9a8f7c"),
   dullHi: C("#554c40"),
@@ -163,6 +166,7 @@ export class AtlasMap {
   private levels = new Map<number, Uint8Array>();
   /** layers whose census's doses are not calibrated there: inked without gilt */
   private dull = new Set<number>();
+  private nfLayers = new Set<number>();
   private named = new Set<number>();
   private notes: { layer: number; n: number; el: HTMLDivElement }[] = [];
   private homeDist = 90;
@@ -947,10 +951,12 @@ export class AtlasMap {
 
   /** Several layers' levels at once, drawn once. `dull`: the layer's doses are not calibrated there, so its neurons
    * above every control are inked on a plain ramp, not in gilt (left as it was when not said). */
-  setLevelsOf(rows: { layer: number; levels: Uint8Array; dull?: boolean }[]) {
-    for (const { layer, levels, dull } of rows) {
+  setLevelsOf(rows: { layer: number; levels: Uint8Array; dull?: boolean; nf?: boolean }[]) {
+    for (const { layer, levels, dull, nf } of rows) {
       if (dull === true) this.dull.add(layer);
       else if (dull === false) this.dull.delete(layer);
+      if (nf === true) this.nfLayers.add(layer);
+      else if (nf === false) this.nfLayers.delete(layer);
       this.levels.set(layer, levels);
       this.dataLayers.add(layer);
       this.paintLevels(layer);
@@ -970,7 +976,11 @@ export class AtlasMap {
     if (!lv) return;
     const N = this.N;
     const c = new THREE.Color();
-    const [lo, hi] = this.dull.has(layer) ? [INKS.dullLo, INKS.dullHi] : [INKS.lo, INKS.hi];
+    const [lo, hi] = this.nfLayers.has(layer)
+      ? [INKS.nfLo, INKS.nfHi]
+      : this.dull.has(layer)
+        ? [INKS.dullLo, INKS.dullHi]
+        : [INKS.lo, INKS.hi];
     for (let n = 0; n < N && n < lv.length; n++) {
       const v = lv[n];
       const ink = v === 0 ? INKS.idle : v === 1 ? INKS.swept : c.copy(lo).lerp(hi, (v - 2) / 253);

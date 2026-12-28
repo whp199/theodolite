@@ -49,6 +49,7 @@ from backend import atlas_ops as ao
 from backend import census as cz
 from backend import census_store as cs
 from backend import field_notes as fn
+from backend import natural_firing_views as nfv
 from backend import pattern_tests as pt
 from backend import sampler_request as sr
 from backend.atlas_index import (FILES, LENS_K, LINK_MODELS, SITE_SCORE_RERUN, AtlasIndex, match_ids, passage_kept_back,
@@ -137,14 +138,26 @@ def bind(get_state: Callable[[], Tuple[Any, Any]], gpu_lock: asyncio.Lock) -> No
     _get_state, _gpu_lock = get_state, gpu_lock
 
 
+def _census_model_id(rt: Any) -> Optional[str]:
+    """Model id used for reading census runs (allows a 60-layer showcase stand-in to browse 31B runs read-only)."""
+    return getattr(rt, "census_model_id", None) or getattr(rt, "model_id", None)
+
+
+def _nf_enabled(a: "Atlas") -> bool:
+    return nfv.is_enabled(a.rt, n_layers=a.L, d_ff=a.N)
+
+
 def health_card(rt: Any) -> Dict[str, Any]:
     """What /api/health says of the atlas: that its routes exist here, which indexes are on disk (by file: none is
     loaded for it; GET /arch says whether each fits this model), which layers have a census of this model, and where
     the field notes, the folio's field book and the scientist's proposals are kept."""
     root = AtlasIndex().root
+    nf_layers = nfv.available_layers() if nfv.is_enabled(rt) else []
     return {"version": ATLAS_VERSION, "routes": router.prefix, "index_folder": str(root),
             "indexes": {name: (root / f).exists() for name, f in FILES.items()},
-            "census_layers": sorted(cz.layer_runs(model=getattr(rt, "model_id", None))), "field_notes": str(fn.field_notes_path()),
+            "census_layers": sorted(cz.layer_runs(model=_census_model_id(rt))),
+            "natural_firing_layers": nf_layers,
+            "field_notes": str(fn.field_notes_path()),
             "field_book": str(fn.field_book_path()), "field_proposals": str(fn.field_proposals_path())}
 
 
@@ -692,12 +705,14 @@ async def arch() -> Dict[str, Any]:
     sc = await asyncio.to_thread(a._scales_if_ready)
     status = await asyncio.to_thread(a.index.status)
     links = await asyncio.to_thread(links_card, a)
+    cmodel = _census_model_id(a.rt)
     refused: Dict[int, str] = {}
-    await asyncio.to_thread(cz.layer_runs, None, a.rt.model_id, refused)
+    await asyncio.to_thread(cz.layer_runs, None, cmodel, refused)
     supp_refused: Dict[str, str] = {}
     supp = await asyncio.to_thread(
         agv.available_regimes, agv.supplementary_dir(), getattr(a.rt, "model_id", None), a.index.weights, supp_refused
     )
+    nf_arch = await asyncio.to_thread(nfv.arch_map) if _nf_enabled(a) else {}
     return {
         "model": getattr(a.rt, "model_id", None),
         "stand_in": bool(getattr(a.rt, "atlas_stand_in", False)),
@@ -709,8 +724,9 @@ async def arch() -> Dict[str, Any]:
                     "values_from_keys": s.values_from_keys, "window": s.window} for s in a.shapes],
         "layer_scalars": [round(float(x), 5) for x in a.w.scalars.tolist()],
         "indexes": status,
-        "census": {str(l): p.name for l, p in sorted(cz.layer_runs(model=a.rt.model_id).items())},
+        "census": {str(l): p.name for l, p in sorted(cz.layer_runs(model=cmodel).items())},
         "census_refused": {str(l): why for l, why in sorted(refused.items())},
+        "natural_firing_census": nf_arch,
         "supplementary_census": supp,
         "supplementary_refused": {k: why for k, why in sorted(supp_refused.items())},
         "push": {"modes": list(ao.PUSH_MODES), "spare_bos": True, "units": {
@@ -1062,7 +1078,7 @@ async def census_units(layer: int, response: Response) -> List[Dict[str, Any]]:
     """The layer's census ranking, a row a unit; [] when the layer has none. A list, so a vault edit in force is said
     in a header (`X-Census-Stale: 1`; `census_stale`), and in words by the layer's card (GET /census/card)."""
     a = atlas()
-    d = await asyncio.to_thread(census_layer, layer, a.rt.model_id)
+    d = await asyncio.to_thread(census_layer, layer, _census_model_id(a.rt))
     if d is None:
         return []
     if census_stale(a):
@@ -1078,7 +1094,7 @@ async def census_card_route(layer: int) -> Dict[str, Any]:
     """The layer's census card (`census_card`), with `stale` while a vault edit is in force (`census_stale`); {} when
     the layer has none."""
     a = atlas()
-    d = await asyncio.to_thread(census_layer, layer, a.rt.model_id)
+    d = await asyncio.to_thread(census_layer, layer, _census_model_id(a.rt))
     return {**census_card(d), **census_stale(a)} if d is not None else {}
 
 
@@ -1088,13 +1104,17 @@ ROLLOUT_KEYS = ("prompt", "dose", "rel_push", "text", "finish", "n_gen")
 @router.get("/census/unit")
 async def census_unit(layer: int, n: int, kind: str = "neuron") -> Dict[str, Any]:
     """One unit of a layer's census: its answers, the unpushed answers, its statistics and rank, and the run's card;
-    its name alone when the layer has no census. `stale`, here and in the card, while a vault edit is in force
-    (`census_stale`)."""
+    for L0–L29 when Natural-Firing census is available and no push run exists, includes `natural_firing`; its name alone
+    when the layer has neither. `stale`, here and in the card, while a vault edit is in force (`census_stale`)."""
     a = atlas()
-    d = await asyncio.to_thread(census_layer, layer, a.rt.model_id)
+    d = await asyncio.to_thread(census_layer, layer, _census_model_id(a.rt))
     notes = (await fn.all_notes())["neurons"]
     out: Dict[str, Any] = {"layer": layer, "n": n, "kind": kind, "name": (notes.get(fn.note_key(layer, n)) or {}).get("name", "")}
     if d is None:
+        if kind == "neuron" and _nf_enabled(a) and 0 <= int(layer) < 30 and 0 <= int(n) < 21504:
+            nf_data = await asyncio.to_thread(nfv.neuron_view, int(layer), int(n), notes=notes)
+            if nf_data.get("available"):
+                out["natural_firing"] = {**nf_data, **nfv.nf_stale(a.edited(), layer=int(layer))}
         return out
     if kind not in ("neuron", "random"):
         raise HTTPException(status_code=400, detail='A unit\'s kind is "neuron" or "random" (a control).')
@@ -1122,7 +1142,7 @@ async def census_unit(layer: int, n: int, kind: str = "neuron") -> Dict[str, Any
 async def census_rollout(layer: int, i: int) -> Dict[str, Any]:
     """One answer of a layer's census, by its place in the run; `stale` while a vault edit is in force."""
     a = atlas()
-    d = await asyncio.to_thread(census_layer, layer, a.rt.model_id)
+    d = await asyncio.to_thread(census_layer, layer, _census_model_id(a.rt))
     ix = await asyncio.to_thread(census_rows, d) if d is not None else None
     if ix is None or not 0 <= i < len(ix):
         raise HTTPException(status_code=404, detail="There is no such answer in this layer's census.")
@@ -1140,24 +1160,34 @@ def _run_meta(path: Any) -> Dict[str, Any]:
 
 
 @router.get("/census/layers")
-async def census_layers() -> List[Dict[str, Any]]:
-    """Every layer with a census, shallowest first, from the rankings' tables alone: its run and design, how many
-    neurons and controls, how many neurons beat every control (and how many would by chance), how many have q <= 0.05,
-    and whether its doses are calibrated at that layer. A layer whose run is not ranked yet has `ranked: false` and no
-    counts (opening the layer ranks it). Each layer's row says `stale` while a vault edit is in force (`census_stale`)."""
+async def census_layers(track: str = "all") -> List[Dict[str, Any]]:
+    """Every layer with a census, shallowest first, clearly distinguishing `track: "natural_firing_4c"` (input-side,
+    L0–L29) vs `track: "push"` (output-side, L30–L59). Optional `track`: "all" (default), "push", or "natural_firing_4c".
+    Each push layer row keeps its existing fields (`run`, `design`, `ranked`, `doses_calibrated`, null counts, `q05_neurons`)
+    plus `track: "push"` and `side: "output"`. Each Natural-Firing row carries `track: "natural_firing_4c"`, `side: "input"`,
+    yield counts (`emp_q05_count`, `margin_fdp05_count`, `named_union_count`), and `causality_audit`. Vault-edit staleness
+    is attached per track (`stale`)."""
+    if track not in ("all", nfv.TRACK_PUSH, nfv.TRACK_NF):
+        raise HTTPException(status_code=400, detail=f'track must be "all", "{nfv.TRACK_PUSH}", or "{nfv.TRACK_NF}", not {track!r}.')
     a = atlas()
-    model, stale = a.rt.model_id, census_stale(a)
+    model, stale, edited, nf_on = _census_model_id(a.rt), census_stale(a), a.edited(), _nf_enabled(a)
 
     def work() -> List[Dict[str, Any]]:
-        out = []
-        for layer, path in sorted(cz.layer_runs(model=model).items()):
-            t = census_table(path)
-            meta = _run_meta(path)
-            design = meta.get("design_name")
-            out.append({"layer": int(layer), "run": path.name, "design": design, "ranked": t is not None,
-                        "doses_calibrated": cz.doses_calibrated(design, meta.get("layer"), meta.get("max_new")),
-                        **(dict(t.null) if t is not None else {}),
-                        **({"q05_neurons": int((t.is_neuron & (t.q <= 0.05)).sum())} if t is not None else {}), **stale})
+        out: List[Dict[str, Any]] = []
+        if track in ("all", nfv.TRACK_NF) and nf_on:
+            for row in nfv.census_layer_rows():
+                out.append({**row, **nfv.nf_stale(edited, layer=row["layer"])})
+        if track in ("all", nfv.TRACK_PUSH):
+            for layer, path in sorted(cz.layer_runs(model=model).items()):
+                t = census_table(path)
+                meta = _run_meta(path)
+                design = meta.get("design_name")
+                out.append({"layer": int(layer), "track": nfv.TRACK_PUSH, "side": "output",
+                            "run": path.name, "design": design, "ranked": t is not None,
+                            "doses_calibrated": cz.doses_calibrated(design, meta.get("layer"), meta.get("max_new")),
+                            **(dict(t.null) if t is not None else {}),
+                            **({"q05_neurons": int((t.is_neuron & (t.q <= 0.05)).sum())} if t is not None else {}), **stale})
+        out.sort(key=lambda r: (int(r["layer"]), 0 if r.get("track") == nfv.TRACK_NF else 1))
         return out
 
     return await asyncio.to_thread(work)
@@ -1184,24 +1214,41 @@ def census_levels(t: Any, n_neurons: int) -> np.ndarray:
 async def census_levels_route() -> Dict[str, Any]:
     """Every ranked census at once, for the map: `layers` (counted from 0) and `levels`, one byte a neuron for each of
     them in turn (base64; `census_levels`), so every layer with a census is inked without its list being read.
-    `uncalibrated`: those of the layers whose doses are not calibrated there (census.doses_calibrated), which the map
-    inks without gilt: a rank there may only say the dose was wrong for the layer. `stale` while a vault edit is in
-    force (`census_stale`)."""
+    `uncalibrated`: those of the push layers whose doses are not calibrated there (census.doses_calibrated), which the map
+    inks without gilt. `tracks`: `{str(layer): "natural_firing_4c" | "push"}` so the map distinguishes Input-Side
+    Natural-Firing (L0–L29) from Output-Side Push (L30–L59). `stale` while a vault edit is in force (`census_stale`)."""
     a = atlas()
+    cmodel, nf_on = _census_model_id(a.rt), _nf_enabled(a)
 
     def work() -> Dict[str, Any]:
-        layers, rows, uncal = [], [], []
-        for layer, path in sorted(cz.layer_runs(model=a.rt.model_id).items()):
+        layers: List[int] = []
+        rows: List[bytes] = []
+        uncal: List[int] = []
+        tracks: Dict[str, str] = {}
+        push_runs = cz.layer_runs(model=cmodel)
+        if nf_on:
+            for l in nfv.available_layers():
+                if l >= a.L or l in push_runs:
+                    continue
+                buf = nfv.layer_levels(l, a.N)
+                if buf is None:
+                    continue
+                layers.append(int(l))
+                rows.append(buf)
+                tracks[str(l)] = nfv.TRACK_NF
+        for layer, path in sorted(push_runs.items()):
             t = census_table(path)
             if t is None:
                 continue
             layers.append(int(layer))
-            rows.append(census_levels(t, a.N))
+            rows.append(census_levels(t, a.N).tobytes())
+            tracks[str(layer)] = nfv.TRACK_PUSH
             meta = _run_meta(path)
             if not cz.doses_calibrated(meta.get("design_name"), meta.get("layer"), meta.get("max_new")):
                 uncal.append(int(layer))
-        data = np.concatenate(rows).tobytes() if rows else b""
-        return {"layers": layers, "n": int(a.N), "levels": base64.b64encode(data).decode(), "uncalibrated": uncal, **census_stale(a)}
+        data = b"".join(rows) if rows else b""
+        return {"layers": layers, "n": int(a.N), "levels": base64.b64encode(data).decode(), "uncalibrated": uncal,
+                "tracks": tracks, **census_stale(a)}
 
     return await asyncio.to_thread(work)
 
@@ -1273,43 +1320,216 @@ def _census_search(model: Optional[str], q: str, limit: int, notes: Dict[str, An
 
 
 @router.get("/census/search")
-async def census_search(q: str, limit: int = 400) -> Dict[str, Any]:
-    """Neurons whose census words match `q`, over every layer with a ranked census at once (no GPU; from the rankings'
-    tables). A neuron matches when, for each word of `q` (ignoring case), one of the words a page may show for it (its
-    ranking's twelve, collapse words left out) begins with that word (holds it anywhere, for a word of `q` written
-    with a leading "*") and stands above the controls' mean (score > 0); its `score` is that census word's (the least
-    over the query's words). The layer's random controls are matched the same way, and they are the null: how often
-    they match says how many of a layer's neurons would match were they random directions (`controls` of
-    `of_controls`, against `neurons` of `of_neurons`: `by_chance`, None for a layer without controls). `chance` sets
-    the whole list against that, over the layers that have controls: `neurons` matched where `expected` would by
-    chance alone, and, where no control matched at all, `at_most` (a match rate of 3 in as many controls would still
-    show none one time in twenty). That count is what sets a search against chance. A row's `above` says less: that no
-    control of its own layer brought the word as hard (`control_max`, 0 when none matched), so a row that is not above
-    is a weaker lead; it is false throughout a layer without controls. It does not set a row apart from chance: where
-    no control matched, every match is above, and on a word any push brings about N / (C + 1) neurons of a layer beat
-    every control by chance. Those above come first, the strongest first. Each row: the neuron, the words matched, its
-    mass, null_pct and q in its own layer's census, its place among its layer's neurons (`rank`), the words a list
-    shows for it (`words`) and all it may show (`all_words`), and its name. `layers`: per layer, how many neurons
-    matched, how many of them above, how many controls matched, and whether the layer's doses are calibrated
-    (`doses_calibrated`: where they are not, a match or a miss may only say the dose was wrong for the layer).
-    `not_read`: layers whose run is not ranked yet. Layers counted from 0. Every census here is a push at fixed
-    doses: `says`. `stale` while a vault edit is in force (`census_stale`)."""
+async def census_search(
+    q: str,
+    limit: int = 400,
+    track: str = "all",
+    regex: bool = False,
+    nf_filter: str = "all",
+) -> Dict[str, Any]:
+    """Neurons whose census words match `q` across all ranked layers (no GPU): L30–L59 Output-Side Push words in
+    `results`/`layers` (unchanged format), and when Input-Side Natural-Firing (L0–L29, `track: "natural_firing_4c"`) is
+    enabled and `track` is "all" or "natural_firing_4c", matching L0–L29 natural-firing descriptions in
+    `natural_firing` (kept cleanly separate so input-side firing is never conflated with output-side push)."""
+    if track not in ("all", nfv.TRACK_PUSH, nfv.TRACK_NF):
+        raise HTTPException(status_code=400, detail=f'track must be "all", "{nfv.TRACK_PUSH}", or "{nfv.TRACK_NF}", not {track!r}.')
     a = atlas()
     notes = (await fn.all_notes())["neurons"]
-    return {**await asyncio.to_thread(_census_search, a.rt.model_id, q, max(1, min(int(limit), 2000)), notes), **census_stale(a)}
+    lim = max(1, min(int(limit), 2000))
+    cmodel = _census_model_id(a.rt)
+    if track == nfv.TRACK_NF:
+        base: Dict[str, Any] = {"terms": [], "results": [], "layers": [], "total": 0, "chance": None, "not_read": [], "says": CENSUS_SEARCH_SAYS}
+    else:
+        base = {**await asyncio.to_thread(_census_search, cmodel, q, lim, notes), **census_stale(a)}
+    if track in ("all", nfv.TRACK_NF) and _nf_enabled(a):
+        try:
+            nf_res = await asyncio.to_thread(
+                nfv.search_patterns,
+                q=q,
+                notes=notes,
+                regex=bool(regex),
+                filter_mode=nf_filter,
+                limit=lim,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        base["natural_firing"] = {**nf_res, **nfv.nf_stale(a.edited())}
+    return base
 
 
 @router.get("/census/spread")
 async def census_spread(layer: int) -> Any:
     """The layer's spread as its file has it ({} without one); `X-Census-Stale: 1` while a vault edit is in force."""
     a = atlas()
-    path = cz.layer_runs(model=a.rt.model_id).get(int(layer))
+    path = cz.layer_runs(model=_census_model_id(a.rt)).get(int(layer))
     if path is None:
         return {}
     sp = cz.spread_path_of(path)
     if not sp.exists():
         return JSONResponse({})
     return Response(sp.read_bytes(), media_type="application/json", headers={"X-Census-Stale": "1"} if census_stale(a) else None)
+
+
+# -- lower-layer input-side natural-firing census (L0-L29, natural_firing_4c)
+
+
+@router.get("/census/natural_firing/layers")
+async def census_nf_layers() -> Dict[str, Any]:
+    """Full per-layer summaries and aggregate totals for the L0–L29 Input-Side Natural-Firing census (`natural_firing_4c`)."""
+    a = atlas()
+    if not _nf_enabled(a):
+        return {
+            "track": nfv.TRACK_NF,
+            "side": "input",
+            "label": nfv.NF_TRACK_LABEL,
+            "available": False,
+            "n_layers": 0,
+            "total_emp_q05": 0,
+            "total_margin_fdp05": 0,
+            "total_named_union": 0,
+            "total_acc_fdp05": 0,
+            "has_deeper_atlas_data": False,
+            "layers": [],
+        }
+    data = await asyncio.to_thread(nfv.layer_summaries)
+    return {**data, **nfv.nf_stale(a.edited())}
+
+
+@router.get("/census/natural_firing/units")
+async def census_nf_units(
+    layer: int,
+    q: str = "",
+    regex: bool = False,
+    filter: str = "all",
+    pass_emp_q05: Optional[bool] = None,
+    pass_margin_fdp05: Optional[bool] = None,
+    face: str = "both",
+    sort: str = "q_emp",
+    offset: int = 0,
+    limit: int = 100,
+) -> Dict[str, Any]:
+    """Paginated, searchable, filterable L0–L29 Input-Side Natural-Firing table for one layer."""
+    a = atlas()
+    if not (0 <= int(layer) < 30):
+        raise HTTPException(status_code=400, detail=f"Lower-layer Natural-Firing census covers layers 0 to 29 (page layers 1 to 30), not {layer}.")
+    if not _nf_enabled(a):
+        return {
+            "layer": int(layer),
+            "track": nfv.TRACK_NF,
+            "side": "input",
+            "label": nfv.NF_TRACK_LABEL,
+            "available": False,
+            "summary": None,
+            "total": 0,
+            "matched": 0,
+            "offset": max(0, int(offset)),
+            "limit": max(1, min(int(limit), 2000)),
+            "has_more": False,
+            "rows": [],
+        }
+    notes = (await fn.all_notes())["neurons"]
+    try:
+        data = await asyncio.to_thread(
+            nfv.list_units,
+            int(layer),
+            notes=notes,
+            q=q,
+            regex=bool(regex),
+            filter_mode=filter,
+            pass_emp_q05=pass_emp_q05,
+            pass_margin_fdp05=pass_margin_fdp05,
+            face=face,
+            sort=sort,
+            offset=offset,
+            limit=limit,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {**data, **nfv.nf_stale(a.edited(), layer=int(layer))}
+
+
+@router.get("/census/natural_firing/neuron")
+async def census_nf_neuron(layer: int, n: int) -> Dict[str, Any]:
+    """Single neuron's L0–L29 Input-Side Natural-Firing record(s) (both pos/neg if present) + layer causal audit summary."""
+    a = atlas()
+    if not (0 <= int(layer) < 30):
+        raise HTTPException(status_code=400, detail=f"Lower-layer Natural-Firing census covers layers 0 to 29 (page layers 1 to 30), not {layer}.")
+    if not (0 <= int(n) < 21504):
+        raise HTTPException(status_code=400, detail=f"Neuron {n} is out of range (0 to 21503).")
+    notes = (await fn.all_notes())["neurons"]
+    if not _nf_enabled(a):
+        return {
+            "layer": int(layer),
+            "n": int(n),
+            "neuron": int(n),
+            "track": nfv.TRACK_NF,
+            "side": "input",
+            "label": nfv.NF_TRACK_LABEL,
+            "available": False,
+            "name": (notes.get(fn.note_key(layer, n)) or {}).get("name", ""),
+            "faces": [],
+            "by_face": {"pos": None, "neg": None},
+            "n_named_faces": 0,
+            "n_layer_named": 0,
+            "layer_summary": None,
+        }
+    data = await asyncio.to_thread(nfv.neuron_view, int(layer), int(n), notes=notes)
+    return {**data, **nfv.nf_stale(a.edited(), layer=int(layer))}
+
+
+@router.get("/census/natural_firing/search")
+async def census_nf_search(
+    q: str,
+    regex: bool = False,
+    filter: str = "all",
+    pass_emp_q05: Optional[bool] = None,
+    pass_margin_fdp05: Optional[bool] = None,
+    face: str = "both",
+    lo: int = 0,
+    hi: int = 29,
+    offset: int = 0,
+    limit: int = 200,
+) -> Dict[str, Any]:
+    """Search L0–L29 Input-Side Natural-Firing pattern descriptions across layers simultaneously."""
+    a = atlas()
+    if not _nf_enabled(a):
+        return {
+            "track": nfv.TRACK_NF,
+            "side": "input",
+            "label": nfv.NF_TRACK_LABEL,
+            "query": (q or "").strip(),
+            "regex": bool(regex),
+            "filter": filter,
+            "face": face,
+            "lo": max(0, int(lo)),
+            "hi": min(29, int(hi)),
+            "total": 0,
+            "offset": max(0, int(offset)),
+            "limit": max(1, min(int(limit), 2000)),
+            "has_more": False,
+            "says": nfv.NF_SEARCH_SAYS,
+            "layers": [],
+            "results": [],
+        }
+    notes = (await fn.all_notes())["neurons"]
+    try:
+        data = await asyncio.to_thread(
+            nfv.search_patterns,
+            q=q,
+            notes=notes,
+            regex=bool(regex),
+            filter_mode=filter,
+            pass_emp_q05=pass_emp_q05,
+            pass_margin_fdp05=pass_margin_fdp05,
+            face=face,
+            lo=lo,
+            hi=hi,
+            offset=offset,
+            limit=limit,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {**data, **nfv.nf_stale(a.edited())}
 
 
 VALID_REGIMES = tuple(agv.REGIME_LABELS)
@@ -1512,7 +1732,7 @@ def _decorate(a: Atlas, rows: List[Dict[str, Any]], notes: Dict[str, Any], edite
     for c in rows:
         face = ("+" if c["sign"] > 0 else "-") if side == "down" else ("+" if c["gate"] > 0 else "-")
         out.append({**c, "face": face, "words": a.face(c["layer"], c["n"], face, 5, edited),
-                    "census": census_words(c["layer"], a.rt.model_id).get(c["n"], []),
+                    "census": census_words(c["layer"], _census_model_id(a.rt)).get(c["n"], []),
                     "name": (notes.get(fn.note_key(c["layer"], c["n"])) or {}).get("name", ""),
                     "name_by": (notes.get(fn.note_key(c["layer"], c["n"])) or {}).get("name_by")})
     return out
@@ -2224,10 +2444,19 @@ async def hover(layer: int, n: int) -> Dict[str, Any]:
                 reg_info["regime"] = reg
         except Exception:
             reg_info = {}
+        nf_info: Dict[str, Any] = {}
+        if _nf_enabled(a) and 0 <= int(layer) < 30:
+            try:
+                nf_h = nfv.hover_summary(layer, n)
+                if nf_h is not None:
+                    nf_info["natural_firing"] = {**nf_h, **nfv.nf_stale(edited, layer=layer)}
+            except Exception:
+                nf_info = {}
         return {"layer": layer, "n": n, "faces": {s: a.face(layer, n, s, 6, edited) for s in ("+", "-")},
                 "links": a.index.links(layer, n, 16), "name": (notes.get(fn.note_key(layer, n)) or {}).get("name", ""),
                 **({"links_stale": STALE_WEB} if (layer, n) in edited else {}),
                 **reg_info,
+                **nf_info,
                 "ready": a.index.get("lens") is not None}
 
     return await asyncio.to_thread(work)
@@ -2267,7 +2496,7 @@ async def search(q: str, limit: int = 300) -> Dict[str, Any]:
             if len(res) < lim:
                 res.append(r)
         dec = lambda r: {**r, "words": a.face(r["layer"], r["n"], r["sign"], 6, edited),  # noqa: E731
-                         "census": census_words(r["layer"], a.rt.model_id).get(r["n"]),
+                         "census": census_words(r["layer"], _census_model_id(a.rt)).get(r["n"]),
                          "name": (notes.get(fn.note_key(r["layer"], r["n"])) or {}).get("name", "")}
         res, held = [dec(r) for r in res], [dec(r) for r in held]
         return {"ready": True, "results": res, "held": held, "held_back": n_held, "tokens": int(len(match)), "total": total,
@@ -3199,6 +3428,7 @@ async def neuron(layer: int, n: int) -> Dict[str, Any]:
             **({"steer_stale": lens["steer_stale"]} if lens.get("steer_stale") else {}),
             "census": {"rank": u.get("rank"), "n_ranked": u.get("n_ranked"), "stats": u.get("stats"),
                        "n_rollouts": len(u.get("rollouts", [])), **({"stale": u["stale"]} if u.get("stale") else {})} if "run" in u else None,
+            **({"natural_firing": u["natural_firing"]} if u.get("natural_firing") else {}),
             "writes_into": con["down"], "reads_from": con["up"], "wiring_source": con["source"],
             **{k: con[k] for k in ("scale_stale", "census_stale") if k in con},
             "label_gate": LABEL_GATE_CARD, "lens": a.rt.lens_card()}
@@ -3240,7 +3470,7 @@ async def cone(layer: int, n: int, k: int = 2, limit: int = 120, model: str = "r
         read = ("read from rest (" + ao.LINK_MODEL + ")") if model == "rest" else ("read " + ao.LINK_MODEL_USE)
         rows = [{"layer": l, "n": m, "hop": r["hop"], "w": r["w"], "z": r["z"], "face": r["face"],
                  **({"when": r["when"]} if "when" in r else {}), **({"drives": r["drives"]} if "drives" in r else {}),
-                 "words": a.face(l, m, r["face"], 5, edited), "census": census_words(l, a.rt.model_id).get(m, []),
+                 "words": a.face(l, m, r["face"], 5, edited), "census": census_words(l, _census_model_id(a.rt)).get(m, []),
                  "name": (notes.get(fn.note_key(l, m)) or {}).get("name") or None} for (l, m), r in nodes]
         return {"ready": True, "neurons": len(reached), "per_hop": {str(h): c for h, c in sorted(per_hop.items())},
                 **({"stale": STALE_WEB} if (layer, n) in edited else {}),
