@@ -762,67 +762,88 @@ def build_svg(
     )
 
     # --- CALIBRATION & REGIME STATUS RIBBON (y = RIBBON_Y..RIBBON_Y+RIBBON_H) ---
+    # Draw contiguous spans for each unbroken regime segment so spanning labels are never sliced by vertical cell gaps!
     add(
         f'  <text x="{MX_L - 10}" y="{RIBBON_Y + 15}" text-anchor="end" font-family="{MONO}" '
         f'font-size="9.5" fill="{MUTED}">REGIME</text>'
     )
-    for r in lower:
-        cx = x_center(r["layer"])
-        bx = cx - STEP / 2.0 + 0.8
-        bw = STEP - 1.6
-        if r["regime"] == "long_ctx":
-            rc = RUBRIC_SOFT
-        elif r["ctx_before"] == 112:
-            rc = "#B35D4E"
-        else:
-            rc = RUBRIC
-        add(f'  <rect x="{bx:.1f}" y="{RIBBON_Y}" width="{bw:.1f}" height="{RIBBON_H}" fill="{rc}" fill-opacity="0.78" />')
-        if r["min_rel"] < 0.5:
-            add(
-                f'  <text x="{cx:.1f}" y="{RIBBON_Y + 14.5}" text-anchor="middle" font-family="{MONO}" '
-                f'font-size="8.4" font-weight="700" fill="{VELLUM}">.3</text>'
-            )
-    for r in upper:
-        cx = x_center(r["layer"])
-        bx = cx - STEP / 2.0 + 0.8
-        bw = STEP - 1.6
-        if r["calibrated"]:
-            add(
-                f'  <rect x="{bx:.1f}" y="{RIBBON_Y}" width="{bw:.1f}" height="{RIBBON_H}" '
-                f'fill="{GILT}" fill-opacity="0.75" />'
-            )
-        else:
-            add(
-                f'  <rect x="{bx:.1f}" y="{RIBBON_Y}" width="{bw:.1f}" height="{RIBBON_H}" '
-                f'fill="url(#hatch-uncal-ribbon)" stroke="{GILT_TEXT}" stroke-width="0.7" />'
-            )
-            if r["layer"] >= 55:
-                tag = "2AB" if (r["u2_2a_pass"] and r["u2_2b_pass"]) else ("2A" if r["u2_2a_pass"] else "2B")
-                add(
-                    f'  <text x="{cx:.1f}" y="{RIBBON_Y + 14.5}" text-anchor="middle" font-family="{MONO}" '
-                    f'font-size="7.8" font-weight="700" fill="{INK}">{tag}</text>'
-                )
 
-    # Ribbon caption labels placed cleanly away from .3 outlier cells (L6, L10, L11, L18)
+    def ribbon_seg_style(r: Dict[str, Any]) -> Tuple[str, str, Optional[str], Optional[str]]:
+        """Return (group_key, fill, stroke, cell_badge) for contiguous ribbon merging."""
+        if r["layer"] < 30:
+            if r["min_rel"] < 0.5:
+                rc = "#B35D4E" if r["ctx_before"] == 112 else RUBRIC
+                return (f"outlier_{r['layer']}", rc, VELLUM, ".3")
+            if r["regime"] == "long_ctx":
+                return ("long_ctx", RUBRIC_SOFT, None, None)
+            if r["ctx_before"] == 112:
+                return ("c112", "#B35D4E", None, None)
+            return ("c60", RUBRIC, None, None)
+        if r["calibrated"]:
+            return ("cal_push", GILT, None, None)
+        if r["layer"] >= 55:
+            tag = "2AB" if (r["u2_2a_pass"] and r["u2_2b_pass"]) else ("2A" if r["u2_2a_pass"] else "2B")
+            return (f"u2_{r['layer']}", "url(#hatch-uncal-ribbon)", GILT_TEXT, tag)
+        return (f"uncal_{r['layer'] // 10}", "url(#hatch-uncal-ribbon)", GILT_TEXT, None)
+
+    all_layers = lower + upper
+    segs: List[Tuple[int, int, str, Optional[str], Optional[str]]] = []
+    cur_key: Optional[str] = None
+    cur_start = 0
+    cur_end = 0
+    cur_fill = ""
+    cur_stroke: Optional[str] = None
+    cur_badge: Optional[str] = None
+    for r in all_layers:
+        gk, fill_c, stroke_c, badge = ribbon_seg_style(r)
+        # Never merge across the L29 | L30 boundary or distinct groups
+        if cur_key is None:
+            cur_key, cur_start, cur_end, cur_fill, cur_stroke, cur_badge = gk, r["layer"], r["layer"], fill_c, stroke_c, badge
+        elif gk == cur_key and r["layer"] == cur_end + 1 and not (cur_end == 29 and r["layer"] == 30):
+            cur_end = r["layer"]
+        else:
+            segs.append((cur_start, cur_end, cur_fill, cur_stroke, cur_badge))
+            cur_key, cur_start, cur_end, cur_fill, cur_stroke, cur_badge = gk, r["layer"], r["layer"], fill_c, stroke_c, badge
+    if cur_key is not None:
+        segs.append((cur_start, cur_end, cur_fill, cur_stroke, cur_badge))
+
+    for s0, s1, fill_c, stroke_c, badge in segs:
+        bx0 = x_center(s0) - STEP / 2.0 + 0.9
+        bx1 = x_center(s1) + STEP / 2.0 - 0.9
+        bw = bx1 - bx0
+        is_hatch = fill_c.startswith("url(")
+        op_attr = "" if is_hatch else ' fill-opacity="0.80"'
+        st_attr = f' stroke="{stroke_c}" stroke-width="0.75"' if (stroke_c and is_hatch) else ""
+        add(f'  <rect x="{bx0:.1f}" y="{RIBBON_Y}" width="{bw:.1f}" height="{RIBBON_H}" fill="{fill_c}"{op_attr}{st_attr} />')
+        if badge:
+            cx_mid = (bx0 + bx1) / 2.0
+            fg = INK if is_hatch else VELLUM
+            fsz = "7.8" if is_hatch else "8.5"
+            add(
+                f'  <text x="{cx_mid:.1f}" y="{RIBBON_Y + 14.5}" text-anchor="middle" font-family="{MONO}" '
+                f'font-size="{fsz}" font-weight="700" fill="{fg}">{esc(badge)}</text>'
+            )
+
+    # Ribbon caption labels centered cleanly on contiguous spans (zero vertical slices!)
     add(
-        f'  <text x="{x_center(2.5):.1f}" y="{RIBBON_Y + 14.5}" text-anchor="middle" font-family="{MONO}" '
-        f'font-size="8.6" font-weight="600" fill="{VELLUM}">early c60</text>'
+        f'  <text x="{(x_center(0) + x_center(5)) / 2.0:.1f}" y="{RIBBON_Y + 14.5}" text-anchor="middle" font-family="{MONO}" '
+        f'font-size="8.8" font-weight="600" fill="{VELLUM}">early_mid c60</text>'
     )
     add(
-        f'  <text x="{x_center(13.5):.1f}" y="{RIBBON_Y + 14.5}" text-anchor="middle" font-family="{MONO}" '
-        f'font-size="8.4" font-weight="600" fill="{VELLUM}">c60</text>'
+        f'  <text x="{(x_center(12) + x_center(15)) / 2.0:.1f}" y="{RIBBON_Y + 14.5}" text-anchor="middle" font-family="{MONO}" '
+        f'font-size="8.6" font-weight="600" fill="{VELLUM}">c60</text>'
     )
     add(
-        f'  <text x="{x_center(20.5):.1f}" y="{RIBBON_Y + 14.5}" text-anchor="middle" font-family="{MONO}" '
+        f'  <text x="{(x_center(19) + x_center(22)) / 2.0:.1f}" y="{RIBBON_Y + 14.5}" text-anchor="middle" font-family="{MONO}" '
         f'font-size="8.6" font-weight="600" fill="{VELLUM}">c112</text>'
     )
     add(
-        f'  <text x="{x_center(26):.1f}" y="{RIBBON_Y + 14.5}" text-anchor="middle" font-family="{MONO}" '
-        f'font-size="8.6" font-weight="600" fill="{INK}">long_ctx c160</text>'
+        f'  <text x="{(x_center(23) + x_center(29)) / 2.0:.1f}" y="{RIBBON_Y + 14.5}" text-anchor="middle" font-family="{MONO}" '
+        f'font-size="8.8" font-weight="600" fill="{INK}">long_ctx c160</text>'
     )
     add(
-        f'  <text x="{x_center(41.5):.1f}" y="{RIBBON_Y + 14.5}" text-anchor="middle" font-family="{MONO}" '
-        f'font-size="9.0" font-weight="600" fill="{VELLUM}">DOSES_CALIBRATED (L31–L52, 22 layers)</text>'
+        f'  <text x="{(x_center(31) + x_center(52)) / 2.0:.1f}" y="{RIBBON_Y + 14.5}" text-anchor="middle" font-family="{MONO}" '
+        f'font-size="9.2" font-weight="600" fill="{VELLUM}">DOSES_CALIBRATED (L31–L52, 22 layers)</text>'
     )
 
     # --- BOTTOM DIAGNOSTIC SUB-PANEL (titles cleanly ABOVE box so curves never overlap!) ---

@@ -137,10 +137,10 @@ Every layer evaluates all `21,504` neurons at `max_new = 48` tokens against `2,0
 | **L57** | 58 | `match_things` | No | U2 (PASS) | 0.6407 / WW 0.7199 | **7,679** (35.7%) | 2,236 (10.4%) | 2A 1,547 (miss) · 2B 7,679 (PASS) | vol. `a7672166` (PRO 6000) |
 | **L58** | 59 | `match_things` | No | U2 (PASS) | 0.7224 / WW 0.7710 | **9,529** (44.3%) | 4,718 (21.9%) | 2A 1,516 (miss) · 2B 9,529 (PASS) | vol. `50bda794` (RTX 5090) |
 | **L59** | 60 | `match_things` | No | U2 (PASS) | 0.7029 / WW 0.7805 | **2,633** (12.2%) | 422 (2.0%) | 2A 2,633 (PASS) · 2B 9,134 (miss) | vol. `cee4f84c` (RTX 5090) |
-| **Total** | **31–60** | **30/30 complete** | **22/30** | **29/30 PASS** | — | **143,661** (**22.3%**) | **48,408** (**7.5%**) | **2A 7,600 · 2B 27,309 (pass union 30,544)** | **24/30 vol. · 6/30 home** |
+| **Total** | **31–60** | **30/30 complete** | **22/30** | **29/30 PASS** | — | **143,661** (**22.3%**) | **48,410** (**7.5%**) | **2A 7,600 · 2B 27,309 (pass union 30,544)** | **24/30 vol. · 6/30 home** |
 
 *\*Notes on Upper-Half Tables:*
-- **Rounding note (`L30–L54`):** Full-precision verdict JSONs sum to `113,117` `q <= 0.05` (`37,235` above all controls); the 3-decimal rounded `.units.jsonl` files used by the UI and Hugging Face `upper_push_units` Parquet table differ by `3` boundary neurons across `L30–L54` (`113,114` `q <= 0.05`: `-1` each on `L32`, `L52`, `L54`; `37,233` above all controls: `-1` each on `L46`, `L51`). Including single-pool `.units.jsonl` `q <= 0.05` on `L55–L59` (`L55: 2,671`, `L56: 3,769`, `L57: 3,595`, `L58: 7,257`, `L59: 8,036` = `25,328`) yields **`138,442` (`21.46%`)** across all 30 `.units.jsonl` files.
+- **Rounding note (`L30–L54`):** Full-precision verdict JSONs sum to `113,117` `q <= 0.05` (`37,235` above all controls; plus `11,175` `.units.jsonl` above all controls on `L55–L59` = **`48,410`** shown in the Total row); the 3-decimal rounded `.units.jsonl` files used by the UI and Hugging Face `upper_push_units` Parquet table differ by `3` boundary neurons on `q <= 0.05` across `L30–L54` (`113,114`: `-1` each on `L32`, `L52`, `L54`) and by `2` boundary neurons on `> All 2,048` (`37,233` on `L30–L54` / **`48,408`** across `L30–L59`: `-1` each on `L46`, `L51`). Including single-pool `.units.jsonl` `q <= 0.05` on `L55–L59` (`L55: 2,671`, `L56: 3,769`, `L57: 3,595`, `L58: 7,257`, `L59: 8,036` = `25,328`) yields **`138,442` (`21.46%`)** across all 30 `.units.jsonl` files.
 - **L36 calibration caveat (`Yes*`):** Layer `36` (`page 37`) stays listed in `backend/census.py`'s `DOSES_CALIBRATED` pending an owner ruling after passing its whole-layer and `N3` gates while missing its lower-dose-only carry bar by `0.006` (`0.564` vs. `0.57`).
 - **L34–L36 zero `q <= 0.05`:** These three layers passed their layer-wide AUC gates (`mass_c = 0.632–0.761`), yet `0` neurons cleared `q <= 0.05` because strong random isotropic directions elicited fluent foreign-language text (Portuguese, Spanish, French, German, Indonesian) far in the upper tail, leaving only `18–110` neurons strictly above every random control.
 
@@ -163,7 +163,7 @@ Inspection of validated neurons across depths illustrates Gemma-4-31B-it's progr
   - `L29-n11010p` (`11/12`, `m = +11.13`, audit `fire = [0.58, 0.71, 0.54]` vs. `quiet = [0.05, 0.04, 0.03]`): Financial loans, mortgages, and debt repayment.
 - **Upper-Half Steerable Semantic Concepts (`L31–L59`, Output-Side Push):**
   - `L45-n13641` (`z = 16.96`, `mass = 49.97`): Pushed answers consistently promote *"staff"*, *"all"*, *"company"*, *"meeting"*, *"hands"* across all 6 prompts.
-  - `L46-n17966` (page `47`, `z`, `q <= 0.05`): Pushed up, steers identity and breakfast answers into *"river wave"*, *"crashing waves"*, and *"rain-flavored coffee"*.
+  - `L46-n17966` (page `47`, `z = 13.85`, `mass = 44.49`, `q = 0.00381`): Pushed up, steers identity and breakfast answers into *"river wave"*, *"crashing waves"*, and *"rain-flavored coffee"*.
   - `L55-n11522` (`z = 33.87`, `mass = 94.77`, `U2` verified): Promotes *"final"*, *"resting"*, *"place"* across all 12 object prompts.
 
 ---
@@ -269,7 +269,7 @@ All 60 layers are published under **Apache-2.0** (with zero raw corpus text) at 
 | `upper_push_units` | `706,560` | All 30 upper layers (`645,120` `kind='neuron'` + `61,440` `kind='random'` controls): `p`, `q`, `pass_q05` (`138,442`), `beats_all_controls` (`48,408`), `doses_calibrated`, `u2_pass_2a/2b`, promoted `words_text` & scores |
 | `lower_deranged_nulls` | `61,440` | Full `2,048/layer` deranged-null calibration records across `L0–L29` |
 | `lower_causal_audits` | `3,840` | Full `128/layer` counterfactual `behind_3ctx`/`written_long` forward-pass audit records across `L0–L29` |
-| `neuronpedia_explanations` | `354,686` | Neuronpedia-compatible explanation records (`200,928` `L0–L29` union + `153,758` `L30–L59` union) |
+| `neuronpedia_explanations` | `344,749` | Neuronpedia-compatible explanation records (`200,928` `L0–L29` union + `143,821` passed-gate `L31–L59`: `113,277` `L31–L54` `q<=0.05` or `> all ctl` + `30,544` `L55–L59` passing `U2` `2A`/`2B`) |
 
 - **Zero-GPU Browser Search:** [`docs/explorer/index.html`](explorer/index.html) (DuckDB-WASM client querying the HF Parquet files directly across all 60 layers).
 - **Python / Colab Quickstart:** [`examples/census_quickstart.ipynb`](../examples/census_quickstart.ipynb) (load via `datasets` / `duckdb`, search concepts across `L0–L59`, export PyTorch hooks or `llama.cpp` control vectors).

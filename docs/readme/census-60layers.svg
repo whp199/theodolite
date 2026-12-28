@@ -343,80 +343,38 @@
   <rect x="605.0" y="680" width="390" height="16" fill="#F6F0E3" />
   <text x="800.0" y="692" text-anchor="middle" font-family="'EB Garamond', Garamond, 'Iowan Old Style', Georgia, serif" font-size="12.5" font-style="italic" fill="#6B5D4D">Layer Index (0-indexed L0–L59; Theodolite UI Page = Layer + 1)</text>
   <text x="82" y="717" text-anchor="end" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="9.5" fill="#6B5D4D">REGIME</text>
-  <rect x="92.8" y="702" width="21.7" height="22" fill="#8F2B1E" fill-opacity="0.78" />
-  <rect x="116.1" y="702" width="21.7" height="22" fill="#8F2B1E" fill-opacity="0.78" />
-  <rect x="139.4" y="702" width="21.7" height="22" fill="#8F2B1E" fill-opacity="0.78" />
-  <rect x="162.7" y="702" width="21.7" height="22" fill="#8F2B1E" fill-opacity="0.78" />
-  <rect x="186.0" y="702" width="21.7" height="22" fill="#8F2B1E" fill-opacity="0.78" />
-  <rect x="209.3" y="702" width="21.7" height="22" fill="#8F2B1E" fill-opacity="0.78" />
-  <rect x="232.6" y="702" width="21.7" height="22" fill="#8F2B1E" fill-opacity="0.78" />
-  <text x="243.5" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="8.4" font-weight="700" fill="#F6F0E3">.3</text>
-  <rect x="255.9" y="702" width="21.7" height="22" fill="#8F2B1E" fill-opacity="0.78" />
-  <rect x="279.2" y="702" width="21.7" height="22" fill="#8F2B1E" fill-opacity="0.78" />
-  <rect x="302.5" y="702" width="21.7" height="22" fill="#8F2B1E" fill-opacity="0.78" />
-  <rect x="325.8" y="702" width="21.7" height="22" fill="#8F2B1E" fill-opacity="0.78" />
-  <text x="336.6" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="8.4" font-weight="700" fill="#F6F0E3">.3</text>
-  <rect x="349.1" y="702" width="21.7" height="22" fill="#8F2B1E" fill-opacity="0.78" />
-  <text x="359.9" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="8.4" font-weight="700" fill="#F6F0E3">.3</text>
-  <rect x="372.4" y="702" width="21.7" height="22" fill="#8F2B1E" fill-opacity="0.78" />
-  <rect x="395.7" y="702" width="21.7" height="22" fill="#8F2B1E" fill-opacity="0.78" />
-  <rect x="419.0" y="702" width="21.7" height="22" fill="#8F2B1E" fill-opacity="0.78" />
-  <rect x="442.3" y="702" width="21.7" height="22" fill="#8F2B1E" fill-opacity="0.78" />
-  <rect x="465.6" y="702" width="21.7" height="22" fill="#B35D4E" fill-opacity="0.78" />
-  <rect x="488.9" y="702" width="21.7" height="22" fill="#B35D4E" fill-opacity="0.78" />
-  <rect x="512.2" y="702" width="21.7" height="22" fill="#B35D4E" fill-opacity="0.78" />
-  <text x="523.0" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="8.4" font-weight="700" fill="#F6F0E3">.3</text>
-  <rect x="535.5" y="702" width="21.7" height="22" fill="#B35D4E" fill-opacity="0.78" />
-  <rect x="558.8" y="702" width="21.7" height="22" fill="#B35D4E" fill-opacity="0.78" />
-  <rect x="582.1" y="702" width="21.7" height="22" fill="#B35D4E" fill-opacity="0.78" />
-  <rect x="605.4" y="702" width="21.7" height="22" fill="#B35D4E" fill-opacity="0.78" />
-  <rect x="628.7" y="702" width="21.7" height="22" fill="#C9897B" fill-opacity="0.78" />
-  <rect x="652.0" y="702" width="21.7" height="22" fill="#C9897B" fill-opacity="0.78" />
-  <rect x="675.3" y="702" width="21.7" height="22" fill="#C9897B" fill-opacity="0.78" />
-  <rect x="698.6" y="702" width="21.7" height="22" fill="#C9897B" fill-opacity="0.78" />
-  <rect x="721.9" y="702" width="21.7" height="22" fill="#C9897B" fill-opacity="0.78" />
-  <rect x="745.2" y="702" width="21.7" height="22" fill="#C9897B" fill-opacity="0.78" />
-  <rect x="768.5" y="702" width="21.7" height="22" fill="#C9897B" fill-opacity="0.78" />
-  <rect x="809.8" y="702" width="21.7" height="22" fill="url(#hatch-uncal-ribbon)" stroke="#7A5C28" stroke-width="0.7" />
-  <rect x="833.1" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="856.4" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="879.7" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="903.0" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="926.3" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="949.6" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="972.9" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="996.2" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="1019.5" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="1042.8" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="1066.1" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="1089.4" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="1112.7" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="1136.0" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="1159.3" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="1182.6" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="1205.9" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="1229.2" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="1252.5" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="1275.8" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="1299.1" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="1322.4" y="702" width="21.7" height="22" fill="#A07A2E" fill-opacity="0.75" />
-  <rect x="1345.7" y="702" width="21.7" height="22" fill="url(#hatch-uncal-ribbon)" stroke="#7A5C28" stroke-width="0.7" />
-  <rect x="1369.0" y="702" width="21.7" height="22" fill="url(#hatch-uncal-ribbon)" stroke="#7A5C28" stroke-width="0.7" />
-  <rect x="1392.3" y="702" width="21.7" height="22" fill="url(#hatch-uncal-ribbon)" stroke="#7A5C28" stroke-width="0.7" />
+  <rect x="92.9" y="702" width="138.0" height="22" fill="#8F2B1E" fill-opacity="0.80" />
+  <rect x="232.7" y="702" width="21.5" height="22" fill="#8F2B1E" fill-opacity="0.80" />
+  <text x="243.5" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="8.5" font-weight="700" fill="#F6F0E3">.3</text>
+  <rect x="256.0" y="702" width="68.1" height="22" fill="#8F2B1E" fill-opacity="0.80" />
+  <rect x="325.9" y="702" width="21.5" height="22" fill="#8F2B1E" fill-opacity="0.80" />
+  <text x="336.6" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="8.5" font-weight="700" fill="#F6F0E3">.3</text>
+  <rect x="349.2" y="702" width="21.5" height="22" fill="#8F2B1E" fill-opacity="0.80" />
+  <text x="359.9" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="8.5" font-weight="700" fill="#F6F0E3">.3</text>
+  <rect x="372.5" y="702" width="91.4" height="22" fill="#8F2B1E" fill-opacity="0.80" />
+  <rect x="465.7" y="702" width="44.8" height="22" fill="#B35D4E" fill-opacity="0.80" />
+  <rect x="512.3" y="702" width="21.5" height="22" fill="#B35D4E" fill-opacity="0.80" />
+  <text x="523.0" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="8.5" font-weight="700" fill="#F6F0E3">.3</text>
+  <rect x="535.6" y="702" width="91.4" height="22" fill="#B35D4E" fill-opacity="0.80" />
+  <rect x="628.8" y="702" width="161.3" height="22" fill="#C9897B" fill-opacity="0.80" />
+  <rect x="809.9" y="702" width="21.5" height="22" fill="url(#hatch-uncal-ribbon)" stroke="#7A5C28" stroke-width="0.75" />
+  <rect x="833.2" y="702" width="510.8" height="22" fill="#A07A2E" fill-opacity="0.80" />
+  <rect x="1345.8" y="702" width="44.8" height="22" fill="url(#hatch-uncal-ribbon)" stroke="#7A5C28" stroke-width="0.75" />
+  <rect x="1392.4" y="702" width="21.5" height="22" fill="url(#hatch-uncal-ribbon)" stroke="#7A5C28" stroke-width="0.75" />
   <text x="1403.2" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="7.8" font-weight="700" fill="#2B2117">2AB</text>
-  <rect x="1415.6" y="702" width="21.7" height="22" fill="url(#hatch-uncal-ribbon)" stroke="#7A5C28" stroke-width="0.7" />
+  <rect x="1415.7" y="702" width="21.5" height="22" fill="url(#hatch-uncal-ribbon)" stroke="#7A5C28" stroke-width="0.75" />
   <text x="1426.5" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="7.8" font-weight="700" fill="#2B2117">2AB</text>
-  <rect x="1438.9" y="702" width="21.7" height="22" fill="url(#hatch-uncal-ribbon)" stroke="#7A5C28" stroke-width="0.7" />
+  <rect x="1439.0" y="702" width="21.5" height="22" fill="url(#hatch-uncal-ribbon)" stroke="#7A5C28" stroke-width="0.75" />
   <text x="1449.8" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="7.8" font-weight="700" fill="#2B2117">2B</text>
-  <rect x="1462.2" y="702" width="21.7" height="22" fill="url(#hatch-uncal-ribbon)" stroke="#7A5C28" stroke-width="0.7" />
+  <rect x="1462.3" y="702" width="21.5" height="22" fill="url(#hatch-uncal-ribbon)" stroke="#7A5C28" stroke-width="0.75" />
   <text x="1473.0" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="7.8" font-weight="700" fill="#2B2117">2B</text>
-  <rect x="1485.5" y="702" width="21.7" height="22" fill="url(#hatch-uncal-ribbon)" stroke="#7A5C28" stroke-width="0.7" />
+  <rect x="1485.6" y="702" width="21.5" height="22" fill="url(#hatch-uncal-ribbon)" stroke="#7A5C28" stroke-width="0.75" />
   <text x="1496.4" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="7.8" font-weight="700" fill="#2B2117">2A</text>
-  <text x="161.9" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="8.6" font-weight="600" fill="#F6F0E3">early c60</text>
-  <text x="418.2" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="8.4" font-weight="600" fill="#F6F0E3">c60</text>
+  <text x="161.9" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="8.8" font-weight="600" fill="#F6F0E3">early_mid c60</text>
+  <text x="418.2" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="8.6" font-weight="600" fill="#F6F0E3">c60</text>
   <text x="581.3" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="8.6" font-weight="600" fill="#F6F0E3">c112</text>
-  <text x="709.5" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="8.6" font-weight="600" fill="#2B2117">long_ctx c160</text>
-  <text x="1088.6" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="9.0" font-weight="600" fill="#F6F0E3">DOSES_CALIBRATED (L31–L52, 22 layers)</text>
+  <text x="709.5" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="8.8" font-weight="600" fill="#2B2117">long_ctx c160</text>
+  <text x="1088.6" y="716.5" text-anchor="middle" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="9.2" font-weight="600" fill="#F6F0E3">DOSES_CALIBRATED (L31–L52, 22 layers)</text>
   <text x="92" y="754" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="9.6" font-weight="600" fill="#8F2B1E">L0–L29: 4-choice lead (own − null, pp)  &amp;  audit pair_win % (lapis dotted, 50–100% scale)</text>
   <text x="1508" y="754" text-anchor="end" font-family="'IBM Plex Mono', 'Liberation Mono', ui-monospace, monospace" font-size="9.6" font-weight="600" fill="#7A5C28">L30–L59: Layer Lead AUC (solid = mass_c; L55–59 open squares = U2-2B WW AUC)</text>
   <rect x="92" y="762" width="1416" height="114" fill="#FBF7EE" stroke="#D9CFBD" stroke-width="0.9" />
