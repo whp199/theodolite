@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>Theodolite Census Explorer — 60 Layers of Gemma-4-31B-it</title>
+    <meta
+      name="description"
+      content="Zero-GPU, browser-only explorer for the complete 60-layer Gemma-4-31B-it Theodolite neuron census (L0–L29 Input-Side Natural-Firing and L30–L59 Output-Side Push), powered by DuckDB-WASM."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' fill='%23F6F0E3'/%3E%3Ccircle cx='15' cy='15' r='13' fill='none' stroke='%23A07A2E' stroke-width='1.6'/%3E%3Cellipse cx='15' cy='15' rx='13' ry='4.5' fill='none' stroke='%23A07A2E' stroke-width='1.2'/%3E%3Cline x1='15' y1='2' x2='15' y2='28' stroke='%232B2117' stroke-width='1.2'/%3E%3Ccircle cx='15' cy='15' r='3' fill='%238F2B1E'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./explorer.css" />
+  </head>
+  <body data-rubrics="on">
+    <a href="#results-heading" class="skip-link visually-hidden">Skip to census results</a>
+
+    <div class="page">
+      <header class="site-header">
+        <a href="./" class="brand" aria-label="Theodolite Census Explorer home">
+          <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+            <circle cx="15" cy="15" r="13" fill="none" stroke="#A07A2E" stroke-width="1.2" />
+            <ellipse cx="15" cy="15" rx="13" ry="4.5" fill="none" stroke="#A07A2E" stroke-width="1" />
+            <line x1="15" y1="2" x2="15" y2="28" stroke="#2B2117" stroke-width="1" />
+            <circle cx="15" cy="15" r="2.4" fill="#8F2B1E" />
+          </svg>
+          <span class="brand-name">Theodolite</span>
+          <span class="brand-sub">60-Layer Census Explorer</span>
+        </a>
+
+        <nav class="header-nav" aria-label="Resources">
+          <a href="https://huggingface.co/datasets/anon135/theodolite-gemma4-31b-census" target="_blank" rel="noopener">
+            HF Dataset
+          </a>
+          <a href="https://github.com/whp199/theodolite" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/whp199/theodolite/blob/main/docs/CENSUS_REPORT.md" target="_blank" rel="noopener">
+            Report
+          </a>
+          <a href="https://github.com/whp199/theodolite/blob/main/docs/ATLAS.md" target="_blank" rel="noopener">
+            Atlas Docs
+          </a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="rubrics-toggle"
+            class="btn-ghost"
+            aria-pressed="true"
+            title="Show or hide red editorial notes for newcomers"
+          >
+            <svg width="9" height="11" viewBox="0 0 9 11" aria-hidden="true">
+              <path d="M4.5 0.8 L8.2 5.5 L4.5 10.2 L0.8 5.5 Z" fill="#8F2B1E" stroke="#8F2B1E" stroke-width="1" />
+            </svg>
+            Rubrics
+          </button>
+          <button type="button" id="open-recipe-btn" class="btn-ghost is-gilt" aria-haspopup="dialog">
+            Recipe Builder
+            <span id="recipe-count-badge" class="recipe-badge-count">0</span>
+          </button>
+        </div>
+      </header>
+      <hr class="rule" />
+
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <div>
+            <p class="hero-eyebrow">Gemma-4-31B-it · Zero-GPU Static Explorer · DuckDB-WASM</p>
+            <h1 id="page-title">The 60-Layer Neuron Census</h1>
+            <p class="hero-lede">
+              Search all <strong>1,290,240</strong> MLP neurons across <strong>L0–L29 Input-Side Natural-Firing</strong>
+              and <strong>L30–L59 Output-Side Push</strong> directly in your browser from Apache-2.0 Parquet shards —
+              no backend, no GPU required.
+            </p>
+          </div>
+          <div class="hero-stats" aria-label="Census headline totals">
+            <div class="stat-pair">
+              <span class="stat-val lapis" id="stat-nf-total">185,579</span>
+              <span class="stat-lbl">L0–L29 emp q≤0.05</span>
+            </div>
+            <div class="stat-pair">
+              <span class="stat-val gilt-text" id="stat-push-total">138,442</span>
+              <span class="stat-lbl">L30–L59 push q≤0.05</span>
+            </div>
+            <div class="stat-pair">
+              <span class="stat-val" id="stat-beats-total">48,408</span>
+              <span class="stat-lbl">L30–L59 beat controls</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- DuckDB-WASM Engine Status & Custom Source Controls -->
+        <section class="engine-bar" aria-label="Database engine status">
+          <div class="engine-status-left">
+            <span class="status-dot" id="engine-dot" data-state="loading" aria-hidden="true"></span>
+            <span id="engine-status-text">Initializing DuckDB-WASM…</span>
+            <progress id="engine-progress" class="engine-progress" max="100" value="0" aria-label="Dataset loading progress"></progress>
+          </div>
+          <details class="engine-source-details" id="source-details">
+            <summary>Data Source &amp; Local Files</summary>
+            <div class="source-panel">
+              <div class="source-field">
+                <label for="base-url-input">Parquet Base URL (or hf://user/repo)</label>
+                <input id="base-url-input" type="url" spellcheck="false" />
+              </div>
+              <button type="button" id="apply-base-btn" class="btn-ghost">Load URL</button>
+              <button type="button" id="reset-base-btn" class="btn-ghost">Reset to HF</button>
+              <div class="source-field" style="flex: 0 1 260px; min-width: 220px;">
+                <label for="local-parquet-input">Or load local .parquet files directly</label>
+                <input id="local-parquet-input" type="file" accept=".parquet" multiple />
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- Interactive 60-Layer Overview Strip -->
+        <section class="strip-section" aria-labelledby="strip-heading">
+          <div class="strip-head">
+            <h2 id="strip-heading" class="strip-title">60-Layer Depth Yield Profile (Click Any Layer to Filter)</h2>
+            <div class="strip-legend">
+              <span class="legend-item"><span class="swatch swatch-nf" aria-hidden="true"></span>L0–L29 Input-Side NF (emp q≤0.05)</span>
+              <span class="legend-item"><span class="swatch swatch-push-cal" aria-hidden="true"></span>L30–L59 Push · Calibrated (q≤0.05)</span>
+              <span class="legend-item"><span class="swatch swatch-push-uncal" aria-hidden="true"></span>L30–L59 Push · Uncalibrated</span>
+              <span class="legend-item muted">Tick = union (L0–L29) / beat controls (L30–L59)</span>
+            </div>
+          </div>
+
+          <p class="rubric-note" style="margin-bottom: 10px;">
+            The red rule between L29 (page 30) and L30 (page 31) marks the causal regime boundary: lower layers register
+            what fires naturally in running text; upper layers register what words emerge under additive residual push.
+          </p>
+
+          <div class="strip-regime-labels">
+            <span class="regime-left">← L0–L29 Input-Side Natural-Firing (p.1–30)</span>
+            <span class="regime-boundary-pill">L29 | L30 boundary</span>
+            <span class="regime-right">L30–L59 Output-Side Push (p.31–60) →</span>
+          </div>
+
+          <div class="layer-strip-scroll" tabindex="0" role="region" aria-label="Interactive 60-layer yield bar chart">
+            <div class="layer-strip" id="layer-strip"></div>
+            <div class="strip-axis" id="layer-axis" aria-hidden="true"></div>
+          </div>
+
+          <div class="strip-readout" id="strip-readout">
+            <span class="muted italic">Hover or focus any layer bar to inspect yield, calibration, and audit figures; click to filter.</span>
+            <button type="button" id="clear-layer-pin-btn" class="btn-ghost btn-sm" hidden>Clear layer pin</button>
+          </div>
+
+          <details class="manifest-disclosure">
+            <summary>Inspect all 60 layers as a tabular manifest</summary>
+            <div class="manifest-mini-wrap" tabindex="0" role="region" aria-label="60-layer manifest table">
+              <table class="manifest-mini-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Layer</th>
+                    <th scope="col">Page</th>
+                    <th scope="col">Side / Track</th>
+                    <th scope="col">Regime / Design</th>
+                    <th scope="col">Kit</th>
+                    <th scope="col">Calibration</th>
+                    <th scope="col">Primary Yield</th>
+                    <th scope="col">Secondary</th>
+                    <th scope="col">Hardware / Credit</th>
+                  </tr>
+                </thead>
+                <tbody id="manifest-table-body"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+
+        <!-- Unified Search & Filters -->
+        <section class="search-panel" aria-label="Search and filter census neurons">
+          <search>
+            <form id="search-form" class="search-form">
+              <div class="search-input-wrap">
+                <div class="search-label-row">
+                  <label for="query-input" class="search-label">
+                    Search concepts across all 60 layers (patterns &amp; promoted push words)
+                  </label>
+                  <span class="search-hint">Multi-word AND · quote "exact phrase" · or jump via L46 N17966 / L0-n2m</span>
+                </div>
+                <div class="search-field-row">
+                  <input
+                    id="query-input"
+                    name="q"
+                    type="search"
+                    class="search-input"
+                    placeholder='Try "New York", citations, Python, French, caring, deception, or L46 N17966…'
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <button type="submit" id="search-submit-btn" class="btn-primary">Search</button>
+                  <button type="button" id="clear-all-btn" class="btn-ghost">Reset</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="chips-row" role="group" aria-label="Example concept searches">
+              <span class="chips-label">Examples:</span>
+              <div id="example-chips" style="display: contents;"></div>
+            </div>
+
+            <div class="filters-grid">
+              <div class="filter-group">
+                <span class="filter-group-label" id="track-group-label">Track</span>
+                <div class="segmented" role="group" aria-labelledby="track-group-label">
+                  <button type="button" class="btn-ghost" data-track="all" aria-pressed="true">All 60 Layers</button>
+                  <button type="button" class="btn-ghost is-lapis" data-track="nf" aria-pressed="false">
+                    L0–L29 Natural-Firing
+                  </button>
+                  <button type="button" class="btn-ghost is-gilt" data-track="push" aria-pressed="false">
+                    L30–L59 Output Push
+                  </button>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <span class="filter-group-label">Layer Range (0-indexed layer · 1-indexed page)</span>
+                <div class="range-controls">
+                  <div class="range-num-pair">
+                    <label for="layer-min-input" class="muted">From</label>
+                    <input id="layer-min-input" type="number" class="layer-num-input" min="0" max="59" value="0" />
+                    <span class="page-sub" id="page-min-label">p.1</span>
+                  </div>
+                  <div class="range-slider-wrap">
+                    <input id="layer-min-slider" type="range" min="0" max="59" value="0" aria-label="Minimum layer" />
+                    <input id="layer-max-slider" type="range" min="0" max="59" value="59" aria-label="Maximum layer" />
+                  </div>
+                  <div class="range-num-pair">
+                    <label for="layer-max-input" class="muted">To</label>
+                    <input id="layer-max-input" type="number" class="layer-num-input" min="0" max="59" value="59" />
+                    <span class="page-sub" id="page-max-label">p.60</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <label for="sort-select" class="filter-group-label">Sort Order</label>
+                <select id="sort-select" class="sort-select">
+                  <option value="sig_asc">Significance (q_emp / q ↑)</option>
+                  <option value="score_desc">Margin / Push z-score (↓)</option>
+                  <option value="layer_asc">Layer &amp; Neuron (L0 → L59)</option>
+                  <option value="layer_desc">Layer &amp; Neuron (L59 → L0)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="toggles-row" aria-label="Statistical and calibration filters">
+              <label class="check-label">
+                <input type="checkbox" id="toggle-emp-q05" checked />
+                <span><code>pass_emp_q05</code> (q<sub>emp</sub> ≤ 0.05)</span>
+                <span class="check-track-tag">L0–L29</span>
+              </label>
+
+              <label class="check-label">
+                <input type="checkbox" id="toggle-margin-fdp05" />
+                <span><code>margin_fdp05</code></span>
+                <span class="check-track-tag">L0–L29</span>
+              </label>
+
+              <label class="check-label">
+                <input type="checkbox" id="toggle-push-sig" checked />
+                <span>Significant Push (q ≤ 0.05 or beats controls)</span>
+                <span class="check-track-tag">L30–L59</span>
+              </label>
+
+              <label class="check-label">
+                <input type="checkbox" id="toggle-beats-controls" />
+                <span><code>beats_all_controls</code> only</span>
+                <span class="check-track-tag">L30–L59</span>
+              </label>
+
+              <label class="check-label">
+                <input type="checkbox" id="toggle-calibrated" />
+                <span><code>doses_calibrated</code> only</span>
+                <span class="check-track-tag">L30–L59</span>
+              </label>
+            </div>
+          </search>
+        </section>
+
+        <!-- Results Header + Live Announcer -->
+        <section aria-labelledby="results-heading">
+          <div class="results-meta">
+            <div>
+              <h2 id="results-heading" class="visually-hidden">Matching Census Neurons</h2>
+              <span id="results-summary" class="results-summary muted">Waiting for DuckDB-WASM…</span>
+            </div>
+            <div class="pagination" aria-label="Result pages">
+              <button type="button" id="prev-page-btn" class="btn-ghost btn-sm" disabled>← Prev</button>
+              <span id="page-indicator" class="mono muted">Page 1</span>
+              <button type="button" id="next-page-btn" class="btn-ghost btn-sm" disabled>Next →</button>
+            </div>
+          </div>
+
+          <div id="live-announcer" role="status" aria-live="polite" class="visually-hidden"></div>
+
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="results-table-caption">
+            <table class="results-table" id="results-table">
+              <caption id="results-table-caption">
+                Click any neuron row to open full metrics, honest track caveats, causal audits, and PyTorch / GGUF export snippets.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-sort-col="layer">
+                    <button
+                      type="button"
+                      class="sort-th-btn"
+                      commandfor="results-table"
+                      command="--sort"
+                      data-sort-key="layer"
+                      aria-description="Sortable"
+                    >
+                      Neuron <span class="sort-icon" aria-hidden="true"></span>
+                    </button>
+                  </th>
+                  <th scope="col">Track &amp; Status</th>
+                  <th scope="col">Natural-Firing Pattern / Promoted Push Words</th>
+                  <th scope="col" data-sort-col="sig" aria-sort="ascending">
+                    <button
+                      type="button"
+                      class="sort-th-btn"
+                      commandfor="results-table"
+                      command="--sort"
+                      data-sort-key="sig"
+                      aria-description="Sortable"
+                    >
+                      Significance <span class="sort-icon" aria-hidden="true"></span>
+                    </button>
+                  </th>
+                  <th scope="col" data-sort-col="score">
+                    <button
+                      type="button"
+                      class="sort-th-btn"
+                      commandfor="results-table"
+                      command="--sort"
+                      data-sort-key="score"
+                      aria-description="Sortable"
+                    >
+                      Margin / z <span class="sort-icon" aria-hidden="true"></span>
+                    </button>
+                  </th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody">
+                <tr>
+                  <td colspan="6" class="empty-state">Loading census index via DuckDB-WASM…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>
+          Checkpoint: <code class="mono">google/gemma-4-31B-it-qat-w4a16-ct</code>
+          (<code class="mono">52f3f65b</code>) · 60 layers · 21,504 MLP neurons/layer · Apache-2.0
+        </span>
+        <span class="sc">Indexing: 0-indexed layer (L0–L59) · 1-indexed page (p.1–60)</span>
+      </footer>
+    </div>
+
+    <!-- Native Modal Dialog: Neuron Inspector Drawer -->
+    <dialog id="inspector-dialog" class="drawer" closedby="any" aria-labelledby="inspector-title">
+      <div class="drawer-head">
+        <div class="drawer-title-block">
+          <div id="inspector-eyebrow" class="drawer-eyebrow">Layer · Page · Track</div>
+          <h1 id="inspector-title">Neuron Inspector</h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" value="close" class="btn-ghost btn-sm" autofocus aria-label="Close neuron inspector">Close ✕</button>
+        </form>
+      </div>
+      <div class="drawer-body" id="inspector-body"></div>
+    </dialog>
+
+    <!-- Native Modal Dialog: Multi-Neuron Recipe Builder & Export Drawer -->
+    <dialog id="recipe-dialog" class="drawer" closedby="any" aria-labelledby="recipe-title">
+      <div class="drawer-head">
+        <div class="drawer-title-block">
+          <div class="drawer-eyebrow">Multi-Neuron Hook &amp; GGUF Export</div>
+          <h1 id="recipe-title">Steering &amp; Silencing Recipe Builder</h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" value="close" class="btn-ghost btn-sm" autofocus aria-label="Close recipe builder">Close ✕</button>
+        </form>
+      </div>
+      <div class="drawer-body" id="recipe-body"></div>
+    </dialog>
+
+    <script type="module" src="./explorer.js"></script>
+  </body>
+</html>
