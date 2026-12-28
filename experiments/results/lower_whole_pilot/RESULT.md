@@ -1,5 +1,7 @@
 # Layer 14 Read Whole (`natural_firing_4c`, kit `nf-1`): First Whole-Layer Lower-Half Pilot
 
+> **Note added 28 December 2026.** The "null false-discovery rate" below is `null_q05_rate`: Benjamini–Hochberg run on the null descriptions alone. It is not the false-discovery rate of the `emp_q <= 0.05` list, whose cut is much looser (`L14`: `3.2%` of nulls pass at the cut, an estimated `1.7–6.6%` false). Use `margin_fdp05`, whose estimated false share is at most `5%`. The text below is left as it was written; see [`docs/CENSUS_REPORT.md`](../../../docs/CENSUS_REPORT.md), §3, item 4.
+
 **Executed:** 30 November – 1 December 2026 (`plan` created `2026-11-30T19:41:34Z`; `read` completed `2026-12-01T12:18:02Z`) on one home RTX 5090 (`peak VRAM ~23.1 GiB`, **`14.70 GPU-hours`** total across all `21,504` neurons)  
 **Engine & Design:** [`backend/lower_census.py`](../../../backend/lower_census.py), [`scripts/lower_census_run.py`](../../../scripts/lower_census_run.py), [`experiments/results/lower_census_architecture/DESIGN.md`](../lower_census_architecture/DESIGN.md) (committed at `f3e9040`)  
 **Model:** 100% local `google/gemma-4-31B-it-qat-w4a16-ct` (`e0a93173c31ed2ec`, compiled W4A16 unpacker, `thinking=False`, zero external APIs)  

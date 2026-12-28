@@ -59,8 +59,8 @@ const state = {
   layerMin: 0,
   layerMax: 59,
   pinnedLayer: null, // number | null
-  passEmpQ05: true,
-  passMarginFdp05: false,
+  passEmpQ05: false,
+  passMarginFdp05: true,
   pushSigOnly: true,
   beatsControlsOnly: false,
   calibratedOnly: false,
@@ -723,7 +723,7 @@ async function loadManifestIntoUI() {
   state.manifestRows = rows;
   state.manifestByLayer.clear();
 
-  let nfQ05 = 0;
+  let nfNamed = 0;
   let pushQ05 = 0;
   let pushBeats = 0;
 
@@ -731,14 +731,14 @@ async function loadManifestIntoUI() {
     const layer = toNum(r.layer);
     state.manifestByLayer.set(layer, r);
     if (r.side === "input") {
-      nfQ05 += toNum(r.nf_emp_q05_count) ?? toNum(r.primary_yield_count) ?? 0;
+      nfNamed += toNum(r.nf_margin_fdp05_count) ?? 0;
     } else {
       pushQ05 += toNum(r.push_q05_count) ?? 0;
       pushBeats += toNum(r.push_beats_all_controls_count) ?? 0;
     }
   }
 
-  dom.statNfTotal.textContent = fmtInt(nfQ05);
+  dom.statNfTotal.textContent = fmtInt(nfNamed);
   dom.statPushTotal.textContent = fmtInt(pushQ05);
   dom.statBeatsTotal.textContent = fmtInt(pushBeats);
 
@@ -749,7 +749,7 @@ async function loadManifestIntoUI() {
 function layerPrimaryCount(r) {
   if (!r) return 0;
   if (r.side === "input") {
-    return toNum(r.nf_emp_q05_count) ?? toNum(r.primary_yield_count) ?? 0;
+    return toNum(r.nf_margin_fdp05_count) ?? 0;
   }
   const q05 = toNum(r.push_q05_count) ?? 0;
   const beats = toNum(r.push_beats_all_controls_count) ?? 0;
@@ -797,7 +797,7 @@ function renderLayerStrip() {
       `Layer ${layer} (page ${layer + 1})`,
       side === "input" ? "Input-Side Natural-Firing" : "Output-Side Push",
       side === "input"
-        ? `${fmtInt(primary)} emp q<=0.05`
+        ? `${fmtInt(primary)} named at margin FDP<=5%`
         : `${fmtInt(toNum(r?.push_q05_count) ?? 0)} q<=0.05, ${fmtInt(toNum(r?.push_beats_all_controls_count) ?? 0)} beat controls`,
     ];
     if (side === "output" && !calibrated) labelParts.push("doses not calibrated");
@@ -864,8 +864,8 @@ function updateStripReadout(layer) {
     frag.append(el("span", { class: "track-badge nf", text: `Input · NF (${r.regime || "nf-2"})` }));
     frag.append(
       document.createTextNode(
-        `  emp q≤0.05: ${fmtInt(r.nf_emp_q05_count)} (${fmtPct((toNum(r.nf_emp_q05_count) ?? 0) / NEURONS_PER_LAYER)})` +
-          ` · margin FDP05: ${fmtInt(r.nf_margin_fdp05_count)}` +
+        `  margin FDP≤5%: ${fmtInt(r.nf_margin_fdp05_count)} (${fmtPct((toNum(r.nf_margin_fdp05_count) ?? 0) / NEURONS_PER_LAYER)})` +
+          ` · emp q≤0.05: ${fmtInt(r.nf_emp_q05_count)}` +
           ` · union: ${fmtInt(r.nf_named_union_count)}` +
           ` · causal audit p=${fmtPval(r.nf_causal_wilcoxon_p)}`,
       ),
@@ -957,10 +957,10 @@ function renderManifestTable() {
         ? "calibrated"
         : r.calibration_status || "uncalibrated";
     const primary = isInput
-      ? `${fmtInt(r.nf_emp_q05_count)} emp q≤0.05`
+      ? `${fmtInt(r.nf_margin_fdp05_count)} margin FDP≤5%`
       : `${fmtInt(r.push_q05_count)} q≤0.05`;
     const secondary = isInput
-      ? `${fmtInt(r.nf_margin_fdp05_count)} mFDP05 · audit p=${fmtPval(r.nf_causal_wilcoxon_p)}`
+      ? `${fmtInt(r.nf_emp_q05_count)} emp q≤0.05 · audit p=${fmtPval(r.nf_causal_wilcoxon_p)}`
       : `${fmtInt(r.push_beats_all_controls_count)} beat controls`;
     const hw = [r.volunteer_credit, r.hardware_card].filter(Boolean).join(" · ") || "—";
 
@@ -1640,7 +1640,7 @@ function renderLowerMetricsSection(full, layerMeta) {
   const items = [
     ["Pattern", full.pattern || "—"],
     ["Key / Pole", `${full.key || "—"} (${full.face === "pos" ? "positive GeGLU pole (+)" : "negative GeGLU pole (−)"})`],
-    ["Empirical FDR (q_emp)", `${fmtPval(full.q_emp)} (nominal q_nom: ${fmtPval(full.q_nom)})`],
+    ["q_emp (binomial BH; not a calibrated FDR)", `${fmtPval(full.q_emp)} (nominal q_nom: ${fmtPval(full.q_nom)})`],
     [
       "Pass Badges",
       [
@@ -2385,8 +2385,8 @@ function readStateFromUrl() {
     state.pinnedLayer = state.layerMin;
   }
 
-  if (params.get("emp05") === "0") state.passEmpQ05 = false;
-  if (params.get("mfdp05") === "1") state.passMarginFdp05 = true;
+  if (params.get("emp05") === "1") state.passEmpQ05 = true;
+  if (params.get("mfdp05") === "0") state.passMarginFdp05 = false;
   if (params.get("cal") === "1") state.calibratedOnly = true;
   if (params.get("beats") === "1") state.beatsControlsOnly = true;
 }
@@ -2401,8 +2401,8 @@ function syncUrlFromState(openLayer = null, openNeuron = null, openFace = null) 
   setOrDel("track", state.track, "all");
   setOrDel("lmin", state.layerMin, 0);
   setOrDel("lmax", state.layerMax, 59);
-  setOrDel("emp05", state.passEmpQ05 ? "1" : "0", "1");
-  setOrDel("mfdp05", state.passMarginFdp05 ? "1" : "0", "0");
+  setOrDel("emp05", state.passEmpQ05 ? "1" : "0", "0");
+  setOrDel("mfdp05", state.passMarginFdp05 ? "1" : "0", "1");
   setOrDel("cal", state.calibratedOnly ? "1" : "0", "0");
   setOrDel("beats", state.beatsControlsOnly ? "1" : "0", "0");
 
@@ -2636,8 +2636,8 @@ function wireEvents() {
     state.layerMin = 0;
     state.layerMax = 59;
     state.pinnedLayer = null;
-    state.passEmpQ05 = true;
-    state.passMarginFdp05 = false;
+    state.passEmpQ05 = false;
+    state.passMarginFdp05 = true;
     state.pushSigOnly = true;
     state.beatsControlsOnly = false;
     state.calibratedOnly = false;

@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <sub><b>60/60 Census Complete (1,290,240 MLP neurons):</b> <b>30/30 upper Push layers (L30–L59)</b> (<a href="https://github.com/whp199/theodolite/issues/1">Issue #1</a>) · <b>30/30 lower Natural-Firing layers (L0–L29)</b> (<a href="https://github.com/whp199/theodolite/issues/13">Issue #13</a> · 185,579 <code>emp_q≤0.05</code> / 200,928 union · 25/25 volunteer layers bit-exact) · <a href="docs/CENSUS_REPORT.md">Technical Report</a> · <a href="https://huggingface.co/datasets/anon135/theodolite-gemma4-31b-census">HF Dataset</a></sub>
+  <sub><b>60/60 Census Complete (1,290,240 MLP neurons):</b> <b>30/30 upper Push layers (L30–L59)</b> (<a href="https://github.com/whp199/theodolite/issues/1">Issue #1</a>) · <b>30/30 lower Natural-Firing layers (L0–L29)</b> (<a href="https://github.com/whp199/theodolite/issues/13">Issue #13</a> · 175,156 named at an estimated ≤5% false share · 25/25 volunteer layers bit-exact) · <a href="docs/CENSUS_REPORT.md">Technical Report</a> · <a href="https://huggingface.co/datasets/anon135/theodolite-gemma4-31b-census">HF Dataset</a></sub>
 </p>
 
 ---
@@ -39,15 +39,15 @@
 
 ## 60-Layer Census — Dataset & Quick Access
 
-All **60 layers (1,290,240 MLP neurons)** of `google/gemma-4-31B-it-qat-w4a16-ct` are now mapped across two explicitly separated, non-parametrically calibrated tracks: **Input-Side Natural-Firing (`L0–L29`)** (`185,579` neurons at `emp_q <= 0.05`, `175,156` at `margin_fdp05`, `200,928` union; calibrated against `61,440` deranged nulls and `3,840` counterfactual forward-pass audits) and **Output-Side Causal Push (`L30–L59`)** (`113,117` `L30–L54` verdict `q <= 0.05` + `30,544` `L55–L59` Kit 8 dual-control `U2` passing union = `143,661` registered validated neurons; `138,442` single-pool `.units.jsonl` `q <= 0.05`).
+All **60 layers (1,290,240 MLP neurons)** of `google/gemma-4-31B-it-qat-w4a16-ct` are now mapped in two separate tracks, each read against its own measured controls: **Input-Side Natural-Firing (`L0–L29`)**, *when a neuron fires* (`175,156` neurons named at `margin_fdp05`, with an estimated false share of at most `5%` in every layer; `185,579` at the looser `emp_q <= 0.05`; `61,440` null descriptions and `3,840` forward-pass audits), and **Output-Side Causal Push (`L30–L59`)**, *what pushing it writes* (`143,661` named neurons: `113,117` in `L30–L54` at `q <= 0.05` and `30,544` in `L55–L59` under the dual-control `U2` read). A name is a lead to check, not a proof: `37.6%` of the audited named neurons in `L0–L29` did not fire on any of three texts written from their description.
 
 <p align="center">
   <img src="docs/readme/census-60layers.png" width="100%"
-       alt="Theodolite 60-layer neuron census depth profile across all 1,290,240 MLP neurons of Gemma-4-31B-it: L0-L29 Input-Side Natural-Firing yield curve alongside L30-L59 Output-Side Causal Push yield curve, marking the L29/L30 causal boundary, regime/calibration bands, and key totals.">
+       alt="Theodolite 60-layer neuron census depth profile across all 1,290,240 MLP neurons of Gemma-4-31B-it: L0-L29 Input-Side Natural-Firing yield curve alongside L30-L59 Output-Side Causal Push yield curve, marking where the census changes method at L29/L30, regime/calibration bands, and key totals.">
 </p>
 
 - **Hugging Face Dataset (Apache-2.0 Parquet + Neuronpedia Export):** [`anon135/theodolite-gemma4-31b-census`](https://huggingface.co/datasets/anon135/theodolite-gemma4-31b-census) — all 6 subsets (`layer_manifest`, `lower_natural_firing`, `upper_push_units`, `lower_deranged_nulls`, `lower_causal_audits`, `neuronpedia_explanations`) with zero raw corpus text.
-- **60-Layer Technical Report:** [`docs/CENSUS_REPORT.md`](docs/CENSUS_REPORT.md) — full 60-layer tables, `L29`/`L30` causal asymmetry analysis, forced `Answer:` prefix & deranged-null calibration, counterfactual causality audits, bit-exact consumer-GPU verification protocol, and indexing contract.
+- **60-Layer Technical Report:** [`docs/CENSUS_REPORT.md`](docs/CENSUS_REPORT.md) — full 60-layer tables, why the two halves use different methods, forced `Answer:` prefix & deranged-null calibration, counterfactual audits, the volunteer verification protocol, and the indexing contract.
 - **Zero-GPU Static Web Explorer:** [`docs/explorer/`](docs/explorer/) — browser-only DuckDB-WASM concept search across all 60 layers directly over the published Parquet files.
 - **Python / Colab Quickstart:** [`examples/census_quickstart.ipynb`](examples/census_quickstart.ipynb) — load from Hugging Face via `datasets` / `duckdb`, search across `L0–L59`, and export PyTorch hooks or `llama.cpp` steering vectors.
 

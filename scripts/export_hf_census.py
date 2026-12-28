@@ -1304,11 +1304,11 @@ configs:
 
 # Theodolite 60-Layer Gemma-4-31B-it Neuron Census
 
-A complete, calibrated, Apache-2.0 60-layer feed-forward neuron census of **`{MODEL_ID}`** covering all **1,290,240 GeGLU MLP neurons** (`60 layers × 21,504 neurons/layer`), produced by [Theodolite](https://github.com/whp199/theodolite) with crowdsourced consumer-GPU verification.
+A complete, Apache-2.0 60-layer feed-forward neuron census of **`{MODEL_ID}`** covering all **1,290,240 GeGLU MLP neurons** (`60 layers × 21,504 neurons/layer`), produced by [Theodolite](https://github.com/whp199/theodolite) with crowdsourced consumer-GPU verification.
 
 > **Two Complementary Sides of the Network (Never Conflate Them):**
 > - **Layers 0–29 (Pages 1–30) — Input-Side Natural-Firing (`natural_firing_4c`, kit `nf-2` / `nf-1`):** Measures *when a neuron fires* on unseen text, authored from `doc_h0` firing events and blind-scored via 4-choice near-miss log-probability on unseen `doc_h1` documents against **61,440** same-layer deranged pattern nulls (`2,048/layer`) plus **3,840** counterfactual forward-pass causality audits (`128/layer`).
->   - **{tot_nf_elig:,}** eligible neuron faces evaluated (**{tot_nf_ge8:,}** with `>= 8` unseen items); **{tot_nf_q05:,}** pass `q_emp <= 0.05` (BH calibrated to each layer's empirical null), **{tot_nf_m05:,}** pass non-parametric `margin_fdp <= 0.05`, **{tot_nf_union:,}** in their union (**{tot_nf_gpu_h:.2f} GPU-hours**; **{nf_bit_exact}/{nf_vol_count}** volunteer layers bit-exact to the home RTX 5090).
+>   - **{tot_nf_elig:,}** eligible neuron faces evaluated (**{tot_nf_ge8:,}** with `>= 8` unseen items); **{tot_nf_m05:,}** are named at `margin_fdp <= 0.05` (`pass_margin_fdp05`, estimated false share at most 5% in every layer: **the list to use**), **{tot_nf_q05:,}** pass the looser `q_emp <= 0.05`, **{tot_nf_union:,}** pass either (**{tot_nf_gpu_h:.2f} GPU-hours**; **{nf_bit_exact}/{nf_vol_count}** volunteer layers, all from one contributor, bit-exact to the home RTX 5090).
 > - **Layers 30–59 (Pages 31–60) — Output-Side Push (`push`, kits 1–8 + U2 dual-control):** Measures *what the model writes when a neuron's write direction is pushed* across fixed prompts, ranked against **2,048** matched random-direction controls per layer (`61,440` controls total).
 >   - **645,120** MLP neurons (`30 × 21,504`) + **61,440** matched random controls; **{tot_push_q05:,}** neurons pass single-pool `q <= 0.05`, **{tot_push_beats:,}** strictly beat all 2,048 random controls (`null_pct == 1.0`), plus passing dual-control `U2` tracks on L55–L59 (**{tot_u2_2a_pass:,}** Track 2A on L55/L56/L59, **{tot_u2_2b_pass:,}** Track 2B on L55–L58, **{u2_passing_union_count:,}** passing union).
 
@@ -1338,9 +1338,9 @@ A complete, calibrated, Apache-2.0 60-layer feed-forward neuron census of **`{MO
 | `lower_deranged_nulls` | `data/lower_deranged_nulls/train-00000-of-00001.parquet` | {file_stats['lower_deranged_nulls']['rows']:,} | {_fmt_size(file_stats['lower_deranged_nulls']['bytes'])} | All 61,440 same-layer deranged pattern calibration nulls (`2,048/layer × 30`) used to calibrate `p0_emp` and empirical FDP thresholds. |
 | `lower_causal_audits` | `data/lower_causal_audits/train-00000-of-00001.parquet` | {file_stats['lower_causal_audits']['rows']:,} | {_fmt_size(file_stats['lower_causal_audits']['bytes'])} | All 3,840 forward-pass counterfactual causality audits (`128 faces/layer × 30`: `behind_3ctx` on L0–L22, `written_long` on L23–L29) with synthetic `fire`/`quiet`/`other_fire` activations. |
 | `upper_push_units` | `data/upper_push_units/train-00000-of-00001.parquet` | {file_stats['upper_push_units']['rows']:,} | {_fmt_size(file_stats['upper_push_units']['bytes'])} | All 30 L30–L59 `*.units.jsonl` standardized (`645,120` `kind='neuron'` + `61,440` `kind='random'` controls; sorted by `kind, layer, -mass`), with `design`, `kit`, `doses_calibrated`, `z`, `mass`, `p`, `q`, `null_pct`, `beats_all_controls`, `u2_pass_2a`, `u2_pass_2b`, `words_text`, `top_words`, `shift`, collapse flags, and dose metrics. |
-| `neuronpedia_explanations` | `data/neuronpedia_explanations/train-00000-of-00001.parquet` | {file_stats['neuronpedia_explanations']['rows']:,} | {_fmt_size(file_stats['neuronpedia_explanations']['bytes'])} | Neuronpedia-compatible explanation records mapping all **{tot_nf_union:,}** validated L0–L29 natural-firing neurons (`{{L}}-mlp-theodolite-nf`: `pass_emp_q05 OR pass_margin_fdp05`) and **{np_upper_n:,}** validated passed-gate L31–L59 push neurons (`{{L}}-mlp-theodolite-push`: **{np_upper_l31_54:,}** on passed-gate L31–L54 [`pass_q05 OR beats_all_controls`, excluding failed-gate L30] + **{u2_passing_union_count:,}** on passing U2 tracks of L55–L59 [`u2_pass_2a OR u2_pass_2b`]). Also mirrored as standard bulk JSONL at `neuronpedia/explanations.jsonl.gz` ({_fmt_size(np_gz_info['bytes'])}). |
+| `neuronpedia_explanations` | `data/neuronpedia_explanations/train-00000-of-00001.parquet` | {file_stats['neuronpedia_explanations']['rows']:,} | {_fmt_size(file_stats['neuronpedia_explanations']['bytes'])} | Neuronpedia-compatible explanation records mapping the **{tot_nf_union:,}** L0–L29 natural-firing neurons that pass either cut (`{{L}}-mlp-theodolite-nf`: `pass_emp_q05 OR pass_margin_fdp05`; filter on `scores.pass_margin_fdp05` for the **{tot_nf_m05:,}** we recommend) and **{np_upper_n:,}** passed-gate L31–L59 push neurons (`{{L}}-mlp-theodolite-push`: **{np_upper_l31_54:,}** on passed-gate L31–L54 [`pass_q05 OR beats_all_controls`, excluding failed-gate L30] + **{u2_passing_union_count:,}** on passing U2 tracks of L55–L59 [`u2_pass_2a OR u2_pass_2b`]). Also mirrored as standard bulk JSONL at `neuronpedia/explanations.jsonl.gz` ({_fmt_size(np_gz_info['bytes'])}). |
 
-*Note on Tier-2 raw archives (not bundled in Tier-1):* The 30 upper-layer seekable Zstandard rollout archives (`atlas_data/census/runs/*.jsonl.zst` + `.idx`, **28 GB**, **{upper_rollout_rows:,}** pushed rollout answers / ~{upper_rollout_rows / 1e6:.1f}M) and raw lower-layer phase artifacts (`atlas_data/census/natural_firing/`, **1.6 GB**) can be reproduced directly via Theodolite or hosted separately as Tier-2.
+*Tier-2 raw archives:* The 30 upper-layer seekable Zstandard rollout archives (`runs/*.jsonl.zst` + `.idx`, **27.79 GiB / 29.84 GB**, **{upper_rollout_rows:,}** pushed rollout answers / ~{upper_rollout_rows / 1e6:.1f}M) and raw lower-layer phase artifacts (`natural_firing/L0..L29/`, **0.93 GiB / 1.00 GB**) are published in the companion Apache-2.0 Tier-2 repository **[`anon135/theodolite-gemma4-31b-census-raw`](https://huggingface.co/datasets/anon135/theodolite-gemma4-31b-census-raw)** (`2,299` payload files + `SHA256SUMS.txt`).
 
 ---
 
@@ -1356,7 +1356,7 @@ print(manifest[0])
 
 # 2. Load L0-L29 Input-Side Natural-Firing faces
 lower = load_dataset("{repo_id}", name="lower_natural_firing", split="train")
-validated = lower.filter(lambda r: r["pass_emp_q05"] and "Python" in r["pattern"])
+named = lower.filter(lambda r: r["pass_margin_fdp05"] and "Python" in r["pattern"])
 
 # 3. Load L30-L59 Output-Side Push units (filter kind == "neuron" to exclude random controls)
 upper = load_dataset("{repo_id}", name="upper_push_units", split="train")
@@ -1376,7 +1376,7 @@ con = duckdb.connect()
 df = con.sql(f\"\"\"
     SELECT layer, page, neuron, 'input_nf' AS side, face, q_emp AS q, pattern AS label
     FROM read_parquet('{{BASE}}/data/lower_natural_firing/train-00000-of-00001.parquet')
-    WHERE pass_emp_q05 AND pattern ILIKE '%citation%'
+    WHERE pass_margin_fdp05 AND pattern ILIKE '%citation%'
     UNION ALL
     SELECT layer, page, neuron, 'output_push' AS side, NULL AS face, q, words_text AS label
     FROM read_parquet('{{BASE}}/data/upper_push_units/train-00000-of-00001.parquet')
@@ -1393,16 +1393,17 @@ See [`examples/census_quickstart.ipynb`](https://github.com/whp199/theodolite/bl
 
 ## Methodological Caveats & Honest Limitations
 
-Treat every single-neuron entry as a **calibrated lead, not proof of a monosemantic circuit**:
+Treat every single-neuron entry as a **lead to check, not proof of a monosemantic circuit**:
 
-1. **Input-Side Firing ≠ Output-Side Push:** On L0–L29, `pattern` describes *input contexts that cause the neuron to fire* (`doc_h0` fit → `doc_h1` 4-choice blind test + forward-pass counterfactual audit). Push census was shut below L30 after gap trials showed single-neuron pushes do not reliably survive into coherent lexical shifts there. Conversely, on L30–L59, `top_words` describes *words promoted when a scaled push is added to the residual stream* (`dose × p50_l × unit(w_post ⊙ W_down[:, n])` or ceiling-scaled) — often 1.5–2.8× a neuron's single-token write ceiling — which does **not** automatically mean the neuron fires on those words naturally.
+0. **False names in L0–L29.** `pass_margin_fdp05` holds an estimated false share of at most 5% in every layer. `pass_emp_q05` does not hold its nominal 5%: null descriptions vary 1.3–1.9× more than the binomial it assumes, 1.1–7.5% of them pass at its cut (median 3.6%), and an estimated 2.6–8.7% of its neurons are false. The manifest's `nf_null_q05_rate` (median 0.84%) is Benjamini–Hochberg run on the nulls alone; it is **not** a false-discovery rate for either list. Among audited neurons named at `pass_margin_fdp05`, 37.6% did not fire on any of three texts written from their description.
+1. **Input-Side Firing ≠ Output-Side Push:** On L0–L29, `pattern` describes *input contexts that cause the neuron to fire* (`doc_h0` fit → `doc_h1` 4-choice blind test + forward-pass counterfactual audit). Push census was not run below L30, because pushes tried at L20, L25 and L29 put words to no neuron. Conversely, on L30–L59, `top_words` describes *words promoted when a scaled push is added to the residual stream* (`dose × p50_l × unit(w_post ⊙ W_down[:, n])` or ceiling-scaled) — often 1.5–2.8× a neuron's single-token write ceiling — which does **not** automatically mean the neuron fires on those words naturally.
 2. **Upper-Half Dose Calibration Flags (`doses_calibrated`):** Only **{n_cal_upper}/30** upper layers (`L31–L52`) have `doses_calibrated = True` in `backend/census.py`:
    - `L30` (`match_things`): `doses_calibrated = False`; whole-layer run missed its trial carry gate (`rep_BA = 0.553` vs `0.57`), `0` neurons at `q <= 0.05` (`49` beat all 2,048 controls).
    - `L36` (`match_ceil`): `doses_calibrated = True` by trial, but its whole-layer run missed one lower-dose carry gate by `0.006` (`0.564` vs `0.57`), marked `yes*` below.
    - `L34–L36`: Outlier random directions induced non-English language shifts without text collapse, depressing single-control BH `q <= 0.05` counts to `0` even though whole-layer AUCs (`0.63–0.76`) passed.
    - `L53–L54` (`match_things`): `doses_calibrated = False` (passed single-control whole-layer checks).
-   - `L55–L59` (`match_things`, `U2` dual-control): `doses_calibrated = False`; validated under pre-registered dual-control (`columns` + `isotropic`) Track 2A / Track 2B reads (`u2_pass_2a` gated to passing layers `L55, L56, L59` = **{tot_u2_2a_pass:,}**; `u2_pass_2b` gated to passing layers `L55–L58` = **{tot_u2_2b_pass:,}**; **{u2_passing_union_count:,}** passing union; failed tracks `L57/L58` 2A and `L59` 2B are marked `(miss)` and set `False` in `upper_push_units` and excluded from `neuronpedia_explanations`).
-3. **Lower-Half `nf-1` vs `nf-2` (`L14`):** `L14` was the initial `nf-1` whole-layer home pilot prior to locking the forced `Answer:` judge prefix in `nf-2` (`L0–L13`, `L15–L29`); its `q_emp` and empirical FDP remain calibrated against its own 2,048 deranged nulls (`null_q05_rate = {float(l14_row['nf_null_q05_rate']):.2%}`, causal audit `Wilcoxon p = {float(l14_row['nf_causal_wilcoxon_p']):.1e}`).
+   - `L55–L59` (`match_things`, `U2` dual-control): `doses_calibrated = False`; read under pre-registered dual-control (`columns` + `isotropic`) Track 2A / Track 2B reads (`u2_pass_2a` gated to passing layers `L55, L56, L59` = **{tot_u2_2a_pass:,}**; `u2_pass_2b` gated to passing layers `L55–L58` = **{tot_u2_2b_pass:,}**; **{u2_passing_union_count:,}** passing union; failed tracks `L57/L58` 2A and `L59` 2B are marked `(miss)` and set `False` in `upper_push_units` and excluded from `neuronpedia_explanations`).
+3. **Lower-Half `nf-1` vs `nf-2` (`L14`):** `L14` was the initial `nf-1` whole-layer home pilot prior to locking the forced `Answer:` judge prefix in `nf-2` (`L0–L13`, `L15–L29`); its `q_emp` and empirical FDP are read against its own 2,048 deranged nulls (counterfactual audit `Wilcoxon p = {float(l14_row['nf_causal_wilcoxon_p']):.1e}`).
 4. **Quantized Checkpoint (`QAT W4A16`):** All measurements were taken on `google/gemma-4-31B-it-qat-w4a16-ct` (commit `{model_commit_sha}`) with greedy decoding, thinking off, and `<bos>` unpushed. Activations and steering magnitudes on BF16 or GGUF quantizations may differ slightly.
 5. **Collapse-Flagged Upper Units:** In `upper_push_units`, check `has_collapse`, `collapse_mass`, and `mass_shown` to separate clean lexical themes from repetitive collapse tokens.
 
@@ -1416,7 +1417,7 @@ Treat every single-neuron entry as a **calibrated lead, not proof of a monoseman
 
 ## Volunteer Credits & Provenance
 
-This 60-layer census was completed through Theodolite's crowdsourced verification protocol (spot-checked bundles with cryptographic SHA-256 canaries; **25/25** lower volunteer layers matched the home RTX 5090 **bit-for-bit**):
+This 60-layer census was completed through Theodolite's crowdsourced verification protocol (spot-checked bundles with cryptographic SHA-256 canaries; **25/25** lower volunteer layers, all from one contributor, matched the home RTX 5090 **bit-for-bit**):
 
 - **`@Zlorthishen`** — contributed **all 25 lower-half volunteer layers** (`L0–L1, L3–L9, L11–L13, L15–L19, L21–L28`, bit-exact on RTX 5090) and **6 upper-half layers** (`L37–L39, L53, L58–L59`, bit-exact on RTX 5090).
 - **`ReimusArmpit`** — contributed upper-half `L41` (RTX 5090, bit-exact) and `L47` (RTX PRO 6000).
@@ -1524,7 +1525,7 @@ def verify_staged_export(out_dir: Path) -> Dict[str, Any]:
     readme = (out_dir / "README.md").read_text(encoding="utf-8")
     assert "license: apache-2.0" in readme
     assert "configs:" in readme
-    for needle in ("21,479,658", "0.84%", "7,600", "27,309", "30,544", "344,749"):
+    for needle in ("21,479,658", "175,156", "**not** a false-discovery rate", "7,600", "27,309", "30,544", "344,749"):
         assert needle in readme, f"Expected {needle!r} in README.md"
     for cfg_name in (
         "layer_manifest",

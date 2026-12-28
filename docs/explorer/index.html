@@ -84,8 +84,8 @@
           </div>
           <div class="hero-stats" aria-label="Census headline totals">
             <div class="stat-pair">
-              <span class="stat-val lapis" id="stat-nf-total">185,579</span>
-              <span class="stat-lbl">L0–L29 emp q≤0.05</span>
+              <span class="stat-val lapis" id="stat-nf-total">175,156</span>
+              <span class="stat-lbl">L0–L29 named (margin FDP≤5%)</span>
             </div>
             <div class="stat-pair">
               <span class="stat-val gilt-text" id="stat-push-total">138,442</span>
@@ -127,7 +127,7 @@
           <div class="strip-head">
             <h2 id="strip-heading" class="strip-title">60-Layer Depth Yield Profile (Click Any Layer to Filter)</h2>
             <div class="strip-legend">
-              <span class="legend-item"><span class="swatch swatch-nf" aria-hidden="true"></span>L0–L29 Input-Side NF (emp q≤0.05)</span>
+              <span class="legend-item"><span class="swatch swatch-nf" aria-hidden="true"></span>L0–L29 Input-Side NF (margin FDP≤5%)</span>
               <span class="legend-item"><span class="swatch swatch-push-cal" aria-hidden="true"></span>L30–L59 Push · Calibrated (q≤0.05)</span>
               <span class="legend-item"><span class="swatch swatch-push-uncal" aria-hidden="true"></span>L30–L59 Push · Uncalibrated</span>
               <span class="legend-item muted">Tick = union (L0–L29) / beat controls (L30–L59)</span>
@@ -135,13 +135,14 @@
           </div>
 
           <p class="rubric-note" style="margin-bottom: 10px;">
-            The red rule between L29 (page 30) and L30 (page 31) marks the causal regime boundary: lower layers register
-            what fires naturally in running text; upper layers register what words emerge under additive residual push.
+            The red rule between L29 (page 30) and L30 (page 31) marks where the census changes method, not a
+            measured boundary in the model: lower layers record what makes a neuron fire in running text; upper layers record
+            what words appear when it is pushed. The two counts are not comparable.
           </p>
 
           <div class="strip-regime-labels">
             <span class="regime-left">← L0–L29 Input-Side Natural-Firing (p.1–30)</span>
-            <span class="regime-boundary-pill">L29 | L30 boundary</span>
+            <span class="regime-boundary-pill">L29 | L30 method change</span>
             <span class="regime-right">L30–L59 Output-Side Push (p.31–60) →</span>
           </div>
 
@@ -257,14 +258,14 @@
 
             <div class="toggles-row" aria-label="Statistical and calibration filters">
               <label class="check-label">
-                <input type="checkbox" id="toggle-emp-q05" checked />
-                <span><code>pass_emp_q05</code> (q<sub>emp</sub> ≤ 0.05)</span>
+                <input type="checkbox" id="toggle-margin-fdp05" checked />
+                <span><code>margin_fdp05</code> (est. false share ≤ 5%)</span>
                 <span class="check-track-tag">L0–L29</span>
               </label>
 
               <label class="check-label">
-                <input type="checkbox" id="toggle-margin-fdp05" />
-                <span><code>margin_fdp05</code></span>
+                <input type="checkbox" id="toggle-emp-q05" />
+                <span><code>pass_emp_q05</code> (looser; est. 2.6–8.7% false)</span>
                 <span class="check-track-tag">L0–L29</span>
               </label>
 

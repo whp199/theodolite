@@ -54,7 +54,7 @@ GILT = "#A07A2E"
 GILT_TEXT = "#7A5C28"
 GILT_RULE = "#C9A85F"
 GILT_SOFT = "#DFC793"
-LAPIS = "#2E4A7D"
+LAPIS = "#3560B0"
 LAPIS_SOFT = "#8CA1C4"
 
 SERIF = "'EB Garamond', Garamond, 'Iowan Old Style', Georgia, serif"
@@ -271,12 +271,9 @@ def build_svg(
     # Totals computed directly from loaded data
     tot_lower_q05 = sum(r["emp_q05"] for r in lower)
     tot_lower_m05 = sum(r["margin_fdp05"] for r in lower)
-    tot_lower_union = sum(r["union"] for r in lower)
     tot_lower_nulls = sum(r["null_faces"] for r in lower)
     tot_lower_audits = sum(r["audit_faces"] for r in lower)
     tot_lower_gpu_h = sum(r["gpu_h"] for r in lower)
-    worst_audit_p = max(r["audit_wil_p"] for r in lower)
-    max_null_q05 = max(r["null_q05_rate"] for r in lower) * 100.0
 
     tot_u_30_54_q05 = sum(r["q05"] for r in upper if r["layer"] <= 54)
     tot_u_30_54_abv = sum(r["above_all"] for r in upper if r["layer"] <= 54)
@@ -287,12 +284,12 @@ def build_svg(
     n_calibrated = sum(1 for r in upper if r["calibrated"])
 
     tot_neurons = 60 * NEURONS_PER_LAYER
-    lower_pct = tot_lower_q05 / (30 * NEURONS_PER_LAYER) * 100.0
-    lower_union_pct = tot_lower_union / (30 * NEURONS_PER_LAYER) * 100.0
+    lower_pct = tot_lower_m05 / (30 * NEURONS_PER_LAYER) * 100.0
+    lower_q05_pct = tot_lower_q05 / (30 * NEURONS_PER_LAYER) * 100.0
     upper_reg_pct = tot_upper_reg / (30 * NEURONS_PER_LAYER) * 100.0
 
     # Key peaks/extremes computed from data
-    l_peak = max(lower, key=lambda r: r["emp_q05"])
+    l_peak = max(lower, key=lambda r: r["margin_fdp05"])
     l_mid_peak = max([r for r in lower if 12 <= r["layer"] <= 22], key=lambda r: r["margin_fdp05"])
     l_10 = lower[10]
     l_29 = lower[29]
@@ -305,7 +302,7 @@ def build_svg(
     MX_L = 92
     MX_R = 92
     PLOT_W = W - MX_L - MX_R  # 1416 px
-    GAP_MID = 18  # extra visual breathing gap at the L29 | L30 regime boundary
+    GAP_MID = 18  # extra visual breathing gap where the method changes (L29 | L30)
     STEP = (PLOT_W - GAP_MID) / 60.0  # 23.3 px per layer
     BAR_W = 16.6
 
@@ -385,7 +382,7 @@ def build_svg(
     )
     add(
         f'  <text x="{MX_L}" y="82" font-family="{SERIF}" font-size="16.5" font-style="italic" '
-        f'fill="{MUTED}">Two complementary regimes across all 1,290,240 feed-forward neurons: '
+        f'fill="{MUTED}">Two separate measurements across all 1,290,240 feed-forward neurons: '
         f'Input-Side Natural-Firing (L0–L29, “when it fires”) and Output-Side Causal Push (L30–L59, “what pushing it writes”).</text>'
     )
     # Double rule under title
@@ -399,14 +396,14 @@ def build_svg(
         {
             "accent": RUBRIC,
             "kicker": "LOWER HALF · L0–L29  (INPUT-SIDE NATURAL-FIRING)",
-            "big": f"{tot_lower_q05:,}  emp_q ≤ 0.05  ({lower_pct:.1f}%)",
-            "line2": f"{tot_lower_m05:,} margin_fdp05  ·  {tot_lower_union:,} union ({lower_union_pct:.1f}%)",
-            "line3": f"{tot_lower_nulls:,} nulls (max {max_null_q05:.2f}% FDR) · {tot_lower_audits:,} causal audits (all p ≤ {worst_audit_p:.1e})",
+            "big": f"{tot_lower_m05:,}  named  ({lower_pct:.1f}%)",
+            "line2": f"margin_fdp05: estimated false share ≤ 5% in every layer",
+            "line3": f"{tot_lower_q05:,} at looser emp_q ≤ 0.05 ({lower_q05_pct:.1f}%) · {tot_lower_nulls:,} nulls · {tot_lower_audits:,} audits",
         },
         {
             "accent": GILT,
             "kicker": "UPPER HALF · L30–L59  (OUTPUT-SIDE CAUSAL PUSH)",
-            "big": f"{tot_upper_reg:,}  validated  ({upper_reg_pct:.1f}%)",
+            "big": f"{tot_upper_reg:,}  named  ({upper_reg_pct:.1f}%)",
             "line2": f"L30–L54: {tot_u_30_54_q05:,} q ≤ 0.05 ({tot_u_30_54_abv:,} > all 2,048 ctl)",
             "line3": f"L55–L59 U2: {tot_u_55_59_pass:,} pass (2A {tot_u_55_59_2a_pass:,}; 2B {tot_u_55_59_2b_pass:,}) · {n_calibrated}/30 cal.",
         },
@@ -414,7 +411,7 @@ def build_svg(
             "accent": INK,
             "kicker": "CROWDSOURCED VERIFICATION & PROVENANCE",
             "big": f"{vol['total_vol']}/60  volunteer layers  ·  11/60 owner",
-            "line2": f"Lower: {vol['lower_exact']}/{vol['lower_vol']} volunteer RTX 5090 layers bit-exact to home",
+            "line2": f"Lower: {vol['lower_exact']}/{vol['lower_vol']} volunteer layers bit-exact to home (one contributor)",
             "line3": f"Lower compute: {tot_lower_gpu_h:.2f} GPU-h · 5.3–9.4 MB zero-raw-text bundles",
         },
     ]
@@ -520,7 +517,7 @@ def build_svg(
     add(
         f'  <text transform="translate(30, {(MAIN_TOP + MAIN_BOT) / 2.0:.1f}) rotate(-90)" '
         f'text-anchor="middle" font-family="{SERIF}" font-size="14" font-weight="600" fill="{INK}">'
-        f'Validated Neurons  (% of 21,504 / layer)</text>'
+        f'Named Neurons  (% of 21,504 / layer)</text>'
     )
     add(
         f'  <text transform="translate({W - 28}, {(MAIN_TOP + MAIN_BOT) / 2.0:.1f}) rotate(90)" '
@@ -528,12 +525,11 @@ def build_svg(
         f'Neuron Count per Layer</text>'
     )
 
-    # --- PLOT LOWER HALF (L0-L29): Rubric bars for emp_q<=0.05 + Lapis line/dots for margin_fdp05 ---
-    m05_pts: List[str] = []
+    # --- PLOT LOWER HALF (L0-L29): Rubric bars for margin_fdp05 + Lapis dots for the looser emp_q<=0.05 ---
     for r in lower:
         cx = x_center(r["layer"])
         bx = cx - BAR_W / 2.0
-        top_y = y_main(r["emp_q05_pct"])
+        top_y = y_main(r["margin_fdp05_pct"])
         bh = MAIN_BOT - top_y
         # Slightly lighter fill for min_rel=0.3 outlier layers (still rubric, with crisp rubric border)
         fill_op = "0.66" if r["min_rel"] < 0.5 else "0.84"
@@ -541,25 +537,10 @@ def build_svg(
             f'  <rect x="{bx:.1f}" y="{top_y:.1f}" width="{BAR_W:.1f}" height="{bh:.1f}" '
             f'fill="{RUBRIC}" fill-opacity="{fill_op}" stroke="{RUBRIC_DEEP}" stroke-width="0.7" />'
         )
-        # Subtle union cap tick above bar if union > emp_q05
-        if r["union"] > r["emp_q05"]:
-            uy = y_main(r["union_pct"])
-            add(
-                f'  <line x1="{bx + 2.5:.1f}" y1="{uy:.1f}" x2="{bx + BAR_W - 2.5:.1f}" y2="{uy:.1f}" '
-                f'stroke="{RUBRIC_DEEP}" stroke-width="1.2" opacity="0.65" />'
-            )
-        my = y_main(r["margin_fdp05_pct"])
-        m05_pts.append(f"{cx:.1f},{my:.1f}")
-
-    # Lapis polyline + markers for margin_fdp05
-    add(
-        f'  <polyline points="{" ".join(m05_pts)}" fill="none" stroke="{LAPIS}" '
-        f'stroke-width="2.0" stroke-linejoin="round" />'
-    )
     for r in lower:
         cx = x_center(r["layer"])
-        my = y_main(r["margin_fdp05_pct"])
-        add(f'  <circle cx="{cx:.1f}" cy="{my:.1f}" r="3.1" fill="{VELLUM}" stroke="{LAPIS}" stroke-width="1.6" />')
+        qy = y_main(r["emp_q05_pct"])
+        add(f'  <circle cx="{cx:.1f}" cy="{qy:.1f}" r="3.4" fill="{VELLUM}" stroke="{LAPIS}" stroke-width="1.7" />')
 
     # --- PLOT UPPER HALF (L30-L59) ---
     # L30-L54: Solid Gilt if calibrated, hatched Gilt if uncalibrated; dark-ink inner bar for beats-all-2048 controls
@@ -613,22 +594,22 @@ def build_svg(
                     f'fill="{VELLUM}" stroke="{INK}" stroke-width="1.4" />'
                 )
 
-    # Bold Vertical L29 | L30 Causal Regime Boundary
+    # Bold vertical rule where the census changes method (L29 | L30)
     add(
         f'  <line x1="{x_boundary:.1f}" y1="{MAIN_TOP - 22}" x2="{x_boundary:.1f}" y2="{SUB_BOT}" '
         f'stroke="{INK}" stroke-width="1.8" stroke-dasharray="5,4" />'
     )
     add(
-        f'  <rect x="{x_boundary - 80:.1f}" y="{MAIN_TOP + 10}" width="160" height="34" '
+        f'  <rect x="{x_boundary - 96:.1f}" y="{MAIN_TOP + 10}" width="192" height="34" '
         f'fill="{VELLUM_CARD}" stroke="{INK}" stroke-width="1.0" />'
     )
     add(
         f'  <text x="{x_boundary:.1f}" y="{MAIN_TOP + 24}" text-anchor="middle" font-family="{MONO}" '
-        f'font-size="9.6" font-weight="700" fill="{INK}">L29 | L30 BOUNDARY</text>'
+        f'font-size="9.6" font-weight="700" fill="{INK}">L29 | L30: METHOD CHANGES</text>'
     )
     add(
         f'  <text x="{x_boundary:.1f}" y="{MAIN_TOP + 37}" text-anchor="middle" font-family="{SERIF}" '
-        f'font-size="10.8" font-style="italic" fill="{MUTED}">Push fails &lt; L30 (0 named)</text>'
+        f'font-size="10.8" font-style="italic" fill="{MUTED}">Pushes tried at L20, L25, L29: 0 named</text>'
     )
 
     # Crisp Callout Annotations (leader line cleanly ends below or beside text; zero text crossings!)
@@ -665,22 +646,22 @@ def build_svg(
     # L1 peak callout
     add_callout(
         x_center(l_peak["layer"]),
-        y_main(l_peak["emp_q05_pct"]) - 2,
+        y_main(l_peak["margin_fdp05_pct"]) - 2,
         x_center(l_peak["layer"]) + 30,
-        y_main(l_peak["emp_q05_pct"]) + 2,
-        f"L{l_peak['layer']} peak: {l_peak['emp_q05']:,} ({l_peak['emp_q05_pct']:.1f}%)",
-        f"margin_fdp05: {l_peak['margin_fdp05']:,} ({l_peak['margin_fdp05_pct']:.1f}%)",
+        y_main(l_peak["margin_fdp05_pct"]) + 2,
+        f"L{l_peak['layer']} peak: {l_peak['margin_fdp05']:,} ({l_peak['margin_fdp05_pct']:.1f}%)",
+        f"emp_q: {l_peak['emp_q05']:,} ({l_peak['emp_q05_pct']:.1f}%)",
         anchor="start",
         color=RUBRIC_DEEP,
     )
     # L10 outlier dip callout
     add_callout(
         x_center(10),
-        y_main(l_10["emp_q05_pct"]) - 3,
+        y_main(l_10["emp_q05_pct"]) - 7,
         x_center(10),
-        y_main(51.5),
-        f"L10 (r=0.3): {l_10['emp_q05']:,}",
-        f"{l_10['emp_q05_pct']:.1f}% ({l_10['eligible_faces']:,} elig.)",
+        y_main(46.5),
+        f"L10 (r=0.3): {l_10['margin_fdp05']:,}",
+        f"{l_10['margin_fdp05_pct']:.1f}% ({l_10['eligible_faces']:,} elig.)",
         anchor="middle",
         color=MUTED,
     )
@@ -690,19 +671,19 @@ def build_svg(
         y_main(l_mid_peak["margin_fdp05_pct"]) - 3,
         x_center(l_mid_peak["layer"]) + 10,
         y_main(54.5),
-        f"L{l_mid_peak['layer']} (r=0.3): {l_mid_peak['emp_q05']:,} q05",
-        f"{l_mid_peak['margin_fdp05']:,} mFDP05 ({l_mid_peak['margin_fdp05_pct']:.1f}%)",
+        f"L{l_mid_peak['layer']} (r=0.3): {l_mid_peak['margin_fdp05']:,} ({l_mid_peak['margin_fdp05_pct']:.1f}%)",
+        f"emp_q: {l_mid_peak['emp_q05']:,}",
         anchor="start",
-        color=LAPIS,
+        color=RUBRIC_DEEP,
     )
-    # L29 boundary taper callout (cleanly above L22-L28 in open whitespace!)
+    # L29 callout (cleanly above L22-L28 in open whitespace!)
     add_callout(
         x_center(29),
-        y_main(l_29["emp_q05_pct"]) - 4,
+        y_main(l_29["emp_q05_pct"]) - 7,
         x_center(27.5),
         y_main(40.5),
-        f"L29 taper: {l_29['emp_q05']:,} ({l_29['emp_q05_pct']:.1f}%)",
-        f"null FDR {l_29['null_q05_rate'] * 100:.2f}% · audit p={l_29['audit_wil_p']:.1e}",
+        f"L29: {l_29['margin_fdp05']:,} ({l_29['margin_fdp05_pct']:.1f}%)",
+        f"L23–L29 use a 160-token window",
         anchor="end",
         color=RUBRIC_DEEP,
     )
@@ -915,8 +896,8 @@ def build_svg(
     add(f'  <line x1="{MX_L}" y1="892" x2="{W - MX_R}" y2="892" stroke="{HAIR}" stroke-width="0.9" />')
 
     leg_items = [
-        ("rect_rubric", "L0–29 emp_q ≤ 0.05 (bar) & union (cap)"),
-        ("line_lapis", "L0–29 margin_fdp05 (non-param. 5% FDP)"),
+        ("rect_rubric", "L0–29 named (margin_fdp05)"),
+        ("dot_lapis", "L0–29 looser emp_q ≤ 0.05"),
         ("rect_gilt", "L31–52 calibrated Push q ≤ 0.05"),
         ("rect_gilt_hatch", "L30, L53–54 uncal. Push q ≤ 0.05"),
         ("rect_ink", "L30–54 > all 2,048 controls"),
@@ -926,9 +907,8 @@ def build_svg(
     for kind, label in leg_items:
         if kind == "rect_rubric":
             add(f'  <rect x="{lx:.1f}" y="{LEG_Y - 8}" width="13" height="10" fill="{RUBRIC}" fill-opacity="0.84" stroke="{RUBRIC_DEEP}" stroke-width="0.7" />')
-        elif kind == "line_lapis":
-            add(f'  <line x1="{lx:.1f}" y1="{LEG_Y - 3}" x2="{lx + 15:.1f}" y2="{LEG_Y - 3}" stroke="{LAPIS}" stroke-width="2.0" />')
-            add(f'  <circle cx="{lx + 7.5:.1f}" cy="{LEG_Y - 3}" r="2.8" fill="{VELLUM}" stroke="{LAPIS}" stroke-width="1.4" />')
+        elif kind == "dot_lapis":
+            add(f'  <circle cx="{lx + 8:.1f}" cy="{LEG_Y - 3}" r="3.4" fill="{VELLUM}" stroke="{LAPIS}" stroke-width="1.7" />')
         elif kind == "rect_gilt":
             add(f'  <rect x="{lx:.1f}" y="{LEG_Y - 8}" width="13" height="10" fill="{GILT}" fill-opacity="0.82" stroke="{GILT_TEXT}" stroke-width="0.7" />')
         elif kind == "rect_gilt_hatch":

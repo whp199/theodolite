@@ -2,7 +2,7 @@
 
 A standalone, zero-GPU, zero-backend static web application for searching and inspecting all **60 layers (1,290,240 MLP neurons)** of the Gemma-4-31B-it (`google/gemma-4-31B-it-qat-w4a16-ct`) Theodolite Census directly in your browser using **DuckDB-WASM**.
 
-- **L0–L29 (`natural_firing_4c`, kit `nf-2`):** Input-Side Natural-Firing descriptions validated against 2,048 deranged null faces and 128 counterfactual forward-pass audits per layer (185,579 neurons at `emp_q <= 0.05`, 200,928 union).
+- **L0–L29 (`natural_firing_4c`, kit `nf-2`):** Input-Side Natural-Firing descriptions, scored against 2,048 deranged null faces per layer and spot-checked by 128 counterfactual forward-pass audits per layer (175,156 neurons named at `margin_fdp05`; 185,579 at the looser `emp_q <= 0.05`).
 - **L30–L59 (`push`):** Output-Side Push census promoted words, empirical `p`/`q`, `beats_all_controls`, and explicit calibration status across all 30 upper layers.
 - **Default Data Source:** Apache-2.0 Tier-1 Parquet files hosted at [`anon135/theodolite-gemma4-31b-census`](https://huggingface.co/datasets/anon135/theodolite-gemma4-31b-census).
 

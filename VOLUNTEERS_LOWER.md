@@ -12,7 +12,7 @@ Why a separate method for `L0–L29`? In the lower half of the network, single-n
 4. **Counterfactual Causality Audit (`128` random faces, `~5–45 min`):** Generates synthetic minimal-pair `FIRE` vs. `QUIET` continuations (`behind_3ctx` on `L0–L22`, `written_long` on `L23–L29`) and measures real forward-pass activation lift on the target neuron.
 
 On the first two whole-layer pilots:
-- **Layer 14** (`early_mid`, `nf-1`, [`experiments/results/lower_whole_pilot/RESULT.md`](experiments/results/lower_whole_pilot/RESULT.md)): completed in **`14.70` RTX 5090 GPU-hours** (`peak VRAM 23.1 GiB`) and validated **`6,397` neurons (`29.8%` of the whole layer)** at `emp_q <= 0.05` and **`7,149` neurons (`33.2%`)** at `margin_fdp05` (`0.84%` null rate; `Wilcoxon p = 8.17e-17` on the 128-face counterfactual causality audit).
+- **Layer 14** (`early_mid`, `nf-1`, [`experiments/results/lower_whole_pilot/RESULT.md`](experiments/results/lower_whole_pilot/RESULT.md)): completed in **`14.70` RTX 5090 GPU-hours** (`peak VRAM 23.1 GiB`) and named **`7,149` neurons (`33.2%` of the whole layer)** at `margin_fdp05` (`6,397`, `29.8%`, at `emp_q <= 0.05`; `Wilcoxon p = 8.17e-17` on the 128-face counterfactual audit).
 - **Layer 29** (`long_ctx`, `nf-2`, [`experiments/results/lower_whole_pilot/L29_RESULT.md`](experiments/results/lower_whole_pilot/L29_RESULT.md)): validated **`2,221` neurons (`10.3%` of the whole layer)** at `emp_q <= 0.05` and **`2,134` (`9.9%`)** at `margin_fdp05`, with `nf-2`'s forced `Answer:` prefix eliminating deranged-null hesitation (`null_median_mass = 0.9987`, **`null_q05_rate = 0.05%`**; `Wilcoxon p = 5.44e-10` on the 128-face `written_long` audit).
 
 ---

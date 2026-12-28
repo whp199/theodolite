@@ -1,5 +1,7 @@
 # Layers 2, 10, and 20 Read Whole (`natural_firing_4c`, kit `nf-2`): Full Lower-Half Regime Verification (`L0–L29`)
 
+> **Note added 28 December 2026.** The "null false-discovery rate" below is `null_q05_rate`: Benjamini–Hochberg run on the null descriptions alone. It is not the false-discovery rate of the `emp_q <= 0.05` list, whose cut is much looser (`L2`: `3.5%` of nulls pass at the cut, an estimated `1.7–6.4%` false; `L10`: `3.2%` of nulls pass at the cut, an estimated `3.0–7.8%` false; `L20`: `3.8%` of nulls pass at the cut, an estimated `2.8–9.5%` false; `L14`: `3.2%` of nulls pass at the cut, an estimated `1.7–6.6%` false; `L29`: `1.3%` of nulls pass at the cut, an estimated `6.5–10.7%` false). Use `margin_fdp05`, whose estimated false share is at most `5%`. The text below is left as it was written; see [`docs/CENSUS_REPORT.md`](../../../docs/CENSUS_REPORT.md), §3, item 4.
+
 **Executed:** 2 December 2026 on two `4× NVIDIA RTX PRO 6000 Blackwell Server Edition` pods (`Pod A`: `L2 + L10`, `Pod B`: `L20`, runtime class `dd658037ef92`, `compiled` W4A16 unpacker verified `same_bits=true` on all `410` linears, `thinking=False`, zero external APIs)  
 **Engine & Kit:** [`backend/lower_census.py`](../../../backend/lower_census.py), [`scripts/lower_census_run.py`](../../../scripts/lower_census_run.py) (`nf-2`, forced `"Answer:"` judge prefix, commit `9bef3be`)  
 **Track:** **Input-Side Natural-Firing Census (`natural_firing_4c`, "when it fires")** — explicitly separated from `L30–L59`'s Output-Side Push census.

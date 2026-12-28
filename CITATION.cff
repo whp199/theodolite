@@ -4,7 +4,7 @@ type: software
 version: "1.0.0"
 date-released: "2026-12-28"
 title: "Theodolite: a 60-layer neuron atlas, calibrated census, and weight-editing instrument for Gemma-4-31B-it"
-abstract: "An open mechanistic interpretability workbench and complete 60-layer, 1,290,240-neuron census of Gemma-4-31B-it (google/gemma-4-31B-it-qat-w4a16-ct), pairing Input-Side Natural-Firing (L0-L29; 185,579 emp_q<=0.05, 175,156 margin_fdp05, 200,928 union, 61,440 deranged nulls, 3,840 counterfactual forward-pass audits) with Output-Side Causal Push (L30-L59; 138,442 single-pool q<=0.05, 143,661 registered verdict/U2 passing), non-destructive weight-space Levelling, and portable GGUF LoRA/control-vector export."
+abstract: "An open mechanistic interpretability workbench and complete 60-layer, 1,290,240-neuron census of Gemma-4-31B-it (google/gemma-4-31B-it-qat-w4a16-ct), pairing Input-Side Natural-Firing (L0-L29; 175,156 named at margin_fdp05, 185,579 at the looser emp_q<=0.05, 61,440 deranged nulls, 3,840 counterfactual forward-pass audits) with Output-Side Causal Push (L30-L59; 143,661 named under the registered verdict/U2 reads, 138,442 single-pool q<=0.05), non-destructive weight-space Levelling, and portable GGUF LoRA/control-vector export."
 authors:
   - family-names: Juul
     given-names: Eric

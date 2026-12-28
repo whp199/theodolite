@@ -1,5 +1,7 @@
 # Layer 29 Read Whole (`natural_firing_4c`, kit `nf-2`): First Whole-Layer `long_ctx` + `"Answer:"` Prefix Run
 
+> **Note added 28 December 2026.** The "null false-discovery rate" below is `null_q05_rate`: Benjamini–Hochberg run on the null descriptions alone. It is not the false-discovery rate of the `emp_q <= 0.05` list, whose cut is much looser (`L29`: `1.3%` of nulls pass at the cut, an estimated `6.5–10.7%` false). Use `margin_fdp05`, whose estimated false share is at most `5%`. The text below is left as it was written; see [`docs/CENSUS_REPORT.md`](../../../docs/CENSUS_REPORT.md), §3, item 4.
+
 **Executed:** 1–2 December 2026 (`plan` created `2026-12-01T15:40Z`; `scan` on home RTX 5090; pure single-card-class `shards 000..035`, `nulls`, and `audit` executed on `6× NVIDIA RTX PRO 6000 Blackwell Server Edition` in **`3.15 h` wall time**, runtime class `dd658037ef92`; local `read` completed `2026-12-02T00:46:46Z`)  
 **Engine & Design:** [`backend/lower_census.py`](../../../backend/lower_census.py), [`scripts/lower_census_run.py`](../../../scripts/lower_census_run.py), [`experiments/results/lower_census_architecture/DESIGN.md`](../lower_census_architecture/DESIGN.md) (`nf-2`, committed at `e7bdf3c`)  
 **Model:** 100% local `google/gemma-4-31B-it-qat-w4a16-ct` (`52f3f65bc7a02d555763bc923bd1d9094898219d`, compiled W4A16 unpacker verified bit-identical on all `410` linears, `thinking=False`, zero external APIs)  
