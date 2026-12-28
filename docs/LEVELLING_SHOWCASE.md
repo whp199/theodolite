@@ -13,7 +13,7 @@
 | Dimension | Outcome | Exact Figures |
 |---|---|---|
 | **Model & Hardware** | 31B W4A16 on RTX 5090 | `google/gemma-4-31B-it-qat-w4a16-ct` (`weights e0a93173c31ed2ec`), compiled unpacker (`0` fallbacks), `peak 18.622 GiB`, trial time `184.1 s` |
-| **Census Recipe (`all_rebuilt`)** | 3 pure-silence neurons (`0.00023%` of MLP) | `L44 N13951` (Kit 3, calibrated), `L53 N4299` (Kit 7), `L58 N18840` (Kit 8 U2 Track 2B); all `q <= 0.032`, `collapse_mass = 0.000`, `implant_flagged = false` |
+| **Census Recipe (`all_rebuilt`)** | 3 pure-silence neurons (`0.00023%` of MLP) | `L44 N13951` (Kit 1, calibrated), `L53 N4299` (Kit 7), `L58 N18840` (Kit 8 U2 Track 2B); all `q <= 0.032`, `collapse_mass = 0.000`, `implant_flagged = false` |
 | **`trial-5` Matched Controls** | **PASS (all families, both classes)** | Fresh `other_sites_matched`: **`99/99`** valid (`>= 0.5x` at `last`, median `0.82x`), raw `p_fw = 0.0400`, normalized `p_fw = 0.0200`; `same_site`: **`99/99`**, raw & norm `p_fw = 0.0200`; Reworded: **`39/39`** valid (median `0.68–0.69x`), raw & norm `p_fw = 0.0250` |
 | **Folded vs. Per-Row Agreement** | **PASS (bit-exact)** | `0.0000` mean & item gap, **`16/16` same bits** (small & large, fresh & reworded), `base_checksum_unchanged = True` (`410` linears / `1,652` tensors) |
 | **Retention Batteries** | **2/3 PASS, 1/3 honest FAIL** | `neutral_text` KL = `0.000106` (bar `0.05`, **PASS**); `labelled_panel` own drop = `0.0367` / KL = `0.000121` (**PASS**); `near_misses` abs = `0.1789` (under `0.25` abs bar, **4.1× cleaner** than pre-census `E6_L50_SHE10`’s `0.7419`), **but** `ratio = 0.4390 > 0.35` (**FAIL**) |
@@ -31,7 +31,7 @@ This selected a minimal **3-neuron pure-silence (`factor = 0.0`)** edit spanning
 
 | Layer (0-idx) | Page (1-idx) | Neuron | Projection & Op | Census Kit & Calibration | Census Stats (`q`, `p`, `z`, `mass_shown`, `cm`) | Top Promoted Words |
 |---:|---:|---:|---|---|---|---|
-| **44** | 45 | `13951` | `down_proj` silence (`×0`) | `break_rel` (Kit 3, **calibrated**) | `q=0.01085`, `p=0.00342`, `z=7.067`, `mass=18.16`, `cm=0.000` | `she`, `her`, `should`, `feels`, `its` |
+| **44** | 45 | `13951` | `down_proj` silence (`×0`) | `break_rel` (Kit 1, **calibrated**) | `q=0.01085`, `p=0.00342`, `z=7.067`, `mass=18.16`, `cm=0.000` | `she`, `her`, `should`, `feels`, `its` |
 | **53** | 54 | `4299` | `down_proj` silence (`×0`) | `match_things` (Kit 7, *uncalibrated*) | `q=0.03217`, `p=0.00488`, `z=12.721`, `mass=28.59`, `cm=0.000` | `her`, `she`, `displays`, `sheathes`, `chemistry` |
 | **58** | 59 | `18840` | `down_proj` silence (`×0`) | `match_things` (Kit 8 U2, *uncalibrated*; **passed Track 2B**, failed Track 2A) | `q=0.00223`, `p=0.00049`, `z=33.941`, `mass=47.55`, `cm=0.000` | `she`, `она`, `sharpness`, `because`, `looks` |
 
@@ -136,10 +136,10 @@ Per `backend/level_export.py`’s safety boundary (`refuse_unsafe_export_path`),
 
 ### 6.1 Bit-Exact Adapter Compilation (`export_verification.json`)
 
-| Adapter Export | Target Base | Size (Bytes) | Tensors & Ranks (`ggml` A / B) | `verify_exported_lora` (`max_abs_err` / `max_rel_err`) | Key Provenance Guarantees |
+| Adapter Export | Target Base | Size (Bytes) | Tensors & Ranks (NumPy A / B; `ggml` A / B) | `verify_exported_lora` (`max_abs_err` / `max_rel_err`) | Key Provenance Guarantees |
 |---|---|---:|---|---|---|
-| **Checkpoint (off-model rebuilt)** | Cached W4A16 `52f3f65bc7a0...` (`e0a93173c31ed2ec`) | `330,080` | `blk.{44,53,58}.ffn_down.weight`, rank `1` each (`[1, 21504]` / `[5376, 1]`) | **`ok=True`**, **`0.0`** / **`0.0`** | Bit-identical (`np.array_equal`) to in-memory model export; `gate = rebuilt off the model ... read at line 6 of showcase_book.jsonl`; `trial_rule_preset = trial-5`; `trial_verdict = failed`; `trial_kind = a dry run`; `trial_judged_again = yes` |
-| **GGUF-recompiled (`UD-Q4_K_XL`)** | `gemma-4-31B-it-UD-Q4_K_XL.gguf` (`sha256:eafb0236c74e4679`) | `329,632` | `blk.{44,53,58}.ffn_down.weight`, rank `1` each (`[1, 21504]` / `[5376, 1]`) | **`ok=True`**, **`0.0`** / **`0.0`** | `recompiled_from_recipe = True` against the GGUF’s **own** dequantized columns; `trial_applies_to_compiled_base = no` (honestly noting Q4_K_XL is another quantisation) |
+| **Checkpoint (off-model rebuilt)** | Cached W4A16 `52f3f65bc7a0...` (`e0a93173c31ed2ec`) | `330,080` | `blk.{44,53,58}.ffn_down.weight`, rank `1` each (`[1, 21504]` / `[5376, 1]`; `ggml` `[21504, 1]` / `[1, 5376]`) | **`ok=True`**, **`0.0`** / **`0.0`** | Bit-identical (`np.array_equal`) to in-memory model export; `gate = rebuilt off the model ... read at line 6 of showcase_book.jsonl`; `trial_rule_preset = trial-5`; `trial_verdict = failed`; `trial_kind = a dry run`; `trial_judged_again = yes` |
+| **GGUF-recompiled (`UD-Q4_K_XL`)** | `gemma-4-31B-it-UD-Q4_K_XL.gguf` (`sha256:eafb0236c74e4679`) | `329,632` | `blk.{44,53,58}.ffn_down.weight`, rank `1` each (`[1, 21504]` / `[5376, 1]`; `ggml` `[21504, 1]` / `[1, 5376]`) | **`ok=True`**, **`0.0`** / **`0.0`** | `recompiled_from_recipe = True` against the GGUF’s **own** dequantized columns; `trial_applies_to_compiled_base = no` (honestly noting Q4_K_XL is another quantisation) |
 
 All required GGUF metadata keys (`general.type=adapter`, `general.architecture=gemma4`, `adapter.type=lora`, `general.license=apache-2.0`, `general.base_model.*`, `theodolite.derived_from`, and all `theodolite.levelling.*` keys including `theodolite.levelling.trial_rule_preset=trial-5` and `theodolite.levelling.implant_flagged="false for the part in reach of the check (2 term(s) were not)"`) passed verification ([`export_verification.json`](../experiments/results/levelling_census_showcase/export_verification.json), [`adapter_checkpoint.manifest.json`](../experiments/results/levelling_census_showcase/adapter_checkpoint.manifest.json), [`adapter_gguf.manifest.json`](../experiments/results/levelling_census_showcase/adapter_gguf.manifest.json)).
 

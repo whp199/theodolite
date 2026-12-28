@@ -1,6 +1,6 @@
 {
   "name": "census_she3_trial5_31b",
-  "description": "3-neuron pure-silence feminine-pronoun circuit discovered directly from the completed 60-layer Gemma-4-31B-it census (L44 Kit 3, L53 Kit 7, L58 Kit 8 U2). All three neurons have FDR q <= 0.032, collapse_mass = 0.000, and top-2 promoted words in {'she', 'her'}. Pure rebuilt recipe (all_rebuilt=True, zero carried vectors).",
+  "description": "3-neuron pure-silence feminine-pronoun circuit discovered directly from the completed 60-layer Gemma-4-31B-it census (L44 Kit 1, L53 Kit 7, L58 Kit 8 U2). All three neurons have FDR q <= 0.032, collapse_mass = 0.000, and top-2 promoted words in {'she', 'her'}. Pure rebuilt recipe (all_rebuilt=True, zero carried vectors).",
   "model_id": "google/gemma-4-31B-it-qat-w4a16-ct",
   "brief": "pronoun_pull",
   "rule_preset": "trial-5",
