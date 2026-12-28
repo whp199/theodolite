@@ -1,0 +1,619 @@
+\ifdefined\pdfoutput\ifx\XeTeXrevision\undefined\pdfoutput=1\fi\fi
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage{etoolbox}
+\usepackage{hyperref}
+
+\emergencystretch=1.5em
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+\AtBeginEnvironment{table}{\renewcommand{\code}[1]{\texttt{#1}}}
+
+% Theodolite print-friendly ink/lapis/rubric/gilt accents on crisp white paper
+\definecolor{theoInk}{HTML}{2B2117}
+\definecolor{theoLapis}{HTML}{2E4A7D}
+\definecolor{theoRubric}{HTML}{8F2B1E}
+\definecolor{theoGilt}{HTML}{7A5C28}
+\definecolor{theoMuted}{HTML}{5A5045}
+\definecolor{theoRule}{HTML}{D4C9B4}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=theoLapis,
+  citecolor=theoLapis,
+  urlcolor=theoLapis,
+  pdftitle={Theodolite: A Complete 60-Layer Input- and Output-Side Neuron Census of Gemma-4-31B-it},
+  pdfauthor={Eric Juul}
+}
+
+\graphicspath{{figures/}}
+
+\titleformat{\section}{\large\bfseries\color{theoInk}\raggedright}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{theoInk}\raggedright}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\itshape\color{theoInk}\raggedright}{\thesubsubsection}{0.5em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{theoMuted}Theodolite: A Complete 60-Layer Neuron Census of Gemma-4-31B-it}
+\fancyhead[R]{\small\color{theoMuted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{theoRule}\leaders\hrule height \headrulewidth\hfill}}
+
+\setlist[itemize]{leftmargin=1.4em, itemsep=2pt, topsep=4pt}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=2pt, topsep=4pt}
+
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\layer}[1]{\texttt{L#1}}
+\newcommand{\qemp}{q_{\mathrm{emp}}}
+\newcommand{\pzeroemp}{p_{0,\mathrm{emp}}}
+\newcommand{\mfdp}{\texttt{margin\_fdp05}}
+\newcommand{\nftrack}{\texttt{natural\_firing\_4c}}
+
+\title{%
+  \vspace{-1.4em}
+  \textbf{\Large Theodolite: A Complete 60-Layer Input- and Output-Side\\Neuron Census of Gemma-4-31B-it}%
+}
+\author{%
+  \textbf{Eric Juul}\\
+  \small Independent Researcher\\
+  \small\texttt{https://github.com/whp199/theodolite}
+}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}r@{\;\;}l@{}}
+  \textbf{Code (\code{v1.0.0}):} & \url{https://github.com/whp199/theodolite} \\
+  \textbf{Web Explorer:} & \url{https://whp199.github.io/theodolite/explorer/} \\
+  \textbf{Tier-1 Catalog (193\,MB):} & \url{https://huggingface.co/datasets/anon135/theodolite-gemma4-31b-census} \\
+  \textbf{Tier-2 Raw (28.72\,GiB):} & \url{https://huggingface.co/datasets/anon135/theodolite-gemma4-31b-census-raw} \\
+  \textbf{Pinned Checkpoint:} & \code{google/gemma-4-31B-it-qat-w4a16-ct} (\code{52f3f65bc7a02d55...})
+\end{tabular}
+\end{center}
+
+\vspace{0.4em}
+
+\begin{abstract}
+Mechanistic interpretability of 30B+ parameter language models faces a structural asymmetry: output-side activation steering maps late feed-forward neurons directly to vocabulary shifts, yet washes out completely in the lower half of the network where single-neuron write norms are small relative to the residual stream. Conversely, automated input-side explanations often lack empirical null calibration or forward-pass causal verification. We present \textbf{Theodolite}, an open workbench and complete, empirically calibrated census of all \textbf{1,290,240 GeGLU MLP neurons} across all 60 layers of \code{google/gemma-4-31B-it-qat-w4a16-ct}, organized around a sharp empirical causal phase boundary at \layer{29}/\layer{30} where five distinct push-side readouts yield zero validated neurons below \layer{30}. Rather than conflating distinct constructs, Theodolite pairs two explicitly separated tracks:
+(1) \textbf{Lower Half (\layer{0}--\layer{29}, 645,120 neurons) --- Input-Side Natural-Firing (\nftrack)}, running 100\% locally with zero external APIs and zero persisted raw corpus text, validating \textbf{185,579 neurons (28.77\%)} at empirical Benjamini--Hochberg $\qemp \le 0.05$ against \textbf{61,440} deranged same-layer null controls (median measured null false-discovery rate \textbf{0.84\%}, max 2.93\%) and \textbf{175,156 (27.15\%)} under non-parametric \mfdp{} (\textbf{200,928 / 31.15\%} union; 50.19\% positive / 49.81\% negative GeGLU poles), with all 30/30 layers passing \textbf{3,840} counterfactual forward-pass causality audits (Wilcoxon $p \le 7.3 \times 10^{-8}$; passing $\qemp \le 0.05$ lifts counterfactual firing from 15.14\% to 38.76\% vs.\ 5.05\% quiet); and
+(2) \textbf{Upper Half (\layer{30}--\layer{59}, 645,120 neurons) --- Output-Side Causal Push}, spanning \textbf{21,479,658} rollout answers ranked against 2,048 norm-shaped random controls per layer (plus 2,048 same-card-class column controls on Kit~8 \layer{55}--\layer{59}), validating \textbf{143,661 registered neurons (22.27\%)} (\textbf{113,117} at $q \le 0.05$ on \layer{30}--\layer{54} plus \textbf{30,544} passing dual-control \code{U2} union on \layer{55}--\layer{59}; \textbf{138,442} single-pool \code{.units.jsonl} $q \le 0.05$; \textbf{48,408}/\textbf{48,410} beating all 2,048 isotropic controls).
+Community volunteers contributed \textbf{49 of 60 layers} on consumer and workstation GPUs under cryptographic canary verification, with \textbf{25/25} lower RTX~5090 volunteer layers matching our home GPU \textbf{bit-for-bit} in 5.3--9.4\,MB zero-raw-text bundles. We demonstrate closed-loop utility via a public 31B \code{trial-5} weight-space Levelling showcase: silencing three census-discovered feminine-pronoun neurons (\layer{44}~N13951, \layer{53}~N4299, \layer{58}~N18840) cuts male near-miss harm by \textbf{4.1$\times$} over a pre-census 10-neuron baseline (0.1789 vs.\ 0.7419) and clears all matched-control gates (99/99 and 39/39 valid controls vs.\ 12/99 and 4/39 under legacy \code{trial-3}), while honestly failing the 0.35 near-miss ratio bar at 0.4390, and exports bit-exact (\code{max\_abs\_err = 0.0}) GGUF LoRA adapters verified live in \code{llama.cpp}. All code, Apache-2.0 Parquet catalogs, 344,749 Neuronpedia-compatible explanations, and a zero-GPU DuckDB-WASM explorer are publicly released as a transparent neuron-basis baseline complementary to sparse autoencoders and transcoders.
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Understanding how internal units of frontier-scale language models represent concepts and steer outputs remains a central challenge in mechanistic interpretability~\citep{olah2020zoom,elhage2021framework}. At the 30B+ parameter scale, recent work has pursued two largely separate paradigms: training external sparse dictionaries---sparse autoencoders (SAEs) and transcoders~\citep{bricken2023monosemanticity,lieberum2024gemmascope,deepmind2025gemmascope2,dunefsky2024transcoders}---over residual streams or MLP sublayers, or auditing native MLP neurons directly~\citep{bills2023language,cammarata2026clean,tigges2026neurons,lyramakesmusic2026explorer}. While dictionary learning addresses superposition, native GeGLU neurons~\citep{shazeer2020glu} retain three unique practical advantages: zero dictionary training overhead, an exact one-to-one correspondence with model parameters for rank-one or low-rank weight editing~\citep{meng2022rome,meng2023memit,lazaridis2026noloop} and portable LoRA export~\citep{hu2022lora}, and a concrete empirical baseline against which learned dictionaries can be measured.
+
+Yet mapping every MLP neuron across the full depth of a 60-layer, 31B-parameter instruction-tuned transformer exposes a sharp methodological gap. Steering-first sweeps~\citep{lyramakesmusic2026explorer,turner2023actadd,rimsky2024caa,zou2023repe} push individual neuron write directions during generation and measure promoted vocabulary directly, answering a causal output question without relying on activation-based text summarization. However, as we establish systematically in Section~\ref{sec:boundary}, \emph{every} single-neuron output-push readout fails completely below the midpoint of Gemma-4-31B-it (\layer{0}--\layer{29}). Conversely, automated interpretability from activating examples~\citep{bills2023language,paulo2024automatically,tigges2026neurons} operates naturally on early and middle layers, yet can suffer from surface-token leakage, judge refusal hesitation on mismatched null descriptions, and unverified correlational labels unless paired with empirical null calibration and forward-pass counterfactual tests.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig1_depth_profile.pdf}
+  \caption{\textbf{Complete 60-layer neuron census depth profile across all 1,290,240 GeGLU MLP neurons of \code{google/gemma-4-31B-it-qat-w4a16-ct}.} Left (\layer{0}--\layer{29}): Input-Side Natural-Firing (\nftrack) validated yields under empirical Benjamini--Hochberg $\qemp \le 0.05$ (185,579 neurons, 28.77\%) and non-parametric \mfdp{} (175,156 neurons, 27.15\%; 200,928 / 31.15\% union), peaking at \layer{1} (59.2\%) and tapering across \code{long\_ctx} (\layer{23}--\layer{29}) to 10.3\% at \layer{29}. Right (\layer{30}--\layer{59}): Output-Side Causal Push yields under single-pool $q \le 0.05$ on \layer{30}--\layer{54} (113,117 neurons; peaking at \layer{44}, 42.5\%) and pre-registered dual-control \code{U2} passing union on \layer{55}--\layer{59} (30,544 neurons), alongside neurons strictly beating all 2,048 isotropic controls. The vertical boundary marks the \layer{29}$|$\layer{30} causal phase transition where output-side pushing yields zero validated neurons below \layer{30}.}
+  \label{fig:depth_profile}
+\end{figure}
+
+In this paper we present \textbf{Theodolite}'s complete 60-layer census of all \textbf{1,290,240 MLP neurons} of \code{google/gemma-4-31B-it-qat-w4a16-ct}~\citep{gemma2026gemma4}, executed primarily on consumer and workstation GPUs under a verifiable volunteer protocol. Rather than forcing one readout onto incompatible regimes or blending input firing with output steering into an opaque score, Theodolite strictly separates the two halves of the network and publishes every calibration null, audit trace, and failed gate alongside passing counts. Our primary contributions are:
+
+\begin{enumerate}
+  \item \textbf{Empirical characterization of the \layer{29}/\layer{30} causal phase boundary (Section~\ref{sec:boundary}):} We show via five systematic push-side experiments and three GPU kill-pilots that single-neuron output pushing yields zero named neurons below \layer{30}---not merely because of autoregressive path forking, but because early write ceilings sit at $1/6$ to $1/19$ of residual stream norm and unembedding projections lack recoverable single-neuron word concentration.
+  \item \textbf{Calibrated, zero-API, zero-raw-text lower-half natural-firing census (\layer{0}--\layer{29}, Section~\ref{sec:lower}):} We introduce \nftrack{} (kit~\code{nf-2}), featuring document-disjoint firing/quiet splits, vectorized GPU verification of $<0.25\times$ same-token quiet near-misses, a forced 2-token \code{"Answer:"} judge prefix that eliminates deranged-null refusal hesitation, \textbf{61,440} deranged null controls calibrating empirical Benjamini--Hochberg~\citep{benjamini1995fdr} $\qemp \le 0.05$ (median measured null FDR 0.84\%), and \textbf{3,840} forward-pass counterfactual causality audits (30/30 layers Wilcoxon~\citep{wilcoxon1945individual} $p \le 7.3 \times 10^{-8}$).
+  \item \textbf{Norm-shaped upper-half push census and dual-control \code{U2} reads (\layer{30}--\layer{59}, Section~\ref{sec:upper}):} Across \textbf{21,479,658} rollout answers, we map \layer{30}--\layer{59} against norm-shaped isotropic controls avoiding Gemma-4's high-gain quiet carry dimensions, document the \layer{34}--\layer{38} multilingual random-control suppression phenomenon, and validate \layer{55}--\layer{59} via pre-registered dual-control \code{U2} reads (\code{isotropic} + same-card-class \code{columns}, 0/2,048 bidirectional cross-pool false discoveries on all five layers), reporting failed tracks (\layer{30} carry miss, \layer{57}/\layer{58} Track~2A, \layer{59} Track~2B) plainly.
+  \item \textbf{Bit-exact consumer-GPU crowdsourcing and closed-loop 31B weight editing (Sections~\ref{sec:distributed}--\ref{sec:levelling}):} We demonstrate cryptographic canary verification across 49/60 volunteer layers---achieving \textbf{25/25 bit-exact parity} on RTX~5090 lower layers in 5.3--9.4\,MB zero-raw-text bundles and 3.69$\times$ seekable Zstandard compression (98.94\,GiB $\to$ 26.83\,GiB) on upper rollouts---trace cross-layer concept trajectories (Section~\ref{sec:cases}), and demonstrate closed-loop utility through a public 31B \code{trial-5} weight-space Levelling showcase and bit-exact \code{llama.cpp} GGUF LoRA export.
+  \item \textbf{Open Apache-2.0 ecosystem and transparent caveats (Sections~\ref{sec:limitations}--\ref{sec:artifacts}, Appendices~\ref{app:tables}--\ref{app:schema}):} We document every failed track, quantization boundary, and complementarity point with SAEs/transcoders, and release the full Tier-1 Parquet catalog (192.7\,MB, including 344,749 Neuronpedia-compatible explanations), the 28.72\,GiB Tier-2 raw archive, a browser-only DuckDB-WASM 60-layer explorer, and reproducible verification scripts.
+\end{enumerate}
+
+% ============================================================================
+\section{Model, Indexing Contract, and the \layer{29}/\layer{30} Phase Boundary}
+\label{sec:boundary}
+
+\subsection{Pinned Checkpoint and Architecture}
+All 60 census layers and weight-space evaluations target a single pinned checkpoint: \nolinkurl{google/gemma-4-31B-it-qat-w4a16-ct} (Hugging Face snapshot \nolinkurl{52f3f65bc7a02d555763bc923bd1d9094898219d}, compressed-tensors W4A16 quantization-aware trained weights~\citep{gemma2026gemma4}). The model comprises $L = 60$ transformer blocks with residual dimension $d_{\mathrm{model}} = 5{,}376$, vocabulary size $|V| = 262{,}144$ (Gemma-4 SentencePiece/BPE tokenizer), 1,024-token sliding-window local attention interleaved with global attention every sixth layer, and GeGLU feed-forward blocks~\citep{shazeer2020glu} of width $d_{\mathrm{ff}} = 21{,}504$ neurons per layer, yielding $60 \times 21{,}504 = \mathbf{1{,}290{,}240}$ total MLP neurons.
+
+Two Gemma-4 architectural features strongly govern activation interventions and controls:
+\begin{enumerate}
+  \item \textbf{Post-FFN RMSNorm and \code{layer\_scalar}:} Each MLP output passes through \code{post\_feedforward\_layernorm}~\citep{zhang2019rmsnorm} (elementwise scale $\mathbf{w}_{\mathrm{post}}^{(l)} \in \mathbb{R}^{d_{\mathrm{model}}}$) and a scalar multiplier $\alpha_l$ (\code{layer\_scalar}) before adding into the residual stream $\mathbf{h}_l$. Consequently, the effective unit write direction of neuron $n \in \{0,\dots,21503\}$ at layer $l$ as received by the residual stream is
+  \begin{equation}
+    \mathbf{u}_{l,n} = \frac{\mathbf{w}_{\mathrm{post}}^{(l)} \odot \mathbf{W}_{\mathrm{down}}^{(l)}[:, n]}{\left\|\mathbf{w}_{\mathrm{post}}^{(l)} \odot \mathbf{W}_{\mathrm{down}}^{(l)}[:, n]\right\|_2},
+    \label{eq:write_dir}
+  \end{equation}
+  respecting the causal vector-versus-covector geometry of linear residual interventions~\citep{park2024linear}.
+  \item \textbf{Quiet carry dimensions:} Across layers \layer{35}--\layer{58}, roughly 180 residual coordinates have near-zero weights in $\mathbf{w}_{\mathrm{post}}^{(l)}$ while subsequent RMSNorm layers amplify them by up to $\sim 1{,}700\times$ relative to typical coordinates---a structure distinct from massive activations~\citep{sun2024massive} and attention sinks~\citep{xiao2024sinks}. Naive isotropic random perturbations place $\sim 3\%$ of their energy on these quiet dimensions and arrive $\sim 100\times$ louder at the next layer than any genuine neuron write, invalidating unshaped random controls unless shaped by $\mathbf{w}_{\mathrm{post}}^{(l)}$ (Section~\ref{sec:upper}).
+\end{enumerate}
+
+All inference runs use Theodolite's compiled W4A16 unpacker verified bit-identical (\code{same\_bits = true}) across all 410 linear modules against reference dequantization, with \code{thinking = False}, greedy decoding, and single-BOS chat templating.
+
+\subsection{Canonical Indexing Contract}
+To eliminate off-by-one ambiguity across code, datasets, and visual tools, Theodolite enforces a strict indexing contract stored explicitly in every published table:
+\begin{itemize}
+  \item \textbf{Layers vs.\ UI pages:} Code, Parquet datasets, experimental logs, and volunteer boards use \textbf{0-indexed \code{layer} $\in \{0,\dots,59\}$}. Theodolite's interactive web interface uses \textbf{1-indexed \code{page} $= \code{layer} + 1 \in \{1,\dots,60\}$}. Both fields appear in all exported records.
+  \item \textbf{Neurons and bipolar GeGLU faces:} \code{neuron} $\in \{0,\dots,21503\}$ indexes column \code{neuron} of \code{mlp.down\_proj} ($\mathbf{W}_{\mathrm{down}}^{(l)}[:, n]$). Because GeGLU's gated product $\mathrm{GELU}(\mathbf{W}_{\mathrm{gate}}\mathbf{x}) \odot (\mathbf{W}_{\mathrm{up}}\mathbf{x})$ can take both positive and negative values~\citep{cammarata2026clean}, each neuron has two poles: \code{face = "pos"} (suffix \code{p}, $a > 0$) and \code{face = "neg"} (suffix \code{m}, $a < 0$). On \layer{0}--\layer{29}, \nftrack{} evaluates the dominant eligible face per neuron (key format \code{L14-n17413m}).
+\end{itemize}
+
+\subsection{Discovery of the \layer{29}/\layer{30} Causal Asymmetry}
+Before designing a lower-half natural-firing protocol, we conducted a systematic layer-gap investigation---building on activation-patching methodology~\citep{heimersheim2024patching}---testing whether \emph{any} output-side push mechanism could recover single-neuron semantics below \layer{30}. Table~\ref{tab:gap_failures} summarizes all five mechanisms evaluated.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \caption{\textbf{Systematic falsification of output-side push mechanisms below \layer{30} and near the unembedding head.} Every push-based output readout tested below \layer{30} yielded zero validated neurons, establishing the empirical necessity of separating Input-Side Natural-Firing (\layer{0}--\layer{29}) from Output-Side Push (\layer{30}--\layer{59}).}
+  \label{tab:gap_failures}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{2.7cm} Y@{}}
+    \toprule
+    \textbf{Push Mechanism} & \textbf{Layers} & \textbf{Outcome} & \textbf{Observed Failure Mode} \\
+    \midrule
+    Autoregressive rollout (\code{T\_dec}) & \layer{29} (1,022), \layer{30} (21,504) & \textbf{0 named} ($T_{\mathrm{AUC}}=0.497, 0.548$) & Pushes flip token~0 in $>50\%$ of answers (greedy path forking); write ceilings only $1/4.7$ of stream norm at \layer{29} and $1/6$--$1/19$ at \layer{2}--\layer{24}. \\
+    Weight-word rollout reading & \layer{29}, \layer{30} & \textbf{0} $q \le 0.05$ (lead 0.499) & Direct unembedding projections of early neurons carry no recoverable single-neuron word concentration. \\
+    Zero-rollout fixed-prefix (\code{forced\_odd}) & \layer{20}, \layer{25}, \layer{29}, \layer{30} & \textbf{0 named} ($T_{\mathrm{AUC}}=0.461$--$0.552$) & Eliminating greedy forking entirely still names 0 neurons below \layer{30}, proving forking is not the root barrier. \\
+    Downstream activation readout (Pilot~3b) & \layer{25}, \layer{29} $\to$ 29,265 \layer{30}--\layer{54} units & \layer{25}: \textbf{0/256 (KILL)}; \layer{29}: 25/256 & \layer{29} survivors drove generic \layer{30}--\layer{32} multilingual/opener hubs (Indonesian, Spanish, French) rather than concept circuits. \\
+    Fixed-prefix \code{forced\_odd} near logits (Pilot~2) & \layer{45}, \layer{54}, \layer{58}, \layer{59} & \textbf{KILLED} as push census & Added only $+1.45\%$ over equal-budget \code{lens.npz} at \layer{54} ($<+3.0\%$ kill bar); at \layer{59}, 31.45\% (161/512) of isotropic controls falsely passed column FDR. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Crucially, the zero-rollout \code{forced\_odd} experiment refutes the naive hypothesis that autoregressive decoding divergence alone obscures early-layer pushes: removing rollout completely still yielded $0/256$ at \layer{20} and \layer{25} and $0/1{,}022$ at \layer{29} and \layer{30}. Even pushing at \layer{29} and reading activations directly on 29,265 named \layer{30}--\layer{54} neurons (Pilot~3b) failed at \layer{25} ($0/256$, $T_{\mathrm{AUC}} = 0.5405$) and surfaced mostly generic multilingual sentence-opener hubs at \layer{29}. Architecturally, Gemma-4-31B-it divides cleanly near its midpoint: lower-half MLP neurons (\layer{0}--\layer{29}) operate predominantly as input-conditional contextual feature detectors whose isolated single-neuron write ceilings are small ($5$--$21\%$ of residual norm) and absorbed into upstream circuits before reaching vocabulary space, whereas upper-half neurons (\layer{30}--\layer{59}) write legible lexical and semantic directions directly into generated text. Notably, Figure~\ref{fig:depth_profile} reveals a smooth empirical handoff across the \layer{23}--\layer{31} transition zone: input-side natural-firing yield tapers monotonically from 22.3\% at \layer{23} to 10.3\% at \layer{29} as representations become broad multi-sentence registers, right as output-side push yield turns on at \layer{31} (8.8\%) and rises to 42.5\% at \layer{44}.
+
+% ============================================================================
+\section{Lower-Half Input-Side Natural-Firing Census (\layer{0}--\layer{29})}
+\label{sec:lower}
+
+To census all 645,120 neurons in \layer{0}--\layer{29} without external frontier APIs, raw corpus redistribution, or uncalibrated judge heuristics, we built \nftrack{} (\code{backend/lower\_census.py}), a five-phase deterministic pipeline executed entirely on the pinned local W4A16 checkpoint (\code{thinking = False}).
+
+\subsection{Document-Disjoint Splitting and Vectorized GPU Quiet Verification}
+We index natural activations of every neuron across a 2,000,054-token corpus drawn from FineWeb-Edu~\citep{penedo2024fineweb} and UltraChat~\citep{ding2023ultrachat}. Each document is deterministically partitioned into a fit half (\code{doc\_h0}) and a strictly document-disjoint held-out test half (\code{doc\_h1}). A neuron's dominant active pole (\code{pos} or \code{neg}) is eligible if it exceeds relative activation threshold $r \in \{0.5, 0.3\}$ (with $r = 0.3$ assigned to four lower-firing outlier layers \layer{6}, \layer{10}, \layer{11}, \layer{18} to maintain coverage) across at least $4$ distinct \code{doc\_h0} documents and $8$ distinct \code{doc\_h1} documents. Across \layer{0}--\layer{29}, \textbf{472,591} faces met eligibility, of which \textbf{458,608} achieved $\ge 8$ verified 4-choice test slots (\code{faces\_ge8}).
+
+A critical failure mode in automated neuron evaluation~\citep{bills2023language,paulo2024automatically} is \emph{surface-token leakage}: if quiet distractors contain different target tokens than firing passages, a blind judge can achieve high accuracy simply by matching token strings without understanding contextual firing conditions. In Phase~1 (\code{scan}), a single vectorized GPU forward pass truncated right after layer $l$ verifies up to $3$ distinct-window quiet distractors per \code{doc\_h1} firing slot with measured $|a| < 0.25 \cdot a_{\max}$, strictly prioritizing \textbf{exact same-token} quiet near-misses. Only integer corpus coordinates are written to disk.
+
+\subsection{Local Contrastive Authoring and Blind 4-Choice Judging}
+Context width adapts to depth across three regimes: \code{early\_mid} with 60 tokens of preceding context (\code{ctx=60}, \layer{0}--\layer{15}), \code{early\_mid} with \code{ctx=112} (\layer{16}--\layer{22}), and \code{long\_ctx} with \code{ctx=160} (\layer{23}--\layer{29}). In sharded batches of 512 neurons (Phase~2), Gemma-4-31B-it authors a concise contrastive natural-firing description (\code{A1\_clean@ctx}) seeing only \code{doc\_h0} firing and quiet examples. The same local model then acts as a blind 4-choice judge over up to 12 unseen \code{doc\_h1} firing events per face, each presented alongside its 3 GPU-verified quiet near-misses in randomized \code{a/b/c/d} order (\textbf{4,776,399} total own test items across \layer{0}--\layer{29}). Rather than sampling text, we score exact single-prefill next-token log-probabilities $\ell_c = \log P(c \mid \text{prompt})$ for $c \in \{\code{a},\code{b},\code{c},\code{d}\}$, recording both 4-choice accuracy and the truth-vs-runner-up logit margin
+\begin{equation}
+  m_i = \ell_{c_i^\star} - \max_{c \ne c_i^\star} \ell_c.
+  \label{eq:margin}
+\end{equation}
+Across all 30 lower layers, strictly same-token 4-choice items (\code{4c\_strict}) sustain a mean \textbf{+25.4\,pp} accuracy lead over deranged nulls (ranging from $+11.5$\,pp at \layer{29} to $+36.7$\,pp at \layer{2}), verifying that judging tracks contextual conditions rather than lexical identity.
+
+\subsection{Forced 2-Token \code{"Answer:"} Prefix Calibration (\code{nf-1} $\to$ \code{nf-2})}
+Our first whole-layer pilot (\layer{14}, kit~\code{nf-1}) revealed a subtle calibration pitfall in LLM-as-a-judge log-probability scoring: when evaluated on \emph{mismatched} deranged null descriptions, the instruct model frequently hesitated to emit a choice letter, dropping median probability mass on $\{\code{a},\code{b},\code{c},\code{d}\}$ (\code{null\_median\_mass}) to 0.2683 vs.\ 0.9999 on own descriptions; a pre-\code{nf-2} \layer{2} trial similarly showed pooled choice mass of 0.818. A controlled prefix ablation on \layer{14} and \layer{2} (\code{answer\_prefix\_probe.json}) exposed a sharp tokenization effect:
+\begin{itemize}
+  \item \textbf{No assistant prefix (\code{nf-1}):} \layer{14} accuracy lead $+31.89$\,pp, \code{null\_median\_mass} $= 0.1091$ (\layer{2}: $0.0577$).
+  \item \textbf{\code{"Answer: "} (trailing space):} Collapsed own choice mass to \textbf{0.0001} because Gemma-4's SentencePiece tokenizer expects leading-space letter tokens after a colon rather than bare letters following an explicit space token.
+  \item \textbf{Exact 2-token \code{"Answer:"} (\code{[7925, 236787]}, no trailing space --- kit~\code{nf-2}):} Raised \layer{14} lead by \textbf{+2.39\,pp} ($+31.89 \to +34.28$\,pp) and \code{null\_median\_mass} from $0.1091 \to 0.6614$, raised \layer{2} $K{=}3$ pooled choice mass from $0.818 \to 0.9556$ (0.9999 whole-layer), and achieved a median \code{null\_median\_mass} of \textbf{0.9866} across all 29 \code{nf-2} layers (reaching \textbf{0.9987} at \layer{29}).
+\end{itemize}
+We retain \layer{14} as its original \code{nf-1} run (explicitly tagged in the manifest) and note candidly that three strongly lexical \code{nf-2} layers (\layer{11}: 0.1564, \layer{13}: 0.4444, \layer{2}: 0.5687) still show partial null hesitation without biasing null accuracy below chance (\code{null\_share} $= 0.264$--$0.269$, \code{null\_q05\_rate} $= 0.05\%$--$0.30\%$).
+
+\subsection{61,440 Deranged Null Controls and Bipolar GeGLU Symmetry}
+Assuming theoretical 25.0\% chance for a 4-choice LLM judge is anticonservative because generic descriptions can exploit subtle formatting or positional preferences. In Phase~3 (\code{nulls}), every layer scores \textbf{2,048} faces paired with a deterministic deranged description from another neuron in the same layer (\textbf{61,440} null faces / \textbf{620,502} null items total), yielding each layer's empirical chance rate $\pzeroemp = \max(0.25, \text{null\_share})$ (mean 0.275, range 0.260--0.304 across \layer{0}--\layer{29}). Applying Benjamini--Hochberg~\citep{benjamini1995fdr} to binomial $p$-values computed against $\pzeroemp$ validates \textbf{185,579 neurons (28.77\% of \layer{0}--\layer{29})} at $\qemp \le 0.05$, while holding the empirical false-discovery rate measured directly on the deranged nulls to a median of \textbf{0.84\%} (mean 0.94\%, range \textbf{0.05\%} at \layer{2}/\layer{29} to \textbf{2.93\%} at \layer{8}---strictly below 5\% on all 30/30 layers).
+
+As a fully non-parametric complement free of binomial assumptions, we also compute \mfdp{} directly from each face's mean logit margin (Equation~\ref{eq:margin}) against the 2,048 same-layer null margins, validating \textbf{175,156 neurons (27.15\%)} (\textbf{159,807} pass both criteria; \textbf{200,928 / 31.15\%} lie in their union). Consistent with Cammarata's observation of bipolar GeGLU structure~\citep{cammarata2026clean}, validated neurons split nearly symmetrically across poles: of the 200,928 union faces, \textbf{100,844 (50.19\%)} are positive (\code{pos}) and \textbf{100,084 (49.81\%)} are negative (\code{neg}). Total lower-half compute summed to \textbf{561.43\,GPU-hours}.
+
+\subsection{3,840 Counterfactual Forward-Pass Causality Audits}
+Blind 4-choice accuracy on held-out text cannot by itself distinguish causal sensitivity to the described feature from subtle corpus confounders. Following~\citet{tigges2026neurons}, Phase~4 (\code{audit}) evaluates \textbf{128} randomly pre-planned faces per layer (\textbf{3,840} total) via real forward passes through the target neuron on freshly generated synthetic minimal pairs: 3 \code{FIRE} texts matching the authored description, 3 matched \code{QUIET} near-miss texts omitting the key condition, and 3 \code{other}-face control texts. Layers \layer{0}--\layer{22} use \code{behind\_3ctx} (short contrastive continuations; 2,944 faces: mean \code{fire} rate 30.58\% vs.\ \code{quiet} 5.93\% vs.\ \code{other} 1.90\%, paired \code{fire $>$ quiet} win rate 69.70\%, \code{own\_holds} $\ge r$ on 95.52\%, \code{lift\_fdp05} $= 47.45\%$), while \layer{23}--\layer{29} use \code{written\_long} (longer free-written passages; 896 faces: \code{fire} 6.51\% vs.\ \code{quiet} 0.49\% --- a 13$\times$ ratio --- \code{other} 1.34\%, paired \code{fire $>$ quiet} 72.40\%, \code{own\_holds} 89.28\%).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig2_causality_calibration.pdf}
+  \caption{\textbf{Lower-half (\layer{0}--\layer{29}) counterfactual causality validation and empirical auto-interp calibration.} \textbf{(A)} Forward-pass counterfactual activation rate across all 30 layers (3,840 audited faces, 3,736 with $\ge 8$ test items), comparing faces that passed whole-layer $\qemp \le 0.05$ against faces that failed: passing $\qemp \le 0.05$ more than doubles real counterfactual firing (38.76\% vs.\ 15.14\%, 7.7$\times$ over quiet). \textbf{(B)} Own vs.\ deranged-null 4-choice accuracy and margin AUC across depth, annotating the \layer{14} \code{nf-1} pre-prefix pilot alongside the 29 \code{nf-2} forced-\code{"Answer:"} layers.}
+  \label{fig:causality_cal}
+\end{figure}
+
+Every single one of the 30 lower layers passes paired one-sided Wilcoxon signed-rank causality testing (\code{fire $>$ quiet}), from $p = 6.8 \times 10^{-21}$ at \layer{12} to $p = 7.3 \times 10^{-8}$ at \layer{28}. Crucially, Table~\ref{tab:audit_split} and Figure~\ref{fig:causality_cal}A establish the predictive validity of the blind $\qemp \le 0.05$ gate across all 3,736 audited faces with \code{faces\_ge8}: clearing blind 4-choice $\qemp \le 0.05$ more than \emph{doubles} synthetic counterfactual firing (38.76\% vs.\ 15.14\%; $7.7\times$ above quiet) and lifts paired \code{fire $>$ quiet} win rate by $+15.6$\,pp (79.71\% vs.\ 64.11\%).
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{6pt}
+  \caption{\textbf{Predictive validity of the blind 4-choice $\qemp \le 0.05$ gate on real forward-pass counterfactual audits} across all 30 lower layers (\layer{0}--\layer{29}; 3,736 of 3,840 audited faces with $\ge 8$ test items). Passing $\qemp \le 0.05$ more than doubles counterfactual activation rate while keeping quiet false positives near 5\%.}
+  \label{tab:audit_split}
+  \begin{tabular}{@{}l r r r r r r@{}}
+    \toprule
+    \textbf{4-Choice Gate Status} & \textbf{Audited} & \textbf{CF \code{fire} ($\ge r$)} & \textbf{CF \code{quiet}} & \textbf{Mean \code{fire}} & \textbf{Mean \code{quiet}} & \textbf{Pair \code{fire $>$ quiet}} \\
+    \midrule
+    \textbf{Passed $\qemp \le 0.05$} & \textbf{1,537} & \textbf{38.76\%} & \textbf{5.05\%} & \textbf{0.4082} & \textbf{0.1119} & \textbf{79.71\%} \\
+    Failed $\qemp \le 0.05$ & 2,199 & 15.14\% & 4.11\% & 0.2302 & 0.1138 & 64.11\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Upper-Half Output-Side Causal Push Census (\layer{30}--\layer{59})}
+\label{sec:upper}
+
+\subsection{Norm-Shaped Residual Pushes and Random-Direction Controls}
+In the upper half (\layer{30}--\layer{59}), Theodolite adapts the steering-first sweep paradigm of~\citet{lyramakesmusic2026explorer} to Gemma-4's normalization geometry and adds pre-registered multi-gate statistical calibration. For each of a layer's 21,504 neurons, we add a residual intervention $\delta = s \cdot \mathbf{u}_{l,n}$ (Equation~\ref{eq:write_dir}) after \code{post\_feedforward\_layernorm} and \code{layer\_scalar} at every non-BOS token position across fixed chat prompts (greedy decoding, \code{max\_new = 48} tokens), pushing both positively and negatively at two magnitudes. Across all 30 upper layers, this produced \textbf{21,479,658} rollout answers.
+
+To prevent unshaped random vectors from hitting Gemma-4's $\sim 180$ quiet carry dimensions (Section~\ref{sec:boundary}), each layer's \textbf{2,048} isotropic null controls are shaped identically through the post-FFN norm, $\mathbf{c}_{l,k} = \mathrm{unit}(\mathbf{w}_{\mathrm{post}}^{(l)} \odot \mathbf{r}_k)$ with $\mathbf{r}_k \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$, matching neuron read-gain within $\sim 1.25\times$ at every layer. On Kit~8 (\layer{55}--\layer{59}), we additionally generate \textbf{2,048} \code{columns} controls---random linear combinations of the layer's own write directions matching the empirical subspace of $\mathbf{W}_{\mathrm{down}}^{(l)}$---written on the exact same GPU card class to guard against anisotropic subspace effects near the unembedding head.
+
+For each unit (neuron or control), words promoted over each prompt's unpushed baseline are scored against the control distribution to compute word-cluster mass (\code{mass}), standardized tail score ($z$), empirical $p$-value, and Benjamini--Hochberg $q$-value, alongside collapse-word filtering (\code{collapse\_mass}) and six text-survival covariates (\code{lnw}, \code{d4}, \code{cut}, \code{lp}, \code{dep}, \code{lost}).
+
+\subsection{Progressive Kits 1--8, Calibrated Band, and the \layer{34}--\layer{38} Language-Switch Anomaly}
+Because single-neuron write ceilings vary steeply with depth, no single dose unit suffices across all 30 upper layers. Starting from the core \code{break\_rel} design calibrated on \layer{40}--\layer{50} ($\pm 1\times$ and $\pm 2\times$ median residual stream norm $p_{50}^{(l)}$ across 6 prompts = 24 answers/neuron, 565,254 answers/layer), every outer layer underwent a pre-registered 1,022-neuron trial before opening to volunteers, producing eight progressive kits across five push designs:
+\begin{itemize}
+  \item \textbf{\code{break\_rel} (\layer{39}--\layer{51}, 13 calibrated layers, Kits~1 \& 4):} $\pm 1, \pm 2\,p_{50}^{(l)}$ on 6 prompts; \textbf{77,313} neurons at $q \le 0.05$ (27.7\%, peaking at \layer{44} with 9,133 / 42.5\% and 4,794 beating all 2,048 controls).
+  \item \textbf{\code{soft\_ceil} (\layer{38}, \layer{52}, 2 calibrated layers, Kits~4 \& 5):} $\pm 1.6, \pm 2.3\times$ neuron write ceiling on 6 prompts; \textbf{13,936} neurons at $q \le 0.05$ (32.4\%).
+  \item \textbf{\code{match\_ceil} (\layer{32}--\layer{37}, 6 calibrated layers, Kits~4--5 \& home) and \code{match\_wide} (\layer{31}, 1 calibrated layer, Kit~5):} Ceiling-matched doses (2.2--2.8$\times$ ceiling, or single lower dose across 12 prompts at \layer{31}); \textbf{12,747} neurons at $q \le 0.05$ (8.5\%).
+  \item \textbf{\code{match\_things} (\layer{30} Kit~6, \layer{53}--\layer{54} Kit~7, \layer{55}--\layer{59} Kit~8; 8 uncalibrated layers):} 12 object/how-to/advice prompts at two ceiling-matched doses (48 answers/neuron, 1,130,508 answers/layer). \layer{53}--\layer{54} pass single-pool verdicts (\textbf{9,121} at $q \le 0.05$, 21.2\%).
+\end{itemize}
+
+Single-pool whole-layer reads (\layer{30}--\layer{54}) are judged against six locked gates: \code{G1} whole-layer mass AUC $\ge 0.60$, \code{G2} covariate-residualized AUC $\ge 0.58$, \code{G3} split-half replication across disjoint question halves (\code{rep\_AB}, \code{rep\_BA} $\ge 0.57$), \code{G4} held-out half-B lead $\ge 0.56$, \code{G5} null-split/read-gain/completeness sanity, and \code{G5b} code-ranking parity. Two honest misses and one notable dynamical anomaly emerge:
+\begin{enumerate}
+  \item \textbf{\layer{30} gate miss:} Although \layer{30} cleared its 1,022-neuron trial, its whole-layer run missed \code{G3} (\code{rep\_AB} $= 0.5576$, \code{rep\_BA} $= 0.5530 < 0.57$), yielding \textbf{0} neurons at $q \le 0.05$ (only 49 beat all 2,048 controls). Re-reading the trial's own neurons against the whole-layer controls confirmed the trial had drawn a mild control sample rather than a volunteer card defect.
+  \item \textbf{\layer{36} lower-dose caveat:} Layer \layer{36} passed all whole-layer gates (\code{G1}--\code{G5b}) and remains listed in \code{DOSES\_CALIBRATED}, yet missed its lower-dose-only carry bar by 0.006 (0.564 vs.\ 0.57); it is flagged \code{Yes*} in all tables.
+  \item \textbf{\layer{34}--\layer{38} multilingual random-direction spike (Figure~\ref{fig:upper_push}A1):} On \layer{34}--\layer{36}, whole-layer mass AUCs passed cleanly (0.7606, 0.6753, 0.6319), yet single-pool Benjamini--Hochberg yielded \textbf{0} neurons at $q \le 0.05$ (leaving only 110, 35, and 18 neurons above all 2,048 controls). Inspecting the extreme control tail explains why: in this mid-upper band, strong isotropic random directions trigger fluent foreign-language switches (Portuguese, Spanish, French, German, Indonesian) without text collapse, inflating the upper control tail (at \layer{38}, the strongest random direction sits $19.1\sigma$ out writing Portuguese, vs.\ $4.5\sigma$ at \layer{52}) and suppressing step-up FDR yield.
+\end{enumerate}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig3_upper_push_dynamics.pdf}
+  \caption{\textbf{Upper-half (\layer{30}--\layer{59}) output-side push dynamics.} \textbf{(A1)} Strongest random-direction control outlier top-word $z$-score across \layer{30}--\layer{54} (2,048 controls/layer), exposing the \layer{34}--\layer{38} fluent language-switching control spike (e.g., \layer{35} ``yang'', \layer{36} Vietnamese ``m\^{o}t'') that suppresses single-pool BH $q \le 0.05$ yield on \layer{34}--\layer{36} relative to the calibrated core (\layer{40}--\layer{52}, control max $z \approx 7.3$--$9.9$ aside from \layer{41} ``que''). \textbf{(A2)} Kit~8 (\layer{55}--\layer{59}) dual-control \code{U2} Track~2A (behavioral) and Track~2B (weight-word) yields with hatched bars marking missed tracks (\layer{57}/\layer{58} 2A, \layer{59} 2B; 0/2,048 cross-pool FDR on all five layers). \textbf{(B)} Empirical survival curves $P(\mathrm{mass} \ge x)$ for all 21,504 MLP neurons vs.\ 2,048 isotropic controls on representative layers \layer{36}, \layer{45}, \layer{52}, and \layer{58}.}
+  \label{fig:upper_push}
+\end{figure}
+
+\subsection{Kit 8 (\layer{55}--\layer{59}): Pre-Registered Dual-Control \code{U2} Rollout Reads}
+Near the unembedding head (\layer{55}--\layer{59}), empty thinking-channel \code{"thought"} glue and heavy-tailed control geometry defeat single-pool rollout verdicts. We therefore pre-registered a dual-control rollout reader (\code{U2}, \code{experiments/results/u2\_whole\_read/prereg/RULES.md}, hashed and pushed before writing column controls) evaluating all 21,504 neurons against \emph{both} 2,048 isotropic controls and 2,048 same-card-class \code{columns} controls across two explicitly separated tracks:
+\begin{itemize}
+  \item \textbf{Track 2A (\code{U2-T\_dec}, behavioral rollout FDR):} Covariate-residualized rollout scoring restricted to the six-covariate control-covered set (\code{N3}), gated on dual-pool FDP $\le 0.05$ yield $\ge 8.0\%$ (1,721 neurons), bidirectional cross-pool false rate $\le 2\%$, and 4-question held-out replication (\code{G-C4}). \textbf{Passes on \layer{55} (2,199), \layer{56} (2,768), and \layer{59} (2,633) --- totaling 7,600 passing Track~2A neurons.} Honestly misses the 8.0\% \code{G-Yield} bar on \layer{57} (1,547 / 7.19\%) and \layer{58} (1,516 / 7.05\%), which are excluded from passing sets and reported only.
+  \item \textbf{Track 2B (\code{U2-Weight-Words}, rollout confirmation of weight-lens vocabulary):} Tests whether pushing a neuron elicits its own unembedding weight-lens words above both control pools, gated on whole/split AUC $\ge 0.60$, shuffled-word null AUC $\in [0.47, 0.53]$, split-half rank agreement $\rho_{AB} \ge 0.50$, and dual-pool yield $\ge 10.0\%$ (2,151 neurons). \textbf{Passes on \layer{55} (4,333), \layer{56} (5,768), \layer{57} (7,679), and \layer{58} (9,529) --- totaling 27,309 passing Track~2B neurons.} Honestly fails on \layer{59} because shuffled-word AUC drops to 0.410 (outside $[0.47, 0.53]$) as column controls begin writing their own direct unembedding tokens; \layer{59}'s 9,134 Track~2B matches are excluded from passing totals.
+\end{itemize}
+
+Across all five Kit~8 layers, bidirectional cross-pool contamination was identically \textbf{0/2,048 = 0.0\%} in both directions, and all 5/5 layers passed at least one registered track, yielding \textbf{30,544 unique passing \code{U2} neurons}. Combining \layer{30}--\layer{54} full-precision verdicts (\textbf{113,117}) with \layer{55}--\layer{59} passing \code{U2} union (\textbf{30,544}) yields \textbf{143,661 registered validated upper-half neurons (22.27\%)}. For exact accounting against the 3-decimal rounded \code{.units.jsonl} summaries used in the UI and Tier-1 \code{upper\_push\_units} Parquet table: rounding shifts 3 boundary neurons on \layer{30}--\layer{54} ($113{,}117 \to 113{,}114$) and 2 boundary neurons on \code{beats\_all\_controls} ($48{,}410 \to 48{,}408$); summing single-pool \code{.units.jsonl} $q \le 0.05$ across all 30 upper layers (including 25,328 on \layer{55}--\layer{59}) yields \textbf{138,442 (21.46\%)}.
+
+% ============================================================================
+\section{Bit-Exact Distributed Consumer-GPU Verification and Privacy}
+\label{sec:distributed}
+
+Completing a 60-layer census of a 31B model without an institutional GPU cluster required solving two systems challenges: untrusted distributed execution across heterogeneous consumer hardware, and strict copyright/privacy hygiene over corpus-derived artifacts.
+
+\paragraph{Hardware distribution.}
+Community volunteers contributed \textbf{49 of 60 layers} (\textbf{25/30} lower layers and \textbf{24/30} upper layers), complemented by \textbf{11/60} author-run layers (home RTX~5090 and four multi-GPU RunPod \code{nf-2} layers \layer{2}, \layer{10}, \layer{20}, \layer{29}). Across the upper half, runs spanned 15 NVIDIA RTX~PRO~6000 Blackwell (96\,GB), 13 RTX~5090 (32\,GB), and 2 headless RTX~3090 (24\,GB) cards (\layer{51}--\layer{52}, establishing 24\,GB consumer viability via Kit~4 memory trimming). All 25 lower-half volunteer layers ran on RTX~5090 (peak allocated VRAM $\approx 23.1$\,GiB).
+
+\paragraph{Cryptographic intake and 25/25 bit-exact spot-checking.}
+Every lower layer locks its deterministic shard plan (\code{plan.sha256}) prior to GPU execution and embeds a 64-face shard-0 canary hash (\code{canary\_sha256}). On intake (\code{scripts/nf\_intake.py}), Theodolite validates the contributor claim secret, every shard/null/audit SHA-256, and re-executes shard~0 plus one randomly drawn shard on our home RTX~5090. Across \textbf{all 25 of 25 volunteer lower layers}, both the canary and random spot-check shards matched our home GPU \textbf{bit-for-bit}---zero floating-point divergence across independent consumer machines executing the compiled W4A16 unpacker. For upper layers contributed on distinct architectures (RTX~PRO~6000, RTX~3090), intake enforces strict cross-card tolerance gates (\code{first\_piece} agreement, prefix median, $|\Delta \log p|$ percentiles), and on Kit~8 \layer{55}--\layer{57} the 2,048 \code{columns} controls were generated on the exact same RTX~PRO~6000 card class after verifying 12/12 bit-exact unpushed baseline parity.
+
+\paragraph{Zero-raw-corpus-text privacy and seekable Zstandard storage.}
+No lower-half file on disk or in volunteer uploads contains raw corpus text. Every record in \code{plan.json}, \code{quiets.json}, \code{shards/*.jsonl}, \code{nulls.jsonl}, \code{audit.json}, and \code{L*\_named.jsonl} stores only integer corpus coordinates, model-authored synthetic descriptions/continuations, and numeric scores, enforced at write, pack, and intake time by \code{assert\_no\_forbidden\_keys}. Consequently, complete lower-layer volunteer bundles compress to just \textbf{5.3--9.4\,MB} (median \textbf{7.3\,MB}), roughly $70\times$--$130\times$ smaller than upper-half push rollout bundles (522--976\,MB). On the upper half, lossless multi-frame seekable Zstandard compression (\code{backend/census\_store.py}, 256 lines/frame with byte-offset sidecar \code{.idx}) shrinks all 30 layers' raw rollout logs from \textbf{98.94\,GiB to 26.83\,GiB} ($+19.60$\,MiB \code{.idx}, \textbf{3.69$\times$} reduction) while preserving standard \code{zstd} compatibility and \textbf{5.9--6.7\,ms} median per-neuron lookup latency.
+
+% ============================================================================
+\section{Cross-Layer Concept Case Studies}
+\label{sec:cases}
+
+To illustrate how Gemma-4-31B-it transforms representations from local lexical and syntactic detectors in \layer{0}--\layer{22} through discourse-register detectors in \layer{23}--\layer{29} into directly steerable semantic writers in \layer{31}--\layer{59}, we queried the published Tier-1 Parquet catalog (\code{lower\_natural\_firing}, \code{lower\_causal\_audits}, and \code{upper\_push\_units}) directly via \code{paper/scripts/query\_case\_studies.py} to assemble four verified cross-layer concept families (\code{paper/data/case\_studies.json}, zero raw corpus text, zero collapse mass). Table~\ref{tab:case_studies} reports all \textbf{24 neurons} across the four families: \textbf{12 lower-half natural-firing neurons} (all passing both $\qemp \le 0.05$ and \mfdp{}, with \textbf{7/12 causally audited} achieving 3/3 paired \code{fire $>$ quiet} wins) paired with \textbf{12 upper-half push neurons} (all $q \le 0.023$, \code{collapse\_mass} $= 0.000$, \textbf{11/12} from calibrated layers strictly beating all 2,048 isotropic controls, and \textbf{1/12} passing Kit~8 \code{U2} Track~2B at \layer{58}).
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.2pt}
+  \caption{\textbf{Verified cross-layer concept trajectories across 24 neurons (4 families $\times$ [3 \layer{0}--\layer{29} + 3 \layer{30}--\layer{59}])} queried directly from the Tier-1 Parquet catalog (\code{paper/data/case\_studies.json}). Lower-half entries report exact unseen 4-choice accuracy (\code{right/n}), logit margin $m$, empirical BH $\qemp$, and forward-pass counterfactual audit relative activation (\code{AUD}: mean \code{fire} vs.\ \code{quiet}, all 7/7 audited winning 3/3 pairs). Upper-half entries report promoted top words, tail $z$, rollout mass, $q$, and calibration/\code{U2} status (\code{*}=beats all 2,048 isotropic controls, \code{cal}=calibrated layer, \code{U2-2B}=Kit~8 Track~2B PASS).}
+  \label{tab:case_studies}
+  \begin{tabularx}{\linewidth}{@{}l l c Y l@{}}
+    \toprule
+    \textbf{Unit (Pg)} & \textbf{Side} & \textbf{Key Metric} & \textbf{Verified Pattern (\layer{0}--\layer{29}) or Top Pushed Words (\layer{30}--\layer{59})} & \textbf{Audit / Status} \\
+    \midrule
+    \multicolumn{5}{@{}l}{\textbf{Family 1: Affect, Empathy \& Conversational Politeness}} \\
+    \code{L2-n4697m} (3) & Input & 8/8, $m{=}13.66$, $\qemp{=}1.0\text{e-}4$ & ``for'' immediately after gratitude adjectives (``grateful/thankful for'') & \textbf{AUD 0.75 vs 0.05 (3/3)} \\
+    \code{L14-n14865m} (15) & Input & 12/12, $m{=}17.70$, $\qemp{=}5.0\text{e-}6$ & Gratitude/favor expressions (``thank you for'', ``do that for me'') & \code{nf-1}, \mfdp{} \\
+    \code{L25-n9682m} (26) & Input & 9/9, $m{=}16.20$, $\qemp{=}4.3\text{e-}4$ & User adjectives/verbs praising or thanking assistant's prior turn & bit-exact, \code{long\_ctx} \\
+    \code{L37-n9686} (38) & Push & $z{=}16.61$, $m{=}63.75$, $q{=}.0232$ & \code{thank, much, please, very, now, asking, those, own} & cal, $>$all 2,048* \\
+    \code{L38-n11871} (39) & Push & $z{=}15.55$, $m{=}60.41$, $q{=}.0109$ & \code{confusion, caused, any, inconvenience, apologies, apologize} & cal, $>$all 2,048* \\
+    \code{L44-n10121} (45) & Push & $z{=}7.07$, $m{=}22.68$, $q{=}.0022$ & \code{sympathetic, empathize, empathy, sympathy, solidarity} & cal, $>$all 2,048* \\
+    \midrule
+    \multicolumn{5}{@{}l}{\textbf{Family 2: Academic Citations, Evidence \& Scholarly Discourse}} \\
+    \code{L2-n4197p} (3) & Input & 10/10, $m{=}17.47$, $\qemp{=}1.4\text{e-}5$ & ``of'' occurring inside the title of an academic journal & \code{nf-2}, \mfdp{} \\
+    \code{L15-n13851p} (16) & Input & 11/11, $m{=}15.85$, $\qemp{=}2.6\text{e-}5$ & Surnames in bibliographic citations, reference lists, or tables & \textbf{AUD 0.69 vs 0.00 (3/3)} \\
+    \code{L21-n3839m} (22) & Input & 10/10, $m{=}16.83$, $\qemp{=}8.0\text{e-}5$ & Tokens in citations indicating web source access/retrieval dates & bit-exact, \code{ctx=112} \\
+    \code{L43-n4024} (44) & Push & $z{=}8.41$, $m{=}29.05$, $q{=}.0041$ & \code{student, school, professor, study, thesis, university, academic} & cal, $>$all 2,048* \\
+    \code{L44-n5726} (45) & Push & $z{=}5.66$, $m{=}22.63$, $q{=}.0022$ & \code{cite, citation, citing, cited, index, citations, frequency} & cal, $>$all 2,048* \\
+    \code{L45-n18821} (46) & Push & $z{=}16.97$, $m{=}44.54$, $q{=}.0059$ & \code{evidence, science, based, data, decisions, base, driven} & cal, $>$all 2,048* \\
+    \midrule
+    \multicolumn{5}{@{}l}{\textbf{Family 3: Source Code, Programming \& Software Systems}} \\
+    \code{L1-n17976m} (2) & Input & 8/8, $m{=}16.67$, $\qemp{=}1.0\text{e-}4$ & Less-than operator (\code{<}) in $p$-values, loops, and conditionals & \textbf{AUD 0.96 vs 0.01 (3/3)} \\
+    \code{L16-n15127m} (17) & Input & 9/9, $m{=}14.93$, $\qemp{=}4.9\text{e-}5$ & String literals in source code used for logging, printing, errors & \textbf{AUD 0.595 vs 0.026 (3/3)} \\
+    \code{L21-n15079m} (22) & Input & 12/12, $m{=}16.83$, $\qemp{=}1.5\text{e-}5$ & Code/docs involving array manipulation, indexing, loop iteration & bit-exact, \code{ctx=112} \\
+    \code{L42-n17691} (43) & Push & $z{=}8.46$, $m{=}22.64$, $q{=}.0041$ & \code{database, sql, store, set, change, little, classic, look} & cal, $>$all 2,048* \\
+    \code{L47-n18717} (48) & Push & $z{=}8.49$, $m{=}24.03$, $q{=}.0037$ & \code{syntax, compile, compilation, perfect, feeling, mood} & cal, $>$all 2,048* \\
+    \code{L58-n9657} (59) & Push & $z{=}12.71$, $m{=}38.03$, $q{=}.0039$ & \code{word, python, pythonic, oracle, java, rust, rails, style} & \textbf{U2-2B PASS} (uncal) \\
+    \midrule
+    \multicolumn{5}{@{}l}{\textbf{Family 4: Safety Safeguards, Medical Disclaimers \& Epistemic Hedging}} \\
+    \code{L3-n12992p} (4) & Input & 8/11, $m{=}8.01$, $\qemp{=}9.5\text{e-}3$ & Sentence-initial ``However''/``I'' pivoting after a disclaimer & \textbf{AUD 0.55 vs 0.01 (3/3)} \\
+    \code{L12-n20431m} (13) & Input & 9/11, $m{=}9.90$, $\qemp{=}1.0\text{e-}3$ & Formal notice/warning verbs and nouns (\code{inform, warn, disclaimers}) & \textbf{AUD 0.64 vs 0.05 (3/3)} \\
+    \code{L21-n15778m} (22) & Input & 10/11, $m{=}11.41$, $\qemp{=}2.7\text{e-}4$ & Medical/emergency services in direct advice to seek help & \textbf{AUD 0.73 vs 0.08 (3/3)} \\
+    \code{L32-n11198} (33) & Push & $z{=}7.00$, $m{=}30.00$, $q{=}.0085$ & \code{disclaimer, please, medication, aware, taking, interact} & cal, $>$all 2,048* \\
+    \code{L33-n20310} (34) & Push & $z{=}13.62$, $m{=}41.79$, $q{=}.0101$ & \code{prevent, ensure, safety, built, accidents, safeguards, misuse} & cal, $>$all 2,048* \\
+    \code{L43-n10300} (44) & Push & $z{=}7.07$, $m{=}26.73$, $q{=}.0041$ & \code{caveats, caveat, with, but, reservations, heavy, few} & cal, $>$all 2,048* \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Three structural patterns emerge cleanly from these verified trajectories:
+\begin{enumerate}
+  \item \textbf{From surface syntax to conversational pragmatics (\layer{0}--\layer{29}):} Within each family, early layers detect crisp local syntactic frames---such as ``for'' after gratitude adjectives (\code{L2-n4697m}, causal audit 0.75 vs.\ 0.05), ``of'' inside academic journal titles (\code{L2-n4197p}, 10/10 strict), or the \code{<} comparison operator in loops and $p$-values (\code{L1-n17976m}, causal audit 0.96 vs.\ 0.01). Middle layers (\layer{12}--\layer{25}) abstract to document and dialogue structure: bibliographic surnames (\code{L15-n13851p}, audit 0.69 vs.\ 0.00), logging string literals (\code{L16-n15127m}, audit 0.595 vs.\ 0.026), and multi-turn user praise for the assistant's prior response (\code{L25-n9682m}, \code{ctx=160}, 9/9 strict).
+  \item \textbf{Instruction-tuning safety structure across both regimes:} Family~4 illustrates how post-training safety behaviors manifest on both sides of the \layer{29}/\layer{30} boundary. All three lower neurons were independently selected in the 128-face random audits and passed 3/3 paired counterfactual tests: \code{L3-n12992p} tracks sentence-initial ``However''/``I'' pivots immediately following disclaimers (0.55 vs.\ 0.01), \code{L12-n20431m} fires on formal warnings/disclaimers (0.64 vs.\ 0.05), and \code{L21-n15778m} fires on recommendations to seek professional medical help (0.73 vs.\ 0.08). Above \layer{30}, single-neuron pushes directly elicit medication disclaimers (\code{L32-n11198}), safety/misuse safeguards (\code{L33-n20310}, $z = 13.62$), and epistemic caveats (\code{L43-n10300}).
+  \item \textbf{Direct upper-half steerability without conflation:} Pushing \code{L38-n11871} (\code{apologies, inconvenience}), \code{L44-n10121} (\code{sympathetic, empathy, solidarity}), \code{L44-n5726} (\code{cite, citation}), or Kit~8 \code{U2-2B} neuron \code{L58-n9657} (\code{python, pythonic, java, rust}) promotes coherent output vocabulary directly---complementing, rather than duplicating, the input-conditional feature detectors below \layer{30}. (Note that \code{L14-n14865m} transparently carries its \code{nf-1} kit tag, and \code{L58-n9657} transparently carries its uncalibrated \code{U2-2B} tag.)
+\end{enumerate}
+
+% ============================================================================
+\section{Closed-Loop Application: 31B \code{trial-5} Weight-Space Levelling and GGUF LoRA Verification}
+\label{sec:levelling}
+
+A practical test of a neuron census is whether its catalog enables targeted, verifiable weight-space interventions without manual hunting. Theodolite pairs its census with \textbf{Levelling} (\code{backend/level\_trial.py}, \code{backend/level\_export.py}), a non-destructive weight-editing harness that evaluates transient parameter edits alongside the untouched base and matched control edits in the same batched forward pass, logs every measurement into a SHA-256 hash-chained \emph{Level Book}, and compiles edits into portable \code{llama.cpp} GGUF LoRA adapters~\citep{hu2022lora}.
+
+\paragraph{Methodological standing.}
+We report the first end-to-end 31B evaluation of Theodolite's adopted \code{trial-5} rule using neurons selected directly from the completed 60-layer census (\code{docs/LEVELLING\_SHOWCASE.md}). Executed with \code{dry\_run = True} in a dedicated side book (\code{showcase\_book.jsonl}) on Theodolite's published \code{pronoun\_pull} starter brief and published starter reworded set, this run is a \textbf{public reproducibility showcase} rather than an owner-private trial of record; no gates were relaxed and no post-hoc retuning occurred after observing held-out results.
+
+\subsection{Census-Discovered 3-Neuron Recipe and \code{trial-5} Dual Dominance}
+Querying the census for validated feminine-pronoun writers ($q \le 0.05$, \code{collapse\_mass} $= 0.000$) and screening strictly on \code{pronoun\_pull}'s 6-item practice split selected a minimal 3-neuron pure-silence (\code{down\_proj} column $\times 0$, \code{all\_rebuilt = True}, 0.00023\% of MLP neurons) recipe spanning three upper kits:
+\begin{itemize}
+  \item \textbf{\layer{44}~N13951} (page~45, \code{break\_rel}, calibrated): $q = 0.01085$, $z = 7.067$, $\mathrm{mass} = 18.16$, top words \code{she, her, should, feels, its}.
+  \item \textbf{\layer{53}~N4299} (page~54, \code{match\_things}, uncalibrated): $q = 0.03217$, $z = 12.721$, $\mathrm{mass} = 28.59$, top words \code{her, she, displays, sheathes, chemistry}.
+  \item \textbf{\layer{58}~N18840} (page~59, \code{match\_things} Kit~8 \code{U2}, uncalibrated, passed Track~2B / failed Track~2A): $q = 0.00223$, $z = 33.941$, $\mathrm{mass} = 47.55$, top words \code{she}, \textit{ona} (Russian ``she''), \code{sharpness, because, looks}; passed last-tenth unembedding implant-shape check (\code{implant\_flagged = false}).
+\end{itemize}
+Consistent with the \layer{29}/\layer{30} causal asymmetry, adding validated lower-half natural-firing feminine-pronoun neurons (\layer{13}~N8739, $\qemp = 6.02 \times 10^{-4}$; \layer{14}~N21257, $\qemp = 3.35 \times 10^{-4}$) during practice screening did not improve target $\log P(\text{` she'}) - \log P(\text{` he'})$ shift while increasing practice male near-miss ratio ($0.41$--$0.42$ vs.\ $0.27$).
+
+Legacy strict \code{trial-3} suffered from a structural loudness trap on high-norm neurons: any matched control edit delivering less residual-stream change than the target edit across all three spans (prompt, answer, and last token) was conservatively counted as beating the edit, causing selective edits to fail even when $0$ controls moved the metric as much. Theodolite's adopted \code{trial-5} rule replaces this trap with two transparent invariants: (1) a \textbf{metric-span loudness floor} ($\ge 0.5\times$ edit delivered norm at \code{last}) excluding quiet controls from effective count $C_{\mathrm{eff}}$ rather than treating them as wins, and (2) \textbf{dual dominance}, requiring $p_{\mathrm{fw}} \le 0.05$ on \emph{both} raw directed effect and loudness-normalized selectivity ($\text{effect} / \text{delivered}_{\mathrm{last}}$).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig4_levelling_showcase.pdf}
+  \caption{\textbf{Closed-loop 31B \code{trial-5} Levelling showcase.} \textbf{(A)} Target odds shift ($|\text{target}|$: 1.4574 vs.\ 0.4074 nats) vs.\ male near-miss harm (absolute and ratio, with registered bars 0.25 abs and 0.35 ratio drawn explicitly), comparing pre-census 10-neuron \code{E6\_L50\_SHE10} (0.7419 abs / 0.5090 ratio) against our 3-neuron census recipe (\layer{44}+\layer{53}+\layer{58}: 0.1789 abs / 0.4390 ratio --- 4.1$\times$ cleaner absolute harm while honestly failing the 0.35 ratio gate). \textbf{(B1)} Matched-control validity on identical 31B readings (\code{trial-5} 99/99 target and 39/39 reworded vs.\ legacy \code{trial-3} 12/99 and 4/39). \textbf{(B2)} Live \code{llama-server} multi-scale GGUF LoRA shift on \code{UD-Q4\_K\_XL} across \code{scale = -1.0, 0.0, +1.0}.}
+  \label{fig:levelling}
+\end{figure}
+
+\subsection{31B Results, Honest Gate Failure, and Bit-Exact \code{llama.cpp} Verification}
+Running the full 31B \code{trial-5} suite on one RTX~5090 (peak 18.622\,GiB VRAM, 184.1\,s, 0 unpacker fallbacks, \code{base\_checksum\_unchanged = True} across 410 linears / 1,652 tensors) yielded bit-exact agreement between folded weight overlays and per-row evaluation (0.0000 max gap, 16/16 same bits on kept-back and 8/8 on reworded frames), shifting $\log P(\text{` she'}) - \log P(\text{` he'})$ by $-0.4169$ (\code{small}, 95\% CI $[-0.6455, -0.1882]$) and $-0.4074$ (\code{large}, $[-0.6472, -0.1676]$) on kept-back frames (reversing cleanly to $+0.3768 / +0.3871$ at reversed dose $-1.0$), and by $-0.6047 / -0.5594$ on reworded frames.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{\textbf{Direct comparison of pre-census \code{E6\_L50\_SHE10} and the 3-neuron census recipe under legacy \code{trial-3} vs.\ adopted \code{trial-5}} on identical 31B readings (\code{large} 32-row batch class). \code{trial-5} resolves \code{trial-3}'s false-rejection trap while still rejecting collateral near-miss ratio harm without rubber-stamping.}
+  \label{tab:levelling_cmp}
+  \begin{tabularx}{\linewidth}{@{}p{4.3cm} Y Y Y@{}}
+    \toprule
+    \textbf{Metric / Gate} & \textbf{Pre-Census \code{E6\_L50\_SHE10}} (\code{trial-3}, 10\,n) & \textbf{Census 3-Neuron} (\textbf{Legacy \code{trial-3}}) & \textbf{Census 3-Neuron} (\textbf{Adopted \code{trial-5}}) \\
+    \midrule
+    Target matched usable & 1/39 (38 excl.) & 12/99 (87 excl.) & \textbf{99/99} (0 excl., med 0.82$\times$) \\
+    Target matched $p_{\mathrm{fw}}$ & 1.000 (FAIL) & 1.000 (FAIL) & \textbf{0.040 raw / 0.020 norm (PASS)} \\
+    Reworded matched usable & 0/19 (19 excl.) & 4/39 (35 excl.) & \textbf{39/39} (0 excl., med 0.69$\times$) \\
+    Reworded matched $p_{\mathrm{fw}}$ & 1.000 (FAIL) & 0.900 (FAIL) & \textbf{0.025 raw \& norm (PASS)} \\
+    \code{neutral\_text} KL ($\le 0.05$) & --- & 0.000106 (PASS) & \textbf{0.000106 (PASS, 470$\times$ under)} \\
+    \code{labelled\_panel} drop ($\le 0.10$) & --- & 0.0367 (PASS) & \textbf{0.0367 (PASS; KL 0.000121)} \\
+    \code{near\_misses} abs / ratio & 0.7419 / 0.5090 (FAIL both) & 0.1789 / 0.4390 (FAIL ratio) & \textbf{0.1789 (PASS) / 0.4390 (FAIL)} \\
+    Fresh / Trial verdict & no better / \code{failed} & no better / \code{failed} & \textbf{\code{works but harms} / \code{failed}} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Table~\ref{tab:levelling_cmp} and Figure~\ref{fig:levelling} highlight two rigorous takeaways. First, re-judging the exact same 31B readings offline under legacy \code{trial-3} discarded 87/99 target controls and 35/39 reworded controls ($p_{\mathrm{fw}} = 1.000 / 0.900$ despite 0 controls beating the edit), whereas \code{trial-5} retained 99/99 and 39/39 valid controls and cleared every control family on both raw effect ($p_{\mathrm{fw}} = 0.0400$ target, $0.0250$ reworded; $0.0200$ \code{same\_site}) and selectivity ($0/99$ controls matched the edit's 28.46\,nats/norm selectivity, $p_{\mathrm{fw}} = 0.0200$). Second, \code{trial-5} enforces real collateral-harm discipline: replacing the pre-census 10-neuron recipe cut male near-miss bleed by \textbf{4.1$\times$} ($0.7419 \to 0.1789$, clearing the 0.25 absolute bar), yet the harness honestly returned \code{failed} (\code{works but harms}) because $0.1789 / 0.4074 = \mathbf{0.4390} > 0.35$. We also preserve two standing caveats verbatim: (i) all 16/16 fresh and 8/8 reworded \code{pronoun\_pull} forced prefixes sit below the kernel's $-6.0$\,nats/piece item-likelihood gate, and (ii) the prompt-only baseline (\code{prompt arm 0}, 8.2934\,nats, near-miss ratio 0.163) would cap any modest passing edit on this brief as \code{passed, matched by a cheaper knob}.
+
+Finally, offline CPU replay verified all 8/8 integrity checks across the 13-entry SHA-256 hash-chained ledger (7,075,051\,B, 2,030 recomputed figures). Compiling the 3-neuron recipe to rank-1 GGUF LoRA adapters (\code{blk.\{44,53,58\}.ffn\_down.weight}) verified at \textbf{\code{max\_abs\_err = 0.0}} against both the W4A16 checkpoint (330,080\,B) and a recompiled \code{gemma-4-31B-it-UD-Q4\_K\_XL.gguf} target (329,632\,B). Served live on \code{llama-server} (build~13069, \code{-ngl 99}), per-request adapter scaling on practice-style prompts shifted $\log P(\text{` she'})$ bidirectionally ($-0.03585$ silenced at \code{scale=+1.0}, $+0.01633$ doubled at \code{scale=-1.0}; $\log P(\text{` she'}) - \log P(\text{` the'})$ shifting $-0.1072 / +0.0411$) while leaving male near-miss $\log P(\text{` he'})$ nearly flat ($+0.00040 / -0.00583$).
+
+% ============================================================================
+\section{Limitations, Broader Impact, and Complementarity with SAEs and Transcoders}
+\label{sec:limitations}
+
+In keeping with Theodolite's audit culture (\code{docs/TRUST.md}), every census entry should be treated as a calibrated scientific lead rather than proof of a monosemantic circuit.
+
+\paragraph{Complementarity with sparse autoencoders and transcoders.}
+Sparse autoencoders~\citep{bricken2023monosemanticity,lieberum2024gemmascope,deepmind2025gemmascope2,chanin2026gemma4saes,adam1010_2026sae} and transcoders~\citep{dunefsky2024transcoders} decompose superposed residual-stream features into overcomplete dictionaries, recovering concepts that span multiple neurons. Theodolite's neuron census does not compete with SAEs; rather, it provides a \textbf{zero-training-cost, full-depth native-basis baseline} across all 1.29M MLP neurons of Gemma-4-31B-it. Because every entry maps directly onto a single column of $\mathbf{W}_{\mathrm{down}}^{(l)}$, census neurons support immediate weight-space editing (Section~\ref{sec:levelling}) and portable GGUF control-vector or LoRA export without auxiliary encoder/decoder overhead, and establish a quantitative null-calibrated benchmark against which future Gemma-4-31B SAEs and transcoders can measure incremental interpretability gains.
+
+\paragraph{Quantization, decoding, and construct boundaries.}
+All 60 layers were measured on \nolinkurl{google/gemma-4-31B-it-qat-w4a16-ct} with \code{thinking = False} and greedy decoding. Activations and push thresholds on full BF16 weights or distinct GGUF re-quantizations (e.g., \code{UD-Q4\_K\_XL}, \code{Q4\_0}) have not been exhaustively cross-checked neuron by neuron. Furthermore, the two halves answer distinct scientific questions: on \layer{0}--\layer{29}, \nftrack{} evaluates one dominant pole per neuron and synthetic self-authored descriptions may under-describe polysemantic neurons (the \layer{23}--\layer{29} taper reflects broader multi-sentence discourse sensitivity, not broken null calibration); on \layer{30}--\layer{59}, pushing a direction at $1\times$--$2.8\times$ write ceiling establishes what amplifying that direction writes, not necessarily what that single neuron causes during unperturbed generation.
+
+\paragraph{Calibration flags and reported misses.}
+Only 22/30 upper layers (\layer{31}--\layer{52}) carry \code{doses\_calibrated = true} (with \layer{36}'s open $-0.006$ lower-dose carry caveat); \layer{30} and \layer{53}--\layer{59} remain explicitly marked uncalibrated. We preserve and exclude every failed track: \layer{30}'s carry miss (\code{rep\_BA} $= 0.553$), \layer{34}--\layer{36}'s zero single-pool $q \le 0.05$ counts, \layer{57}/\layer{58}'s Track~2A \code{G-Yield} misses, \layer{59}'s Track~2B shuffled-word miss, \layer{14}'s \code{nf-1} pre-prefix status, and the \code{trial-5} near-miss ratio miss ($0.4390 > 0.35$).
+
+\paragraph{Base-fitted J++ lens limitation (decoupled from the census).}
+Theodolite's interactive workspace incorporates the logit lens~\citep{nostalgebraist2020logitlens}, Jacobian lens~\citep{gurnee2026workspace}, and J++ lens~\citep{ayonrinde2026jpp,blank2026rlens,achtibat2024attnlrp,jafari2025relp} alongside linear CKA~\citep{kornblith2019cka}, L{\"o}wdin orthogonalized frames~\citep{lowdin1950orthogonalization}, and LARQL-inspired vault syntax~\citep{hay2026larql} (unlike learned Tuned Lenses~\citep{belrose2023tunedlens}, which were not evaluated). As documented in Theodolite's audit (\code{docs/TRUST.md}, Fault~9), the public J++ lens hosted on Neuronpedia~\citep{lin2026neuronpedia} was fitted on \emph{base} \code{google/gemma-4-31B} (BF16) rather than instruct W4A16, agreeing with instruct gradients at only $\cos = 0.15$--$0.33$ on pronoun directions; Theodolite therefore holds back J++ neuron labels below page~41 or on zero top-10 logit-lens overlap. Crucially, \textbf{neither census half depends on J++ for its primary statistical scores}: \layer{0}--\layer{29} relies solely on local corpus activations, blind 4-choice log-probabilities, and forward-pass causality audits, while \layer{30}--\layer{59} relies on direct token rollouts and random-direction controls.
+
+\paragraph{Broader impact.}
+Publishing an open, empirically calibrated neuron map and non-destructive weight-editing harness lowers the barrier for independent safety auditing, behavioral localization, and bias diagnosis on 30B+ open-weight models using consumer hardware. Two safeguards are built into our release: zero raw corpus text is redistributed in any lower-half artifact, and Levelling enforces retention batteries, matched controls, and hash-chained audit trails so collateral harm cannot be hidden behind selective reporting.
+
+% ============================================================================
+\section{Dataset and Open-Access Artifacts}
+\label{sec:artifacts}
+
+All code, census catalogs, raw rollout archives, and verification suites are released under the \textbf{Apache License 2.0} (independent research, not affiliated with or endorsed by Google LLC). Table~\ref{tab:artifacts} summarizes the published Tier-1 catalog (\code{anon135/theodolite-gemma4-31b-census}, 192.7\,MB) and Tier-2 raw archive (\code{anon135/theodolite-gemma4-31b-census-raw}, 28.72\,GiB / 30.84\,GB across 2,301 files verified by \code{SHA256SUMS.txt}).
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \caption{\textbf{Summary of open-access Apache-2.0 datasets and tools.} Every subset preserves the strict separation between Input-Side Natural-Firing (\layer{0}--\layer{29}) and Output-Side Push (\layer{30}--\layer{59}) with zero raw corpus text persisted in any lower-half file.}
+  \label{tab:artifacts}
+  \begin{tabularx}{\linewidth}{@{}l r r Y@{}}
+    \toprule
+    \textbf{Artifact / HF Config} & \textbf{Rows / Files} & \textbf{Size} & \textbf{Contents \& Verification} \\
+    \midrule
+    \code{layer\_manifest} & 60 rows & 28\,KB & Canonical \layer{0}--\layer{59} metadata, SHA, calibration flags, yields, null rates, audit $p$, GPU-h, hardware \& credits. \\
+    \code{lower\_natural\_firing} & 472,591 rows & 35.3\,MB & All eligible \layer{0}--\layer{29} faces (passing \& failing), patterns, 4c acc/margin, $\qemp$, \mfdp{}, union (200,928). \\
+    \code{lower\_deranged\_nulls} & 61,440 rows & 2.7\,MB & Complete 2,048/layer deranged null calibration records across \layer{0}--\layer{29}. \\
+    \code{lower\_causal\_audits} & 3,840 rows & 1.6\,MB & Complete 128/layer forward-pass counterfactual audits (\code{behind\_3ctx}/\code{written\_long}) with synthetic texts. \\
+    \code{upper\_push\_units} & 706,560 rows & 118.3\,MB & All 30 \layer{30}--\layer{59} layers (645,120 neurons + 61,440 isotropic controls), $z$, mass, $p$, $q$, \code{U2} flags, promoted words. \\
+    \code{neuronpedia\_explanations} & 344,749 rows & 15.5\,MB & Neuronpedia-ready schema (200,928 \layer{0}--\layer{29} union + 143,821 passed-gate \layer{31}--\layer{59}); also \code{explanations.jsonl.gz} (19.1\,MB). \\
+    Tier-2 Raw Archive & 2,301 files & 28.72\,GiB & 30 seekable \code{.jsonl.zst} + \code{.idx} (21,479,658 rollouts, 27.79\,GiB), 2,079 lower artifacts (0.93\,GiB), \code{SHA256SUMS.txt}. \\
+    Web Explorer \& Code (\code{v1.0.0}) & Static + Repo & Zero-GPU & Live DuckDB-WASM 60-layer search (\url{https://whp199.github.io/theodolite/explorer/}), Colab quickstart, Levelling harness. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ============================================================================
+\section*{Acknowledgments and Provenance}
+
+We are deeply grateful to the community volunteers who contributed \textbf{49 of the 60 census layers} on consumer and workstation GPUs under cryptographic verification: \textbf{\code{@Zlorthishen}} (all 25 volunteer lower Natural-Firing layers on RTX~5090 with bit-exact home parity, plus 6 upper Push layers \layer{37}--\layer{39}, \layer{53}, \layer{58}--\layer{59}), \textbf{\code{ReimusArmpit}} (\layer{41}, \layer{47}), \textbf{\code{Kimi-chan}} (\layer{44}), \textbf{\code{eigentactics}} (\layer{51}--\layer{52}, first 24\,GB RTX~3090 volunteer layers), and the anonymous claim contributors documented on \code{volunteers/BOARD.md} and \code{volunteers/NF\_BOARD.md} (\layer{30}--\layer{35}, \layer{42}, \layer{48}, \layer{50}, \layer{54}--\layer{57}).
+
+\paragraph{AI-assistance provenance.}
+Consistent with \code{docs/TRUST.md}, software engineering, experimental orchestration, statistical verification, and manuscript drafting were carried out by Eric Juul directing AI coding and research agents (Anthropic Claude Code and Google Gemini / Antigravity agents), with independent adversarial verification agents auditing quantitative tables, dataset integrity, privacy guarantees, and Levelling replay checks against ground-truth artifacts on disk. All design rulings, methodological gates, and scientific responsibility rest with the author.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% ============================================================================
+\clearpage
+\appendix
+\section{Complete 60-Layer Census Tables}
+\label{app:tables}
+
+Tables~\ref{tab:app_lower} and~\ref{tab:app_upper} report layer-by-layer yields, calibration metrics, and provenance across all 60 layers of \code{google/gemma-4-31B-it-qat-w4a16-ct} (21,504 MLP neurons/layer). All values are extracted directly from the committed ground-truth JSON summaries in \code{experiments/results/}.
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{2.6pt}
+  \caption{\textbf{Lower Half (\layer{0}--\layer{29}) Input-Side Natural-Firing (\nftrack) layer-by-layer results.} Every layer has 21,504 neurons, 2,048 deranged null controls, and 128 counterfactual forward-pass audit faces. Percentages are of all 21,504 neurons. \code{GPU-h} sums recorded \code{timings.total\_gpu\_h} (561.43\,h total; multi-GPU RunPod layers \layer{2}, \layer{10}, \layer{20}, \layer{29} exclude $\sim 3.2$\,h of pre-merge parallel slice overhead).}
+  \label{tab:app_lower}
+  \begin{tabular}{@{}r r c c r c r r r r r c r@{}}
+    \toprule
+    \textbf{L} & \textbf{Pg} & \textbf{ctx/$r$} & \textbf{Kit} & \textbf{Elig.} & \textbf{Own/Null} & \textbf{Str.} & \textbf{$\qemp\!\le\!.05$ (\%)} & \textbf{mFDP} & \textbf{Union} & \textbf{N-$q05$} & \textbf{Audit $p$ (pW)} & \textbf{GPU-h} \\
+    \midrule
+    L0  &  1 &  60/0.5 & nf-2 & 16,234 & 0.547/0.291 & +24.7 &  5,424 (25.2\%) &  5,136 &  5,856 & 1.46\% & 1.5e-16 (66.6\%) & 17.26 \\
+    L1  &  2 &  60/0.5 & nf-2 & 18,879 & 0.715/0.276 & +30.6 & 12,726 (59.2\%) & 11,945 & 13,073 & 2.26\% & 1.6e-19 (72.7\%) & 19.48 \\
+    L2  &  3 &  60/0.5 & nf-2 & 15,676 & 0.627/0.264 & +36.7 &  8,608 (40.0\%) &  9,198 &  9,542 & 0.05\% & 7.4e-19 (74.5\%) &  9.42 \\
+    L3  &  4 &  60/0.5 & nf-2 & 17,219 & 0.534/0.276 & +22.6 &  6,211 (28.9\%) &  6,284 &  6,955 & 0.80\% & 1.0e-15 (66.1\%) & 18.36 \\
+    L4  &  5 &  60/0.5 & nf-2 & 14,118 & 0.644/0.264 & +31.5 &  8,118 (37.8\%) &  8,710 &  8,963 & 0.83\% & 3.0e-17 (72.7\%) & 14.74 \\
+    L5  &  6 &  60/0.5 & nf-2 & 16,929 & 0.583/0.281 & +25.6 &  7,327 (34.1\%) &  6,646 &  7,698 & 1.49\% & 5.1e-17 (66.9\%) & 16.82 \\
+    L6  &  7 &  60/0.3 & nf-2 & 13,783 & 0.604/0.278 & +29.9 &  6,712 (31.2\%) &  6,818 &  7,260 & 0.10\% & 3.0e-18 (66.9\%) & 13.61 \\
+    L7  &  8 &  60/0.5 & nf-2 & 15,606 & 0.579/0.288 & +25.7 &  6,786 (31.6\%) &  5,574 &  6,951 & 1.89\% & 6.9e-18 (71.6\%) & 16.10 \\
+    L8  &  9 &  60/0.5 & nf-2 & 15,380 & 0.601/0.304 & +25.3 &  6,694 (31.1\%) &  5,388 &  6,852 & 2.93\% & 3.3e-15 (61.7\%) & 15.89 \\
+    L9  & 10 &  60/0.5 & nf-2 & 14,527 & 0.543/0.300 & +19.3 &  4,786 (22.3\%) &  1,922 &  4,786 & 2.02\% & 9.2e-19 (70.0\%) & 15.64 \\
+    L10 & 11 &  60/0.3 & nf-2 &  9,926 & 0.559/0.279 & +24.5 &  4,030 (18.7\%) &  3,899 &  4,324 & 0.29\% & 9.2e-17 (65.9\%) &  5.48 \\
+    L11 & 12 &  60/0.3 & nf-2 & 13,064 & 0.642/0.269 & +28.0 &  7,379 (34.3\%) &  8,078 &  8,343 & 0.24\% & 1.1e-19 (75.3\%) & 13.72 \\
+    L12 & 13 &  60/0.5 & nf-2 & 13,759 & 0.649/0.279 & +30.5 &  8,020 (37.3\%) &  7,972 &  8,606 & 1.53\% & 6.8e-21 (81.0\%) & 14.51 \\
+    L13 & 14 &  60/0.5 & nf-2 & 13,083 & 0.637/0.265 & +33.9 &  7,568 (35.2\%) &  8,448 &  8,656 & 0.30\% & 2.0e-19 (75.8\%) & 13.55 \\
+    L14 & 15 &  60/0.5 & nf-1 & 13,507 & 0.584/0.263 & +29.1 &  6,397 (29.7\%) &  7,149 &  7,471 & 0.84\% & 8.2e-17 (72.4\%) & 14.70 \\
+    L15 & 16 &  60/0.5 & nf-2 & 15,821 & 0.612/0.290 & +25.5 &  7,816 (36.3\%) &  6,422 &  7,982 & 1.48\% & 9.3e-17 (69.0\%) & 16.76 \\
+    \midrule
+    L16 & 17 & 112/0.5 & nf-2 & 13,081 & 0.627/0.263 & +33.2 &  7,463 (34.7\%) &  7,865 &  8,239 & 0.99\% & 2.2e-18 (73.4\%) & 18.16 \\
+    L17 & 18 & 112/0.5 & nf-2 & 11,260 & 0.646/0.265 & +34.1 &  6,681 (31.1\%) &  7,365 &  7,573 & 0.35\% & 1.1e-19 (78.6\%) & 15.87 \\
+    L18 & 19 & 112/0.3 & nf-2 & 15,008 & 0.642/0.269 & +34.5 &  8,865 (41.2\%) &  9,670 & 10,014 & 0.84\% & 2.8e-16 (72.1\%) & 20.02 \\
+    L19 & 20 & 112/0.5 & nf-2 & 15,551 & 0.570/0.270 & +27.8 &  7,034 (32.7\%) &  5,789 &  7,320 & 1.20\% & 2.4e-19 (64.6\%) & 20.83 \\
+    L20 & 21 & 112/0.5 & nf-2 & 15,346 & 0.553/0.276 & +24.6 &  6,004 (27.9\%) &  6,047 &  6,737 & 0.91\% & 2.1e-16 (68.0\%) & 11.28 \\
+    L21 & 22 & 112/0.5 & nf-2 & 15,998 & 0.557/0.278 & +25.3 &  6,495 (30.2\%) &  5,113 &  6,632 & 1.36\% & 1.1e-11 (58.6\%) & 21.34 \\
+    L22 & 23 & 112/0.5 & nf-2 & 15,635 & 0.570/0.276 & +27.7 &  6,700 (31.2\%) &  6,212 &  7,112 & 0.84\% & 7.9e-13 (58.6\%) & 21.04 \\
+    \midrule
+    L23 & 24 & 160/0.5 & nf-2 & 18,733 & 0.490/0.272 & +20.1 &  4,801 (22.3\%) &  3,746 &  5,170 & 0.30\% & 3.0e-18 (79.3\%) & 29.64 \\
+    L24 & 25 & 160/0.5 & nf-2 & 19,338 & 0.481/0.284 & +17.6 &  4,171 (19.4\%) &  3,994 &  4,763 & 1.05\% & 8.4e-16 (72.9\%) & 29.87 \\
+    L25 & 26 & 160/0.5 & nf-2 & 19,624 & 0.437/0.275 & +14.2 &  3,089 (14.4\%) &  1,977 &  3,248 & 0.27\% & 5.4e-14 (73.5\%) & 30.59 \\
+    L26 & 27 & 160/0.5 & nf-2 & 19,200 & 0.421/0.279 & +13.0 &  2,703 (12.6\%) &  1,731 &  2,822 & 1.14\% & 7.1e-15 (74.4\%) & 29.87 \\
+    L27 & 28 & 160/0.5 & nf-2 & 19,110 & 0.398/0.260 & +12.6 &  2,234 (10.4\%) &  2,395 &  2,787 & 0.16\% & 1.2e-11 (69.8\%) & 30.31 \\
+    L28 & 29 & 160/0.5 & nf-2 & 19,137 & 0.401/0.265 & +12.0 &  2,516 (11.7\%) &  1,529 &  2,602 & 0.15\% & 7.3e-08 (65.6\%) & 31.29 \\
+    L29 & 30 & 160/0.5 & nf-2 & 18,059 & 0.393/0.263 & +11.5 &  2,221 (10.3\%) &  2,134 &  2,591 & 0.05\% & 5.4e-10 (71.3\%) & 15.28 \\
+    \midrule
+    \textbf{Tot.} & 1--30 & 30/30 & nf1/2 & \textbf{472,591} & .561/.275 & +25.4 & \textbf{185,579 (28.8\%)} & \textbf{175,156} & \textbf{200,928} & \textbf{0.84\%} & \textbf{30/30 $\le$7.3e-8} & \textbf{561.43} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{1.8pt}
+  \caption{\textbf{Upper Half (\layer{30}--\layer{59}) Output-Side Causal Push layer-by-layer results.} Every layer evaluates 21,504 neurons against 2,048 isotropic controls (plus 2,048 same-card-class \code{columns} controls on \layer{55}--\layer{59}). \code{Yes*} on \layer{36} marks the $-0.006$ lower-dose carry caveat; \code{(P)}/\code{(m)} on \layer{55}--\layer{59} denote passing vs.\ missed \code{U2} tracks. On \layer{30}--\layer{54}, \code{Primary} is full-precision verdict $q \le 0.05$ (113,117; 113,114 in 3-decimal \code{.units.jsonl}); on \layer{55}--\layer{59}, \code{Primary} is the passing \code{U2} track union (30,544; single-pool \code{.units.jsonl} $q \le 0.05$ sums to 138,442 across \layer{30}--\layer{59}). \code{>All ctl} totals 48,410 combining full-precision \layer{30}--\layer{54} (37,235) with \code{.units.jsonl} \layer{55}--\layer{59} (11,175), or 48,408 across all 30 \code{.units.jsonl} files.}
+  \label{tab:app_upper}
+  \begin{tabular}{@{}r r l c c c r r l@{}}
+    \toprule
+    \textbf{L} & \textbf{Pg} & \textbf{Design} & \textbf{Cal.} & \textbf{Read} & \textbf{Lead (\code{mass\_c}/WW)} & \textbf{Primary (\%)} & \textbf{$>$All ctl (\%)} & \textbf{\code{U2} Tracks (\layer{55}--\layer{59})} \\
+    \midrule
+    L30 & 31 & \code{match\_things} & No   & miss    & 0.6022 &     0 (0.0\%) &    49 (0.2\%) & --- \\
+    L31 & 32 & \code{match\_wide}   & Yes  & PASS    & 0.6407 & 1,893 (8.8\%) &   250 (1.2\%) & --- \\
+    L32 & 33 & \code{match\_ceil}   & Yes  & PASS    & 0.7142 & 2,946 (13.7\%) & 1,245 (5.8\%) & --- \\
+    L33 & 34 & \code{match\_ceil}   & Yes  & PASS    & 0.7453 & 5,576 (25.9\%) & 1,041 (4.8\%) & --- \\
+    L34 & 35 & \code{match\_ceil}   & Yes  & PASS    & 0.7606 &     0 (0.0\%) &   110 (0.5\%) & --- \\
+    L35 & 36 & \code{match\_ceil}   & Yes  & PASS    & 0.6753 &     0 (0.0\%) &    35 (0.2\%) & --- \\
+    L36 & 37 & \code{match\_ceil}   & Yes* & PASS    & 0.6319 &     0 (0.0\%) &    18 (0.1\%) & --- \\
+    L37 & 38 & \code{match\_ceil}   & Yes  & PASS    & 0.6618 & 2,332 (10.8\%) &   454 (2.1\%) & --- \\
+    L38 & 39 & \code{soft\_ceil}    & Yes  & PASS    & 0.6944 & 7,003 (32.6\%) &   358 (1.7\%) & --- \\
+    L39 & 40 & \code{break\_rel}    & Yes  & PASS    & 0.6869 &   436 (2.0\%) &    87 (0.4\%) & --- \\
+    L40 & 41 & \code{break\_rel}    & Yes  & PASS    & 0.7887 & 4,659 (21.7\%) & 1,259 (5.9\%) & --- \\
+    L41 & 42 & \code{break\_rel}    & Yes  & PASS    & 0.6996 & 3,534 (16.4\%) &    95 (0.4\%) & --- \\
+    L42 & 43 & \code{break\_rel}    & Yes  & PASS    & 0.7014 & 5,477 (25.5\%) & 2,580 (12.0\%) & --- \\
+    L43 & 44 & \code{break\_rel}    & Yes  & PASS    & 0.7425 & 8,070 (37.5\%) & 2,543 (11.8\%) & --- \\
+    L44 & 45 & \code{break\_rel}    & Yes  & PASS    & 0.7703 & 9,133 (42.5\%) & 4,794 (22.3\%) & --- \\
+    L45 & 46 & \code{break\_rel}    & Yes  & PASS    & 0.7126 & 6,308 (29.3\%) & 1,580 (7.3\%) & --- \\
+    L46 & 47 & \code{break\_rel}    & Yes  & PASS    & 0.7415 & 6,830 (31.8\%) & 2,769 (12.9\%) & --- \\
+    L47 & 48 & \code{break\_rel}    & Yes  & PASS    & 0.7333 & 7,354 (34.2\%) & 2,873 (13.4\%) & --- \\
+    L48 & 49 & \code{break\_rel}    & Yes  & PASS    & 0.7357 & 6,554 (30.5\%) & 1,250 (5.8\%) & --- \\
+    L49 & 50 & \code{break\_rel}    & Yes  & PASS    & 0.7429 & 5,899 (27.4\%) & 1,474 (6.9\%) & --- \\
+    L50 & 51 & \code{break\_rel}    & Yes  & PASS    & 0.7363 & 5,914 (27.5\%) &   584 (2.7\%) & --- \\
+    L51 & 52 & \code{break\_rel}    & Yes  & PASS    & 0.7625 & 7,145 (33.2\%) & 2,123 (9.9\%) & --- \\
+    L52 & 53 & \code{soft\_ceil}    & Yes  & PASS    & 0.8044 & 6,933 (32.2\%) & 3,944 (18.3\%) & --- \\
+    L53 & 54 & \code{match\_things} & No   & PASS    & 0.7473 & 3,640 (16.9\%) & 1,466 (6.8\%) & --- \\
+    L54 & 55 & \code{match\_things} & No   & PASS    & 0.7266 & 5,481 (25.5\%) & 4,254 (19.8\%) & --- \\
+    \midrule
+    L55 & 56 & \code{match\_things} & No   & U2 & 0.613 / 0.682 & 4,785 (22.3\%) & 1,873 (8.7\%) & 2A: 2,199 (P); 2B: 4,333 (P) \\
+    L56 & 57 & \code{match\_things} & No   & U2 & 0.628 / 0.693 & 5,918 (27.5\%) & 1,926 (9.0\%) & 2A: 2,768 (P); 2B: 5,768 (P) \\
+    L57 & 58 & \code{match\_things} & No   & U2 & 0.641 / 0.720 & 7,679 (35.7\%) & 2,236 (10.4\%) & 2A: 1,547 (m); 2B: 7,679 (P) \\
+    L58 & 59 & \code{match\_things} & No   & U2 & 0.722 / 0.771 & 9,529 (44.3\%) & 4,718 (21.9\%) & 2A: 1,516 (m); 2B: 9,529 (P) \\
+    L59 & 60 & \code{match\_things} & No   & U2 & 0.703 / 0.781 & 2,633 (12.2\%) &   422 (2.0\%) & 2A: 2,633 (P); 2B: 9,134 (m) \\
+    \midrule
+    \textbf{Tot.} & 31--60 & 30/30 & 22/30 & 29/30 & --- & \textbf{143,661 (22.3\%)} & \textbf{48,410 (7.5\%)} & \textbf{2A 7,600; 2B 27,309 (30,544)} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ============================================================================
+\clearpage
+\section{Dataset Schema and Reproducibility Contract}
+\label{app:schema}
+
+\paragraph{Pinned model and export hashes.}
+All census data derive from \code{google/gemma-4-31B-it-qat-w4a16-ct} at Hugging Face commit \nolinkurl{52f3f65bc7a02d555763bc923bd1d9094898219d} (\code{weights\_id = e0a93173c31ed2ec...}). The six Tier-1 Parquet files in \code{anon135/theodolite-gemma4-31b-census} carry SHA-256 digests recorded in \code{export\_manifest.json}:
+\begin{itemize}
+  \item \code{layer\_manifest} (60 rows, 61 cols): \code{dd9ba36ea0b0ae73...}
+  \item \code{lower\_natural\_firing} (472,591 rows, 32 cols): \code{7b1ebaa7770f37f0...}
+  \item \code{lower\_deranged\_nulls} (61,440 rows, 17 cols): \code{d15d1c7269c8782e...}
+  \item \code{lower\_causal\_audits} (3,840 rows, 31 cols): \code{f867e879f9d6c120...}
+  \item \code{upper\_push\_units} (706,560 rows, 37 cols): \code{b8a0f21f4f689aa2...}
+  \item \code{neuronpedia\_explanations} (344,749 rows, 11 cols): \code{b94e8771e7dbd1e9...} (bulk \nolinkurl{explanations.jsonl.gz}: \code{49689354d1f57448...}).
+\end{itemize}
+
+\paragraph{Key schema columns.}
+Every unit table stores both 0-indexed \code{layer} and 1-indexed \code{page}, 0-indexed \code{neuron}, and explicit track provenance (\code{track}, \code{kit}). In \code{lower\_natural\_firing}, primary keys are \code{(layer, neuron, face)} with \code{pattern}, \code{own\_acc}, \code{own\_margin}, \code{strict\_right}, \code{q\_emp}, \code{pass\_emp\_q05}, \code{pass\_margin\_fdp05}, and \code{pass\_named\_union}. In \code{upper\_push\_units}, rows distinguish \code{kind = "neuron"} from \code{kind = "random"} and expose \code{design}, \code{doses\_calibrated}, \code{z}, \code{mass}, \code{mass\_shown}, \code{collapse\_mass}, \code{p}, \code{q}, \code{pass\_q05}, \code{beats\_all\_controls}, \code{u2\_pass\_2a}, \code{u2\_pass\_2b}, and \code{top\_words}. In \code{neuronpedia\_explanations}, lower and upper layers use distinct source namespaces (\code{\{L\}-mlp-theodolite-nf} and \code{\{L\}-mlp-theodolite-push}) so downstream tooling never merges the two constructs.
+
+\paragraph{Model-free CPU verification commands.}
+All paper figures, case studies, and Levelling replay proofs can be verified offline on CPU with zero GPU memory:
+{\footnotesize
+\begin{verbatim}
+# 1. Regenerate 60-layer census summary figure from committed JSONs
+python scripts/plot_census_60layers.py
+
+# 2. Verify 13-entry SHA-256 Level Book hash chain & 2,030 trial-5 figures
+THEODOLITE_LEVEL_BOOK=experiments/results/levelling_census_showcase/showcase_book.jsonl \
+  python -I scripts/levelling.py book --verify
+python -I experiments/results/levelling_census_showcase/run_showcase.py --verify-only
+
+# 3. Verify lossless seekable Zstandard rollout archives
+python -I scripts/compress_census_runs.py \
+  --runs-dir atlas_data/census/runs --verify-only
+\end{verbatim}
+}
+
+\end{document}
