@@ -1798,10 +1798,12 @@ pre.raw {
 /* many layers: the bars closer, their numbers free to overhang (only a few are shown) */
 .atlas-depth.many {
   gap: 1px;
+  padding-right: 6px;
 }
 .atlas-depth.many .no {
   overflow: visible;
   white-space: nowrap;
+  font-size: 10.5px;
 }
 /* a layer whose doses are not calibrated: its bar an outline, not a fill */
 .atlas-depth button.hollow .bar {
@@ -1811,15 +1813,17 @@ pre.raw {
 }
 /* lower-layer Input-Side Natural-Firing (L0–L29): lapis blue bar, distinct from output-side push gilt */
 .atlas-depth button.nf .bar {
-  background: var(--control, #2e4a7d);
-  opacity: 0.65;
+  background: #2e4a7d;
+  opacity: 0.72;
 }
 .atlas-depth button.regime-split {
-  margin-right: 4px;
-  padding-right: 4px;
+  margin-right: 2px;
+  padding-right: 2px;
   border-right: 1px dashed var(--rubric);
 }
 .atlas-depth .no {
+  display: block;
+  min-height: 1.2em;
   font-size: 11.5px;
   line-height: 1.2;
   font-variant-numeric: lining-nums tabular-nums;

@@ -266,7 +266,7 @@ const LayerBars: React.FC<{
           onClick={() => go(b.layer)}
         >
           <span className="bar" style={{ height: `${Math.round(2 + 22 * (b.value / top))}px` }} />
-          <span className="no">{numbered(b, i) ? b.layer + 1 : " "}</span>
+          <span className="no">{numbered(b, i) ? b.layer + 1 : "\u00a0"}</span>
         </button>
       ))}
     </div>

@@ -570,7 +570,7 @@ export const NaturalFiringTabPanel: React.FC = () => {
                   }}
                 >
                   <span className="bar" style={{ height: `${Math.round(4 + 34 * (q05 / maxQ05))}px` }} />
-                  <span className="no">{numbered ? s.layer + 1 : " "}</span>
+                  <span className="no">{numbered ? s.layer + 1 : "\u00a0"}</span>
                 </button>
               );
             })}
