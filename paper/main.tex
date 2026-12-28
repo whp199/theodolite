@@ -7,7 +7,7 @@
   \usepackage[utf8]{inputenc}
 \fi
 \usepackage{lmodern}
-\usepackage[margin=0.95in]{geometry}
+\usepackage[margin=0.95in,headheight=20pt]{geometry}
 \usepackage{microtype}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{booktabs}
@@ -30,7 +30,7 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \let\origunderscore\_
 \renewcommand{\_}{\origunderscore\allowbreak}
-\AtBeginEnvironment{table}{\renewcommand{\code}[1]{\texttt{#1}}}
+\AtBeginEnvironment{table}{\renewcommand{\code}[1]{\texorpdfstring{\texttt{#1}}{#1}}}
 
 % Theodolite print-friendly ink/lapis/rubric/gilt accents on crisp white paper
 \definecolor{theoInk}{HTML}{2B2117}
@@ -65,8 +65,8 @@
 \setlist[itemize]{leftmargin=1.4em, itemsep=2pt, topsep=4pt}
 \setlist[enumerate]{leftmargin=1.6em, itemsep=2pt, topsep=4pt}
 
-\newcommand{\code}[1]{{\small\texttt{#1}}}
-\newcommand{\layer}[1]{\texttt{L#1}}
+\newcommand{\code}[1]{\texorpdfstring{{\small\texttt{#1}}}{#1}}
+\newcommand{\layer}[1]{\texorpdfstring{\texttt{L#1}}{L#1}}
 \newcommand{\qemp}{q_{\mathrm{emp}}}
 \newcommand{\pzeroemp}{p_{0,\mathrm{emp}}}
 \newcommand{\mfdp}{\texttt{margin\_fdp05}}
@@ -155,7 +155,7 @@ All inference runs use Theodolite's compiled W4A16 unpacker verified bit-identic
 \subsection{Canonical Indexing Contract}
 To eliminate off-by-one ambiguity across code, datasets, and visual tools, Theodolite enforces a strict indexing contract stored explicitly in every published table:
 \begin{itemize}
-  \item \textbf{Layers vs.\ UI pages:} Code, Parquet datasets, experimental logs, and volunteer boards use \textbf{0-indexed \code{layer} $\in \{0,\dots,59\}$}. Theodolite's interactive web interface uses \textbf{1-indexed \code{page} $= \code{layer} + 1 \in \{1,\dots,60\}$}. Both fields appear in all exported records.
+  \item \textbf{Layers vs.\ UI pages:} Code, Parquet datasets, experimental logs, and volunteer boards use \textbf{0-indexed \code{layer} $\in \{0,\dots,59\}$}. Theodolite's interactive web interface uses \textbf{1-indexed \code{page} $= \text{\small\texttt{layer}} + 1 \in \{1,\dots,60\}$}. Both fields appear in all exported records.
   \item \textbf{Neurons and bipolar GeGLU faces:} \code{neuron} $\in \{0,\dots,21503\}$ indexes column \code{neuron} of \code{mlp.down\_proj} ($\mathbf{W}_{\mathrm{down}}^{(l)}[:, n]$). Because GeGLU's gated product $\mathrm{GELU}(\mathbf{W}_{\mathrm{gate}}\mathbf{x}) \odot (\mathbf{W}_{\mathrm{up}}\mathbf{x})$ can take both positive and negative values~\citep{cammarata2026clean}, each neuron has two poles: \code{face = "pos"} (suffix \code{p}, $a > 0$) and \code{face = "neg"} (suffix \code{m}, $a < 0$). On \layer{0}--\layer{29}, \nftrack{} evaluates the dominant eligible face per neuron (key format \code{L14-n17413m}).
 \end{itemize}
 
@@ -195,15 +195,15 @@ We index natural activations of every neuron across a 2,000,054-token corpus dra
 A critical failure mode in automated neuron evaluation~\citep{bills2023language,paulo2024automatically} is \emph{surface-token leakage}: if quiet distractors contain different target tokens than firing passages, a blind judge can achieve high accuracy simply by matching token strings without understanding contextual firing conditions. In Phase~1 (\code{scan}), a single vectorized GPU forward pass truncated right after layer $l$ verifies up to $3$ distinct-window quiet distractors per \code{doc\_h1} firing slot with measured $|a| < 0.25 \cdot a_{\max}$, strictly prioritizing \textbf{exact same-token} quiet near-misses. Only integer corpus coordinates are written to disk.
 
 \subsection{Local Contrastive Authoring and Blind 4-Choice Judging}
-Context width adapts to depth across three regimes: \code{early\_mid} with 60 tokens of preceding context (\code{ctx=60}, \layer{0}--\layer{15}), \code{early\_mid} with \code{ctx=112} (\layer{16}--\layer{22}), and \code{long\_ctx} with \code{ctx=160} (\layer{23}--\layer{29}). In sharded batches of 512 neurons (Phase~2), Gemma-4-31B-it authors a concise contrastive natural-firing description (\code{A1\_clean@ctx}) seeing only \code{doc\_h0} firing and quiet examples. The same local model then acts as a blind 4-choice judge over up to 12 unseen \code{doc\_h1} firing events per face, each presented alongside its 3 GPU-verified quiet near-misses in randomized \code{a/b/c/d} order (\textbf{4,776,399} total own test items across \layer{0}--\layer{29}). Rather than sampling text, we score exact single-prefill next-token log-probabilities $\ell_c = \log P(c \mid \text{prompt})$ for $c \in \{\code{a},\code{b},\code{c},\code{d}\}$, recording both 4-choice accuracy and the truth-vs-runner-up logit margin
+Context width adapts to depth across three regimes: \code{early\_mid} with 60 tokens of preceding context (\code{ctx=60}, \layer{0}--\layer{15}), \code{early\_mid} with \code{ctx=112} (\layer{16}--\layer{22}), and \code{long\_ctx} with \code{ctx=160} (\layer{23}--\layer{29}). In sharded batches of 512 neurons (Phase~2), Gemma-4-31B-it authors a concise contrastive natural-firing description (\code{A1\_clean@ctx}) seeing only \code{doc\_h0} firing and quiet examples. The same local model then acts as a blind 4-choice judge over up to 12 unseen \code{doc\_h1} firing events per face, each presented alongside its 3 GPU-verified quiet near-misses in randomized \code{a/b/c/d} order (\textbf{4,776,399} total own test items across \layer{0}--\layer{29}). Rather than sampling text, we score exact single-prefill next-token log-probabilities $\ell_c = \log P(c \mid \text{prompt})$ for $c \in \{\texttt{a},\texttt{b},\texttt{c},\texttt{d}\}$, recording both 4-choice accuracy and the truth-vs-runner-up logit margin
 \begin{equation}
   m_i = \ell_{c_i^\star} - \max_{c \ne c_i^\star} \ell_c.
   \label{eq:margin}
 \end{equation}
 Across all 30 lower layers, strictly same-token 4-choice items (\code{4c\_strict}) sustain a mean \textbf{+25.4\,pp} accuracy lead over deranged nulls (ranging from $+11.5$\,pp at \layer{29} to $+36.7$\,pp at \layer{2}), verifying that judging tracks contextual conditions rather than lexical identity.
 
-\subsection{Forced 2-Token \code{"Answer:"} Prefix Calibration (\code{nf-1} $\to$ \code{nf-2})}
-Our first whole-layer pilot (\layer{14}, kit~\code{nf-1}) revealed a subtle calibration pitfall in LLM-as-a-judge log-probability scoring: when evaluated on \emph{mismatched} deranged null descriptions, the instruct model frequently hesitated to emit a choice letter, dropping median probability mass on $\{\code{a},\code{b},\code{c},\code{d}\}$ (\code{null\_median\_mass}) to 0.2683 vs.\ 0.9999 on own descriptions; a pre-\code{nf-2} \layer{2} trial similarly showed pooled choice mass of 0.818. A controlled prefix ablation on \layer{14} and \layer{2} (\code{answer\_prefix\_probe.json}) exposed a sharp tokenization effect:
+\subsection{Forced 2-Token \code{"Answer:"} Prefix Calibration (\code{nf-1} \texorpdfstring{$\to$}{->} \code{nf-2})}
+Our first whole-layer pilot (\layer{14}, kit~\code{nf-1}) revealed a subtle calibration pitfall in LLM-as-a-judge log-probability scoring: when evaluated on \emph{mismatched} deranged null descriptions, the instruct model frequently hesitated to emit a choice letter, dropping median probability mass on $\{\texttt{a},\texttt{b},\texttt{c},\texttt{d}\}$ (\code{null\_median\_mass}) to 0.2683 vs.\ 0.9999 on own descriptions; a pre-\code{nf-2} \layer{2} trial similarly showed pooled choice mass of 0.818. A controlled prefix ablation on \layer{14} and \layer{2} (\code{answer\_prefix\_probe.json}) exposed a sharp tokenization effect:
 \begin{itemize}
   \item \textbf{No assistant prefix (\code{nf-1}):} \layer{14} accuracy lead $+31.89$\,pp, \code{null\_median\_mass} $= 0.1091$ (\layer{2}: $0.0577$).
   \item \textbf{\code{"Answer: "} (trailing space):} Collapsed own choice mass to \textbf{0.0001} because Gemma-4's SentencePiece tokenizer expects leading-space letter tokens after a colon rather than bare letters following an explicit space token.
@@ -236,7 +236,7 @@ Every single one of the 30 lower layers passes paired one-sided Wilcoxon signed-
   \label{tab:audit_split}
   \begin{tabular}{@{}l r r r r r r@{}}
     \toprule
-    \textbf{4-Choice Gate Status} & \textbf{Audited} & \textbf{CF \code{fire} ($\ge r$)} & \textbf{CF \code{quiet}} & \textbf{Mean \code{fire}} & \textbf{Mean \code{quiet}} & \textbf{Pair \code{fire $>$ quiet}} \\
+    \textbf{4-Choice Gate Status} & \textbf{Audited} & \textbf{CF \code{fire} ($\ge 0.5\times$)} & \textbf{CF \code{quiet}} & \textbf{Mean \code{fire}} & \textbf{Mean \code{quiet}} & \textbf{Pair \code{fire $>$ quiet}} \\
     \midrule
     \textbf{Passed $\qemp \le 0.05$} & \textbf{1,537} & \textbf{38.76\%} & \textbf{5.05\%} & \textbf{0.4082} & \textbf{0.1119} & \textbf{79.71\%} \\
     Failed $\qemp \le 0.05$ & 2,199 & 15.14\% & 4.11\% & 0.2302 & 0.1138 & 64.11\% \\
@@ -245,6 +245,7 @@ Every single one of the 30 lower layers passes paired one-sided Wilcoxon signed-
 \end{table}
 
 % ============================================================================
+\newpage
 \section{Upper-Half Output-Side Causal Push Census (\layer{30}--\layer{59})}
 \label{sec:upper}
 
@@ -274,7 +275,7 @@ Single-pool whole-layer reads (\layer{30}--\layer{54}) are judged against six lo
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{fig3_upper_push_dynamics.pdf}
-  \caption{\textbf{Upper-half (\layer{30}--\layer{59}) output-side push dynamics.} \textbf{(A1)} Strongest random-direction control outlier top-word $z$-score across \layer{30}--\layer{54} (2,048 controls/layer), exposing the \layer{34}--\layer{38} fluent language-switching control spike (e.g., \layer{35} ``yang'', \layer{36} Vietnamese ``m\^{o}t'') that suppresses single-pool BH $q \le 0.05$ yield on \layer{34}--\layer{36} relative to the calibrated core (\layer{40}--\layer{52}, control max $z \approx 7.3$--$9.9$ aside from \layer{41} ``que''). \textbf{(A2)} Kit~8 (\layer{55}--\layer{59}) dual-control \code{U2} Track~2A (behavioral) and Track~2B (weight-word) yields with hatched bars marking missed tracks (\layer{57}/\layer{58} 2A, \layer{59} 2B; 0/2,048 cross-pool FDR on all five layers). \textbf{(B)} Empirical survival curves $P(\mathrm{mass} \ge x)$ for all 21,504 MLP neurons vs.\ 2,048 isotropic controls on representative layers \layer{36}, \layer{45}, \layer{52}, and \layer{58}.}
+  \caption{\textbf{Upper-half (\layer{30}--\layer{59}) output-side push dynamics.} \textbf{(A1)} Strongest random-direction control outlier top-word $z$-score across \layer{30}--\layer{54} (2,048 controls/layer), exposing the \layer{34}--\layer{38} fluent language-switching control spike (e.g., \layer{35} ``yang'', \layer{36} Vietnamese ``m\d{\^o}t'') that suppresses single-pool BH $q \le 0.05$ yield on \layer{34}--\layer{36} relative to the calibrated core (\layer{40}--\layer{52}, control max $z \approx 7.3$--$9.9$ aside from \layer{41} ``que''). \textbf{(A2)} Kit~8 (\layer{55}--\layer{59}) dual-control \code{U2} Track~2A (behavioral) and Track~2B (weight-word) yields with hatched bars marking missed tracks (\layer{57}/\layer{58} 2A, \layer{59} 2B; 0/2,048 cross-pool FDR on all five layers). \textbf{(B)} Empirical survival curves $P(\mathrm{mass} \ge x)$ for all 21,504 MLP neurons vs.\ 2,048 isotropic controls on representative layers \layer{36}, \layer{45}, \layer{52}, and \layer{58}.}
   \label{fig:upper_push}
 \end{figure}
 
@@ -502,9 +503,9 @@ Tables~\ref{tab:app_lower} and~\ref{tab:app_upper} report layer-by-layer yields,
     L5  &  6 &  60/0.5 & nf-2 & 16,929 & 0.583/0.281 & +25.6 &  7,327 (34.1\%) &  6,646 &  7,698 & 1.49\% & 5.1e-17 (66.9\%) & 16.82 \\
     L6  &  7 &  60/0.3 & nf-2 & 13,783 & 0.604/0.278 & +29.9 &  6,712 (31.2\%) &  6,818 &  7,260 & 0.10\% & 3.0e-18 (66.9\%) & 13.61 \\
     L7  &  8 &  60/0.5 & nf-2 & 15,606 & 0.579/0.288 & +25.7 &  6,786 (31.6\%) &  5,574 &  6,951 & 1.89\% & 6.9e-18 (71.6\%) & 16.10 \\
-    L8  &  9 &  60/0.5 & nf-2 & 15,380 & 0.601/0.304 & +25.3 &  6,694 (31.1\%) &  5,388 &  6,852 & 2.93\% & 3.3e-15 (61.7\%) & 15.89 \\
+    L8  &  9 &  60/0.5 & nf-2 & 15,380 & 0.601/0.304 & +25.4 &  6,694 (31.1\%) &  5,388 &  6,852 & 2.93\% & 3.3e-15 (61.7\%) & 15.89 \\
     L9  & 10 &  60/0.5 & nf-2 & 14,527 & 0.543/0.300 & +19.3 &  4,786 (22.3\%) &  1,922 &  4,786 & 2.02\% & 9.2e-19 (70.0\%) & 15.64 \\
-    L10 & 11 &  60/0.3 & nf-2 &  9,926 & 0.559/0.279 & +24.5 &  4,030 (18.7\%) &  3,899 &  4,324 & 0.29\% & 9.2e-17 (65.9\%) &  5.48 \\
+    L10 & 11 &  60/0.3 & nf-2 &  9,926 & 0.559/0.279 & +24.4 &  4,030 (18.7\%) &  3,899 &  4,324 & 0.29\% & 9.2e-17 (65.9\%) &  5.48 \\
     L11 & 12 &  60/0.3 & nf-2 & 13,064 & 0.642/0.269 & +28.0 &  7,379 (34.3\%) &  8,078 &  8,343 & 0.24\% & 1.1e-19 (75.3\%) & 13.72 \\
     L12 & 13 &  60/0.5 & nf-2 & 13,759 & 0.649/0.279 & +30.5 &  8,020 (37.3\%) &  7,972 &  8,606 & 1.53\% & 6.8e-21 (81.0\%) & 14.51 \\
     L13 & 14 &  60/0.5 & nf-2 & 13,083 & 0.637/0.265 & +33.9 &  7,568 (35.2\%) &  8,448 &  8,656 & 0.30\% & 2.0e-19 (75.8\%) & 13.55 \\
@@ -512,7 +513,7 @@ Tables~\ref{tab:app_lower} and~\ref{tab:app_upper} report layer-by-layer yields,
     L15 & 16 &  60/0.5 & nf-2 & 15,821 & 0.612/0.290 & +25.5 &  7,816 (36.3\%) &  6,422 &  7,982 & 1.48\% & 9.3e-17 (69.0\%) & 16.76 \\
     \midrule
     L16 & 17 & 112/0.5 & nf-2 & 13,081 & 0.627/0.263 & +33.2 &  7,463 (34.7\%) &  7,865 &  8,239 & 0.99\% & 2.2e-18 (73.4\%) & 18.16 \\
-    L17 & 18 & 112/0.5 & nf-2 & 11,260 & 0.646/0.265 & +34.1 &  6,681 (31.1\%) &  7,365 &  7,573 & 0.35\% & 1.1e-19 (78.6\%) & 15.87 \\
+    L17 & 18 & 112/0.5 & nf-2 & 11,260 & 0.646/0.265 & +34.0 &  6,681 (31.1\%) &  7,365 &  7,573 & 0.35\% & 1.1e-19 (78.6\%) & 15.87 \\
     L18 & 19 & 112/0.3 & nf-2 & 15,008 & 0.642/0.269 & +34.5 &  8,865 (41.2\%) &  9,670 & 10,014 & 0.84\% & 2.8e-16 (72.1\%) & 20.02 \\
     L19 & 20 & 112/0.5 & nf-2 & 15,551 & 0.570/0.270 & +27.8 &  7,034 (32.7\%) &  5,789 &  7,320 & 1.20\% & 2.4e-19 (64.6\%) & 20.83 \\
     L20 & 21 & 112/0.5 & nf-2 & 15,346 & 0.553/0.276 & +24.6 &  6,004 (27.9\%) &  6,047 &  6,737 & 0.91\% & 2.1e-16 (68.0\%) & 11.28 \\
