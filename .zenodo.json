@@ -1,0 +1,67 @@
+{
+  "title": "Theodolite: a 60-layer neuron atlas, calibrated census, and weight-editing instrument for Gemma-4-31B-it",
+  "version": "1.0.0",
+  "publication_date": "2026-12-28",
+  "upload_type": "software",
+  "license": "Apache-2.0",
+  "language": "eng",
+  "description": "Theodolite is an interactive mechanistic interpretability workbench, non-destructive weight-space editing (Levelling) suite, and complete 60-layer, 1,290,240-neuron census of Gemma-4-31B-it (google/gemma-4-31B-it-qat-w4a16-ct, snapshot 52f3f65bc7a02d555763bc923bd1d9094898219d). All 60 MLP layers are mapped across two explicitly separated, non-parametrically calibrated tracks: L0-L29 Input-Side Natural-Firing (natural_firing_4c: 185,579 neurons at emp_q <= 0.05, 175,156 at margin_fdp05, 200,928 union, calibrated against 61,440 deranged null controls and 3,840 counterfactual forward-pass causality audits; 25/25 volunteer layers bit-exact match to home RTX 5090 in 5.3-9.4 MB zero-raw-text bundles) and L30-L59 Output-Side Causal Push (21,479,658 rollout answers across 30 layers; 113,117 L30-L54 verdict q <= 0.05 + 30,544 L55-L59 Kit 8 dual-control U2 passing union = 143,661 registered validated neurons; 138,442 single-pool units.jsonl q <= 0.05; 22/30 calibrated layers). Companion Parquet dataset and Neuronpedia-compatible explanations are hosted at https://huggingface.co/datasets/anon135/theodolite-gemma4-31b-census.",
+  "creators": [
+    {
+      "name": "Juul, Eric"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "@Zlorthishen",
+      "type": "DataCollector"
+    },
+    {
+      "name": "ReimusArmpit",
+      "type": "DataCollector"
+    },
+    {
+      "name": "Kimi-chan",
+      "type": "DataCollector"
+    },
+    {
+      "name": "eigentactics",
+      "type": "DataCollector"
+    },
+    {
+      "name": "Theodolite Anonymous Volunteer Claim Contributors (volunteers/BOARD.md & volunteers/NF_BOARD.md)",
+      "type": "DataCollector"
+    }
+  ],
+  "keywords": [
+    "mechanistic interpretability",
+    "neuron census",
+    "neuron atlas",
+    "Gemma-4-31B-it",
+    "GeGLU neurons",
+    "automated interpretability",
+    "natural firing",
+    "activation steering",
+    "direct logit attribution",
+    "logit lens",
+    "weight editing",
+    "Hugging Face dataset",
+    "Neuronpedia",
+    "large language models"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/whp199/theodolite",
+      "relation": "isSupplementTo",
+      "scheme": "url",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://huggingface.co/datasets/anon135/theodolite-gemma4-31b-census",
+      "relation": "isSupplementedBy",
+      "scheme": "url",
+      "resource_type": "dataset"
+    }
+  ],
+  "notes": "49 of the 60 census layers were contributed by community volunteers (@Zlorthishen, ReimusArmpit, Kimi-chan, eigentactics, and anonymous claim contributors listed in volunteers/BOARD.md and volunteers/NF_BOARD.md) under cryptographic canary and spot-check verification, with zero raw corpus text persisted in any lower-half artifact. Independent research, not affiliated with or endorsed by Google LLC."
+}

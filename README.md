@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="#60-layer-census--dataset--quick-access">Dataset &amp; Report</a> ·
   <a href="#levelling--weight-space-editing">Levelling</a> ·
   <a href="#mind-pad--live-thinking-microscope">Mind Pad</a> ·
   <a href="#the-atlas--census">The Atlas</a> ·
@@ -22,7 +23,7 @@
 </p>
 
 <p align="center">
-  <sub>Census status: <b>30/30 upper Push layers (L30–L59) complete</b> (<a href="https://github.com/whp199/theodolite/issues/1">Issue #1</a>) · <b>10/30 lower Natural-Firing layers (L0–L29) complete, L17 running</b> (<a href="https://github.com/whp199/theodolite/issues/13">Issue #13</a> · <a href="VOLUNTEERS_LOWER.md">Take a lower layer</a>)</sub>
+  <sub><b>60/60 Census Complete (1,290,240 MLP neurons):</b> <b>30/30 upper Push layers (L30–L59)</b> (<a href="https://github.com/whp199/theodolite/issues/1">Issue #1</a>) · <b>30/30 lower Natural-Firing layers (L0–L29)</b> (<a href="https://github.com/whp199/theodolite/issues/13">Issue #13</a> · 185,579 <code>emp_q≤0.05</code> / 200,928 union · 25/25 volunteer layers bit-exact) · <a href="docs/CENSUS_REPORT.md">Technical Report</a> · <a href="https://huggingface.co/datasets/anon135/theodolite-gemma4-31b-census">HF Dataset</a></sub>
 </p>
 
 ---
@@ -33,6 +34,22 @@
   <img src="docs/readme/two-readings.png" width="100%"
        alt="Two ways to read Theodolite: rubrics in red italic for first-time readers, and the apparatus with formulas, raw values, and full controls for researchers.">
 </p>
+
+---
+
+## 60-Layer Census — Dataset & Quick Access
+
+All **60 layers (1,290,240 MLP neurons)** of `google/gemma-4-31B-it-qat-w4a16-ct` are now mapped across two explicitly separated, non-parametrically calibrated tracks: **Input-Side Natural-Firing (`L0–L29`)** (`185,579` neurons at `emp_q <= 0.05`, `175,156` at `margin_fdp05`, `200,928` union; calibrated against `61,440` deranged nulls and `3,840` counterfactual forward-pass audits) and **Output-Side Causal Push (`L30–L59`)** (`113,117` `L30–L54` verdict `q <= 0.05` + `30,544` `L55–L59` Kit 8 dual-control `U2` passing union = `143,661` registered validated neurons; `138,442` single-pool `.units.jsonl` `q <= 0.05`).
+
+<p align="center">
+  <img src="docs/readme/census-60layers.png" width="100%"
+       alt="Theodolite 60-layer neuron census depth profile across all 1,290,240 MLP neurons of Gemma-4-31B-it: L0-L29 Input-Side Natural-Firing yield curve alongside L30-L59 Output-Side Causal Push yield curve, marking the L29/L30 causal boundary, regime/calibration bands, and key totals.">
+</p>
+
+- **Hugging Face Dataset (Apache-2.0 Parquet + Neuronpedia Export):** [`anon135/theodolite-gemma4-31b-census`](https://huggingface.co/datasets/anon135/theodolite-gemma4-31b-census) — all 6 subsets (`layer_manifest`, `lower_natural_firing`, `upper_push_units`, `lower_deranged_nulls`, `lower_causal_audits`, `neuronpedia_explanations`) with zero raw corpus text.
+- **60-Layer Technical Report:** [`docs/CENSUS_REPORT.md`](docs/CENSUS_REPORT.md) — full 60-layer tables, `L29`/`L30` causal asymmetry analysis, forced `Answer:` prefix & deranged-null calibration, counterfactual causality audits, bit-exact consumer-GPU verification protocol, and indexing contract.
+- **Zero-GPU Static Web Explorer:** [`docs/explorer/`](docs/explorer/) — browser-only DuckDB-WASM concept search across all 60 layers directly over the published Parquet files.
+- **Python / Colab Quickstart:** [`examples/census_quickstart.ipynb`](examples/census_quickstart.ipynb) — load from Hugging Face via `datasets` / `duckdb`, search across `L0–L59`, and export PyTorch hooks or `llama.cpp` steering vectors.
 
 ---
 
@@ -60,7 +77,8 @@
   </tr>
 </table>
 
-*Full architecture, Claim Gate rules, trial-of-record history, and owner rulings: [docs/LEVELLING.md](docs/LEVELLING.md) · [ARCHITECTURE §7](ARCHITECTURE.md).*
+*Full architecture, Claim Gate rules, trial-of-record history, and owner rulings: [docs/LEVELLING.md](docs/LEVELLING.md) · [ARCHITECTURE §7](ARCHITECTURE.md).*  
+*First end-to-end 31B `trial-5` public reproducibility showcase (census-discovered neurons `L44 N13951`, `L53 N4299`, `L58 N18840` on `pronoun_pull`, offline Level Book hash-chain replay, bit-exact GGUF LoRA export, and live `llama-server` verification — honestly noting the `near_misses` ratio gate miss): [docs/LEVELLING_SHOWCASE.md](docs/LEVELLING_SHOWCASE.md).*
 
 ---
 
@@ -225,13 +243,15 @@ This is research software — treat any single sighting as a lead, not a proof:
 
 | Guide | What’s inside |
 |---|---|
-| [docs/LEVELLING.md](docs/LEVELLING.md) | Weight-space Levelling architecture, LLM Scientist tools, Claim Gate, trials of record, rulings & PR history |
+| [docs/CENSUS_REPORT.md](docs/CENSUS_REPORT.md) | Complete 60-layer Gemma-4-31B-it technical report, tables, `L29`/`L30` asymmetry, calibration & causality audits |
+| [docs/LEVELLING.md](docs/LEVELLING.md) · [docs/LEVELLING_SHOWCASE.md](docs/LEVELLING_SHOWCASE.md) | Weight-space Levelling architecture, Claim Gate, rulings & PR history, plus the 31B `trial-5` public reproducibility showcase & GGUF LoRA verification |
 | [docs/INSTRUMENT.md](docs/INSTRUMENT.md) | Mind Pad, Instrument, Layer Leaf, Neuron Folio, Landmarks, Nudge, Vault, and literature glossary |
 | [docs/ATLAS.md](docs/ATLAS.md) | The 1.29M-neuron Atlas, volunteer census layer-by-layer record, and steering vector checks |
+| [docs/explorer/](docs/explorer/) · [examples/census_quickstart.ipynb](examples/census_quickstart.ipynb) | Zero-GPU browser explorer (DuckDB-WASM) and Python/Colab quickstart for the [HF Dataset](https://huggingface.co/datasets/anon135/theodolite-gemma4-31b-census) |
 | [docs/SETUP.md](docs/SETUP.md) | Full installation, CPU/GGUF paths, Scientist backends, rented GPUs, and repository map |
 | [docs/TRUST.md](docs/TRUST.md) | Instrument audit table, label gate, cautions, foundations, and AI provenance |
 | [docs/FINDINGS.md](docs/FINDINGS.md) | Summary of the first study (full report in [experiments/REPORT.md](experiments/REPORT.md)) |
-| [VOLUNTEERS.md](VOLUNTEERS.md) · [VOLUNTEERS_LOWER.md](VOLUNTEERS_LOWER.md) | How to run an upper Push layer (`L30–L59`) or lower Natural-Firing layer (`L0–L29`) on a 24 GB+ GPU |
+| [VOLUNTEERS.md](VOLUNTEERS.md) · [VOLUNTEERS_LOWER.md](VOLUNTEERS_LOWER.md) | Upper Push (`L30–L59`) and lower Natural-Firing (`L0–L29`) volunteer kits & verification protocols |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Tensor contracts, GGUF export, and backend specifications |
 | [ROADMAP.md](ROADMAP.md) · [docs/ROADMAP_ARCHIVE.md](docs/ROADMAP_ARCHIVE.md) · [COMPUTE.md](COMPUTE.md) · [REFERENCES.md](REFERENCES.md) | Active priorities, historical archive, job costs, and bibliography |
 
@@ -241,14 +261,15 @@ This is research software — treat any single sighting as a lead, not a proof:
 
 ```bibtex
 @software{juul_theodolite_2026,
-  author = {Juul, Eric},
-  title  = {Theodolite: an atlas and census of the neurons of Gemma-4-31B-it, and the instrument to read them with},
-  year   = {2026},
-  url    = {https://github.com/whp199/theodolite}
+  author  = {Juul, Eric},
+  title   = {Theodolite: a 60-layer neuron atlas, calibrated census, and weight-editing instrument for Gemma-4-31B-it},
+  version = {1.0.0},
+  year    = {2026},
+  url     = {https://github.com/whp199/theodolite}
 }
 ```
 
-When using a census layer, please credit the volunteers listed on [the census board](https://github.com/whp199/theodolite/issues/1) and cite the foundational work in [REFERENCES.md](REFERENCES.md).
+See [`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json) for structured software and dataset citation metadata. When using census layers, please credit the community volunteers listed on [the upper Push board](https://github.com/whp199/theodolite/issues/1) and [the lower Natural-Firing board](https://github.com/whp199/theodolite/issues/13) (`@Zlorthishen`, `ReimusArmpit`, `Kimi-chan`, `eigentactics`, and anonymous claim contributors) and cite the foundational work in [REFERENCES.md](REFERENCES.md).
 
 **License & Provenance.** Licensed under **Apache License 2.0** ([`LICENSE`](LICENSE); third-party attributions and derived-file notes in [`NOTICE`](NOTICE)). AI assistance and provenance details are documented in [docs/TRUST.md](docs/TRUST.md#provenance-ai-assistance--foundations). Independent research, not affiliated with or endorsed by Google LLC.
 

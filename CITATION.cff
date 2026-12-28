@@ -1,16 +1,41 @@
 cff-version: 1.2.0
-message: "If Theodolite, its atlas or its census helps your work, please cite it as below."
+message: "If Theodolite, its atlas, or its 60-layer Gemma-4-31B-it neuron census helps your work, please cite it as below."
 type: software
-title: "Theodolite: an atlas and census of the neurons of Gemma-4-31B-it, and the instrument to read them with"
+version: "1.0.0"
+date-released: "2026-12-28"
+title: "Theodolite: a 60-layer neuron atlas, calibrated census, and weight-editing instrument for Gemma-4-31B-it"
+abstract: "An open mechanistic interpretability workbench and complete 60-layer, 1,290,240-neuron census of Gemma-4-31B-it (google/gemma-4-31B-it-qat-w4a16-ct), pairing Input-Side Natural-Firing (L0-L29; 185,579 emp_q<=0.05, 175,156 margin_fdp05, 200,928 union, 61,440 deranged nulls, 3,840 counterfactual forward-pass audits) with Output-Side Causal Push (L30-L59; 138,442 single-pool q<=0.05, 143,661 registered verdict/U2 passing), non-destructive weight-space Levelling, and portable GGUF LoRA/control-vector export."
 authors:
   - family-names: Juul
     given-names: Eric
 repository-code: "https://github.com/whp199/theodolite"
 url: "https://github.com/whp199/theodolite"
+identifiers:
+  - type: url
+    value: "https://huggingface.co/datasets/anon135/theodolite-gemma4-31b-census"
+    description: "60-layer Gemma-4-31B-it Theodolite Neuron Census Dataset (Apache-2.0 Parquet + Neuronpedia export)"
 license: Apache-2.0
 keywords:
-  - interpretability
-  - neurons
-  - Gemma
+  - mechanistic interpretability
+  - neuron census
+  - neuron atlas
+  - Gemma-4-31B-it
+  - GeGLU neurons
+  - automated interpretability
   - logit lens
+  - direct logit attribution
   - activation steering
+  - weight editing
+  - dataset
+  - Hugging Face dataset
+  - Neuronpedia
+references:
+  - type: dataset
+    title: "Theodolite 60-Layer Neuron Census of Gemma-4-31B-it"
+    authors:
+      - family-names: Juul
+        given-names: Eric
+      - name: "Theodolite Volunteer Contributors (@Zlorthishen, ReimusArmpit, Kimi-chan, eigentactics, and anonymous claim contributors)"
+    year: 2026
+    url: "https://huggingface.co/datasets/anon135/theodolite-gemma4-31b-census"
+    license: Apache-2.0
