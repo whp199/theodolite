@@ -7,7 +7,7 @@ Produces reproducible, Apache-2.0 Parquet subsets + Neuronpedia-compatible JSONL
   - data/lower_deranged_nulls/train-00000-of-00001.parquet     (61,440 deranged null evaluations, L0-L29)
   - data/lower_causal_audits/train-00000-of-00001.parquet      (3,840 counterfactual causal audits, L0-L29)
   - data/upper_push_units/train-00000-of-00001.parquet         (706,560 rows = 645,120 neurons + 61,440 controls, L30-L59)
-  - data/neuronpedia_explanations/train-00000-of-00001.parquet (354,686 validated explanations, L0-L59)
+  - data/neuronpedia_explanations/train-00000-of-00001.parquet (344,749 validated explanations, L0-L59)
   - neuronpedia/explanations.jsonl.gz                          (standard Neuronpedia bulk JSONL)
   - README.md                                                  (HF Dataset Card with YAML configs)
   - export_manifest.json                                       (checksums, row counts, schema audit)
@@ -687,8 +687,8 @@ def build_upper_tables(
     push_board: Dict[str, Any],
     push_claims: Dict[Tuple[int, str], Dict[str, Any]],
     model_commit_sha: str,
-) -> Tuple[pa.Table, List[Dict[str, Any]], List[Dict[str, Any]]]:
-    """Build upper_push_units (neurons + random controls), L30-L59 manifest rows, and NP records."""
+) -> Tuple[pa.Table, List[Dict[str, Any]], List[Dict[str, Any]], int, int]:
+    """Build upper_push_units (neurons + random controls), L30-L59 manifest rows, NP records, rollout sum, U2 union."""
     runs_root = atlas_dir / "census" / "runs"
     u2_root = results_dir / "u2_whole_read"
 
@@ -696,6 +696,8 @@ def build_upper_tables(
     control_records: List[Dict[str, Any]] = []
     manifest_rows: List[Dict[str, Any]] = []
     np_upper_rows: List[Dict[str, Any]] = []
+    total_rollout_rows = 0
+    total_u2_passing_union = 0
 
     for layer in range(30, 60):
         ufs = sorted(runs_root.glob(f"L{layer}-*.units.jsonl"))
@@ -705,6 +707,7 @@ def build_upper_tables(
         stem = uf.name.replace(".units.jsonl", "")
         design = stem.split("-", 1)[1]
         meta = json.loads((runs_root / f"{stem}.meta.json").read_text(encoding="utf-8"))
+        total_rollout_rows += int((meta.get("jobs") or {}).get("n") or 0)
         prov_path = runs_root / f"{stem}.provenance.json"
         prov = json.loads(prov_path.read_text(encoding="utf-8")) if prov_path.is_file() else {}
 
@@ -715,14 +718,42 @@ def build_upper_tables(
         reading_track = "u2_dual_control" if is_u2 else "single_control"
         unique_doses = sorted({float(d) for _, d in (meta.get("design") or [])})
 
-        u2_2a_set: set[int] = set()
-        u2_2b_set: set[int] = set()
-        u2_verdict: Dict[str, Any] = {}
-        if is_u2:
+        # Load layer verdicts BEFORE scanning units so failed gates/tracks are strictly gated out.
+        u2_2a_raw_set: set[int] = set()
+        u2_2b_raw_set: set[int] = set()
+        u2_2a_pass_set: set[int] = set()
+        u2_2b_pass_set: set[int] = set()
+        if not is_u2:
+            vdir = results_dir / f"census_L{layer}_whole"
+            vpath = vdir / f"L{layer}_verdict.whole.json"
+            if not vpath.is_file():
+                vpath = vdir / f"L{layer}_verdict.json"
+            vd = json.loads(vpath.read_text(encoding="utf-8"))
+            figs = (vd.get("readings") or {}).get("48", {}).get("figures", {})
+            verdict_pass = bool(vd.get("pass"))
+            mass_c_auc = float(figs["mass_c"]["auc"]) if "mass_c" in figs else None
+            rep_ab_auc = float(figs["rep_AB"]["auc"]) if "rep_AB" in figs else None
+            rep_ba_auc = float(figs["rep_BA"]["auc"]) if "rep_BA" in figs else None
+            u2_p2a = u2_p2b = None
+            u2_c2a = u2_c2b = None
+        else:
             nm = json.loads((u2_root / f"L{layer}_named.json").read_text(encoding="utf-8"))
-            u2_2a_set = {int(n) for n in nm.get("track_2a_dual05_n3", [])}
-            u2_2b_set = {int(n) for n in nm.get("track_2b_dual_q05", [])}
             u2_verdict = json.loads((u2_root / f"L{layer}_verdict.json").read_text(encoding="utf-8"))
+            verdict_pass = bool(u2_verdict.get("pass_whole"))
+            t2a = u2_verdict.get("track_2a_u2_tdec") or {}
+            vs_iso = t2a.get("vs_iso") or {}
+            mass_c_auc = float(vs_iso["mass_c_auc"]) if "mass_c_auc" in vs_iso else None
+            rep_ab_auc = float(vs_iso["rep_AB_auc"]) if "rep_AB_auc" in vs_iso else None
+            rep_ba_auc = float(vs_iso["rep_BA_auc"]) if "rep_BA_auc" in vs_iso else None
+            u2_p2a = bool(u2_verdict.get("pass_track_2a"))
+            u2_p2b = bool(u2_verdict.get("pass_track_2b"))
+            u2_2a_raw_set = {int(n) for n in nm.get("track_2a_dual05_n3", [])}
+            u2_2b_raw_set = {int(n) for n in nm.get("track_2b_dual_q05", [])}
+            u2_2a_pass_set = u2_2a_raw_set if u2_p2a else set()
+            u2_2b_pass_set = u2_2b_raw_set if u2_p2b else set()
+            u2_c2a = len(u2_2a_raw_set)
+            u2_c2b = len(u2_2b_raw_set)
+            total_u2_passing_union += len(u2_2a_pass_set | u2_2b_pass_set)
 
         layer_neurons: List[Dict[str, Any]] = []
         layer_controls: List[Dict[str, Any]] = []
@@ -750,8 +781,9 @@ def build_upper_tables(
                 is_neuron = kind == "neuron"
                 pass_q05 = bool(is_neuron and q_val is not None and q_val <= 0.05)
                 beats_all = bool(is_neuron and npct == 1.0)
-                u2_2a = (neu_id in u2_2a_set) if (is_neuron and is_u2) else None
-                u2_2b = (neu_id in u2_2b_set) if (is_neuron and is_u2) else None
+                # Strictly gate per-neuron U2 booleans by whether that layer PASSED Track 2A / Track 2B.
+                u2_2a = (neu_id in u2_2a_pass_set) if (is_neuron and is_u2) else None
+                u2_2b = (neu_id in u2_2b_pass_set) if (is_neuron and is_u2) else None
 
                 rec = {
                     "layer": layer,
@@ -796,7 +828,15 @@ def build_upper_tables(
                     layer_neurons.append(rec)
                     n_q05 += int(pass_q05)
                     n_beats_all += int(beats_all)
-                    if pass_q05 or beats_all or bool(u2_2a) or bool(u2_2b):
+                    # Validated Neuronpedia inclusion rule:
+                    # - L31-L54 (passed-gate single-control): pass_q05 OR beats_all_controls (excludes failed-gate L30)
+                    # - L55-L59 (dual-control U2): passing U2 tracks only (u2_pass_2a OR u2_pass_2b)
+                    include_in_np = (
+                        (bool(u2_2a) or bool(u2_2b))
+                        if is_u2
+                        else (verdict_pass and (pass_q05 or beats_all))
+                    )
+                    if include_in_np:
                         np_upper_rows.append(
                             {
                                 "modelId": NEURONPEDIA_MODEL_ID,
@@ -846,32 +886,6 @@ def build_upper_tables(
         layer_controls.sort(key=lambda x: (-x["mass"], x["neuron"]))
         neuron_records.extend(layer_neurons)
         control_records.extend(layer_controls)
-
-        # Verdict summary metrics for layer_manifest
-        if not is_u2:
-            vdir = results_dir / f"census_L{layer}_whole"
-            vpath = vdir / f"L{layer}_verdict.whole.json"
-            if not vpath.is_file():
-                vpath = vdir / f"L{layer}_verdict.json"
-            vd = json.loads(vpath.read_text(encoding="utf-8"))
-            figs = (vd.get("readings") or {}).get("48", {}).get("figures", {})
-            verdict_pass = bool(vd.get("pass"))
-            mass_c_auc = float(figs["mass_c"]["auc"]) if "mass_c" in figs else None
-            rep_ab_auc = float(figs["rep_AB"]["auc"]) if "rep_AB" in figs else None
-            rep_ba_auc = float(figs["rep_BA"]["auc"]) if "rep_BA" in figs else None
-            u2_p2a = u2_p2b = None
-            u2_c2a = u2_c2b = None
-        else:
-            verdict_pass = bool(u2_verdict.get("pass_whole"))
-            t2a = u2_verdict.get("track_2a_u2_tdec") or {}
-            vs_iso = t2a.get("vs_iso") or {}
-            mass_c_auc = float(vs_iso["mass_c_auc"]) if "mass_c_auc" in vs_iso else None
-            rep_ab_auc = float(vs_iso["rep_AB_auc"]) if "rep_AB_auc" in vs_iso else None
-            rep_ba_auc = float(vs_iso["rep_BA_auc"]) if "rep_BA_auc" in vs_iso else None
-            u2_p2a = bool(u2_verdict.get("pass_track_2a"))
-            u2_p2b = bool(u2_verdict.get("pass_track_2b"))
-            u2_c2a = len(u2_2a_set)
-            u2_c2b = len(u2_2b_set)
 
         board_layer = (push_board.get("layers") or {}).get(str(layer), {})
         claim_entry = push_claims.get((layer, str(prov.get("claim") or ""))) if prov else None
@@ -1017,7 +1031,7 @@ def build_upper_tables(
         ]
     )
     upper_table = pa.Table.from_pylist(all_upper, schema=upper_schema)
-    return upper_table, manifest_rows, np_upper_rows
+    return upper_table, manifest_rows, np_upper_rows, total_rollout_rows, total_u2_passing_union
 
 
 # --------------------------------------------------------------------------- Manifest & Neuronpedia
@@ -1176,9 +1190,12 @@ def render_dataset_card(
     manifest_rows: List[Dict[str, Any]],
     file_stats: Dict[str, Dict[str, Any]],
     np_gz_info: Dict[str, Any],
+    upper_rollout_rows: int,
+    u2_passing_union_count: int,
 ) -> str:
     lower_m = [r for r in manifest_rows if r["side"] == "input"]
     upper_m = [r for r in manifest_rows if r["side"] == "output"]
+    l14_row = next(r for r in lower_m if int(r["layer"]) == 14)
 
     tot_nf_elig = sum(int(r["eligible_units"]) for r in lower_m)
     tot_nf_ge8 = sum(int(r["evaluated_units"]) for r in lower_m)
@@ -1193,12 +1210,13 @@ def render_dataset_card(
 
     tot_push_q05 = sum(int(r["push_q05_count"]) for r in upper_m)
     tot_push_beats = sum(int(r["push_beats_all_controls_count"]) for r in upper_m)
-    tot_u2_2a = sum(int(r["u2_2a_count"] or 0) for r in upper_m)
-    tot_u2_2b = sum(int(r["u2_2b_count"] or 0) for r in upper_m)
+    tot_u2_2a_pass = sum(int(r["u2_2a_count"] or 0) for r in upper_m if r["u2_pass_2a"] is True)
+    tot_u2_2b_pass = sum(int(r["u2_2b_count"] or 0) for r in upper_m if r["u2_pass_2b"] is True)
     n_cal_upper = sum(1 for r in upper_m if r["doses_calibrated"] is True)
 
     np_rows_n = file_stats["neuronpedia_explanations"]["rows"]
     np_upper_n = np_rows_n - tot_nf_union
+    np_upper_l31_54 = np_upper_n - u2_passing_union_count
     total_tier1_mb = (
         sum(s["bytes"] for s in file_stats.values()) + np_gz_info["bytes"]
     ) / (1024 * 1024)
@@ -1226,7 +1244,9 @@ def render_dataset_card(
                 cal_str = "yes*"
             y1 = f"{int(r['push_q05_count']):,} ({int(r['push_q05_count'])/TOTAL_NEURONS_PER_LAYER:.1%})"
             if L >= 55:
-                y2 = f"beats all: {int(r['push_beats_all_controls_count']):,} · U2 2A:{int(r['u2_2a_count']):,}/2B:{int(r['u2_2b_count']):,}"
+                s2a = f"{int(r['u2_2a_count']):,}" + ("" if r["u2_pass_2a"] else "(miss)")
+                s2b = f"{int(r['u2_2b_count']):,}" + ("" if r["u2_pass_2b"] else "(miss)")
+                y2 = f"beats all: {int(r['push_beats_all_controls_count']):,} · U2 2A:{s2a} / 2B:{s2b}"
             else:
                 y2 = f"beats all 2,048: {int(r['push_beats_all_controls_count']):,}"
             td = f"`push` / `{r['design']}`"
@@ -1290,7 +1310,7 @@ A complete, calibrated, Apache-2.0 60-layer feed-forward neuron census of **`{MO
 > - **Layers 0–29 (Pages 1–30) — Input-Side Natural-Firing (`natural_firing_4c`, kit `nf-2` / `nf-1`):** Measures *when a neuron fires* on unseen text, authored from `doc_h0` firing events and blind-scored via 4-choice near-miss log-probability on unseen `doc_h1` documents against **61,440** same-layer deranged pattern nulls (`2,048/layer`) plus **3,840** counterfactual forward-pass causality audits (`128/layer`).
 >   - **{tot_nf_elig:,}** eligible neuron faces evaluated (**{tot_nf_ge8:,}** with `>= 8` unseen items); **{tot_nf_q05:,}** pass `q_emp <= 0.05` (BH calibrated to each layer's empirical null), **{tot_nf_m05:,}** pass non-parametric `margin_fdp <= 0.05`, **{tot_nf_union:,}** in their union (**{tot_nf_gpu_h:.2f} GPU-hours**; **{nf_bit_exact}/{nf_vol_count}** volunteer layers bit-exact to the home RTX 5090).
 > - **Layers 30–59 (Pages 31–60) — Output-Side Push (`push`, kits 1–8 + U2 dual-control):** Measures *what the model writes when a neuron's write direction is pushed* across fixed prompts, ranked against **2,048** matched random-direction controls per layer (`61,440` controls total).
->   - **645,120** MLP neurons (`30 × 21,504`) + **61,440** matched random controls; **{tot_push_q05:,}** neurons pass `q <= 0.05`, **{tot_push_beats:,}** strictly beat all 2,048 random controls (`null_pct == 1.0`), plus dual-control `U2` tracks on L55–L59 (**{tot_u2_2a:,}** Track 2A, **{tot_u2_2b:,}** Track 2B).
+>   - **645,120** MLP neurons (`30 × 21,504`) + **61,440** matched random controls; **{tot_push_q05:,}** neurons pass single-pool `q <= 0.05`, **{tot_push_beats:,}** strictly beat all 2,048 random controls (`null_pct == 1.0`), plus passing dual-control `U2` tracks on L55–L59 (**{tot_u2_2a_pass:,}** Track 2A on L55/L56/L59, **{tot_u2_2b_pass:,}** Track 2B on L55–L58, **{u2_passing_union_count:,}** passing union).
 
 ---
 
@@ -1318,9 +1338,9 @@ A complete, calibrated, Apache-2.0 60-layer feed-forward neuron census of **`{MO
 | `lower_deranged_nulls` | `data/lower_deranged_nulls/train-00000-of-00001.parquet` | {file_stats['lower_deranged_nulls']['rows']:,} | {_fmt_size(file_stats['lower_deranged_nulls']['bytes'])} | All 61,440 same-layer deranged pattern calibration nulls (`2,048/layer × 30`) used to calibrate `p0_emp` and empirical FDP thresholds. |
 | `lower_causal_audits` | `data/lower_causal_audits/train-00000-of-00001.parquet` | {file_stats['lower_causal_audits']['rows']:,} | {_fmt_size(file_stats['lower_causal_audits']['bytes'])} | All 3,840 forward-pass counterfactual causality audits (`128 faces/layer × 30`: `behind_3ctx` on L0–L22, `written_long` on L23–L29) with synthetic `fire`/`quiet`/`other_fire` activations. |
 | `upper_push_units` | `data/upper_push_units/train-00000-of-00001.parquet` | {file_stats['upper_push_units']['rows']:,} | {_fmt_size(file_stats['upper_push_units']['bytes'])} | All 30 L30–L59 `*.units.jsonl` standardized (`645,120` `kind='neuron'` + `61,440` `kind='random'` controls; sorted by `kind, layer, -mass`), with `design`, `kit`, `doses_calibrated`, `z`, `mass`, `p`, `q`, `null_pct`, `beats_all_controls`, `u2_pass_2a`, `u2_pass_2b`, `words_text`, `top_words`, `shift`, collapse flags, and dose metrics. |
-| `neuronpedia_explanations` | `data/neuronpedia_explanations/train-00000-of-00001.parquet` | {file_stats['neuronpedia_explanations']['rows']:,} | {_fmt_size(file_stats['neuronpedia_explanations']['bytes'])} | Neuronpedia-compatible explanation records mapping all **{tot_nf_union:,}** validated L0–L29 natural-firing neurons (`{{L}}-mlp-theodolite-nf`) and **{np_upper_n:,}** validated L30–L59 push neurons (`{{L}}-mlp-theodolite-push`). Also mirrored as standard bulk JSONL at `neuronpedia/explanations.jsonl.gz` ({_fmt_size(np_gz_info['bytes'])}). |
+| `neuronpedia_explanations` | `data/neuronpedia_explanations/train-00000-of-00001.parquet` | {file_stats['neuronpedia_explanations']['rows']:,} | {_fmt_size(file_stats['neuronpedia_explanations']['bytes'])} | Neuronpedia-compatible explanation records mapping all **{tot_nf_union:,}** validated L0–L29 natural-firing neurons (`{{L}}-mlp-theodolite-nf`: `pass_emp_q05 OR pass_margin_fdp05`) and **{np_upper_n:,}** validated passed-gate L31–L59 push neurons (`{{L}}-mlp-theodolite-push`: **{np_upper_l31_54:,}** on passed-gate L31–L54 [`pass_q05 OR beats_all_controls`, excluding failed-gate L30] + **{u2_passing_union_count:,}** on passing U2 tracks of L55–L59 [`u2_pass_2a OR u2_pass_2b`]). Also mirrored as standard bulk JSONL at `neuronpedia/explanations.jsonl.gz` ({_fmt_size(np_gz_info['bytes'])}). |
 
-*Note on Tier-2 raw archives (not bundled in Tier-1):* The 30 upper-layer seekable Zstandard rollout archives (`atlas_data/census/runs/*.jsonl.zst` + `.idx`, **28 GB**, ~16.9M pushed generations) and raw lower-layer phase artifacts (`atlas_data/census/natural_firing/`, **1.6 GB**) can be reproduced directly via Theodolite or hosted separately as Tier-2.
+*Note on Tier-2 raw archives (not bundled in Tier-1):* The 30 upper-layer seekable Zstandard rollout archives (`atlas_data/census/runs/*.jsonl.zst` + `.idx`, **28 GB**, **{upper_rollout_rows:,}** pushed rollout answers / ~{upper_rollout_rows / 1e6:.1f}M) and raw lower-layer phase artifacts (`atlas_data/census/natural_firing/`, **1.6 GB**) can be reproduced directly via Theodolite or hosted separately as Tier-2.
 
 ---
 
@@ -1381,8 +1401,8 @@ Treat every single-neuron entry as a **calibrated lead, not proof of a monoseman
    - `L36` (`match_ceil`): `doses_calibrated = True` by trial, but its whole-layer run missed one lower-dose carry gate by `0.006` (`0.564` vs `0.57`), marked `yes*` below.
    - `L34–L36`: Outlier random directions induced non-English language shifts without text collapse, depressing single-control BH `q <= 0.05` counts to `0` even though whole-layer AUCs (`0.63–0.76`) passed.
    - `L53–L54` (`match_things`): `doses_calibrated = False` (passed single-control whole-layer checks).
-   - `L55–L59` (`match_things`, `U2` dual-control): `doses_calibrated = False`; validated under pre-registered dual-control (`columns` + `isotropic`) Track 2A / Track 2B reads (`u2_pass_2a`, `u2_pass_2b`).
-3. **Lower-Half `nf-1` vs `nf-2` (`L14`):** `L14` was the initial `nf-1` whole-layer home pilot prior to locking the forced `Answer:` judge prefix in `nf-2` (`L0–L13`, `L15–L29`); its `q_emp` and empirical FDP remain calibrated against its own 2,048 deranged nulls (`null_q05_rate = 0.34%`, causal audit `Wilcoxon p = 8.2e-17`).
+   - `L55–L59` (`match_things`, `U2` dual-control): `doses_calibrated = False`; validated under pre-registered dual-control (`columns` + `isotropic`) Track 2A / Track 2B reads (`u2_pass_2a` gated to passing layers `L55, L56, L59` = **{tot_u2_2a_pass:,}**; `u2_pass_2b` gated to passing layers `L55–L58` = **{tot_u2_2b_pass:,}**; **{u2_passing_union_count:,}** passing union; failed tracks `L57/L58` 2A and `L59` 2B are marked `(miss)` and set `False` in `upper_push_units` and excluded from `neuronpedia_explanations`).
+3. **Lower-Half `nf-1` vs `nf-2` (`L14`):** `L14` was the initial `nf-1` whole-layer home pilot prior to locking the forced `Answer:` judge prefix in `nf-2` (`L0–L13`, `L15–L29`); its `q_emp` and empirical FDP remain calibrated against its own 2,048 deranged nulls (`null_q05_rate = {float(l14_row['nf_null_q05_rate']):.2%}`, causal audit `Wilcoxon p = {float(l14_row['nf_causal_wilcoxon_p']):.1e}`).
 4. **Quantized Checkpoint (`QAT W4A16`):** All measurements were taken on `google/gemma-4-31B-it-qat-w4a16-ct` (commit `{model_commit_sha}`) with greedy decoding, thinking off, and `<bos>` unpushed. Activations and steering magnitudes on BF16 or GGUF quantizations may differ slightly.
 5. **Collapse-Flagged Upper Units:** In `upper_push_units`, check `has_collapse`, `collapse_mass`, and `mass_shown` to separate clean lexical themes from repetitive collapse tokens.
 
@@ -1470,7 +1490,23 @@ def verify_staged_export(out_dir: Path) -> Dict[str, Any]:
     up_beats = int(np.sum(upu["beats_all_controls"].to_numpy(zero_copy_only=False)))
     assert up_q05 == 138_442, f"Expected 138442 upper pass_q05, got {up_q05}"
     assert up_beats == 48_408, f"Expected 48408 upper beats_all_controls, got {up_beats}"
-    assert np_t.num_rows == 354_686, f"Expected 354686 neuronpedia explanations, got {np_t.num_rows}"
+
+    # Verify strict U2 passing-track gating in upper_push_units
+    upu_layers = upu["layer"].to_pylist()
+    u2_2a_vals = upu["u2_pass_2a"].to_pylist()
+    u2_2b_vals = upu["u2_pass_2b"].to_pylist()
+    u2_2a_cnt = sum(1 for v in u2_2a_vals if v is True)
+    u2_2b_cnt = sum(1 for v in u2_2b_vals if v is True)
+    u2_union_cnt = sum(1 for a, b in zip(u2_2a_vals, u2_2b_vals) if (a is True or b is True))
+    assert u2_2a_cnt == 7_600, f"Expected 7600 gated u2_pass_2a, got {u2_2a_cnt}"
+    assert u2_2b_cnt == 27_309, f"Expected 27309 gated u2_pass_2b, got {u2_2b_cnt}"
+    assert u2_union_cnt == 30_544, f"Expected 30544 gated U2 union, got {u2_union_cnt}"
+    assert not any(L in (57, 58) and a is True for L, a in zip(upu_layers, u2_2a_vals)), "Failed 2A leaked on L57/L58"
+    assert not any(L == 59 and b is True for L, b in zip(upu_layers, u2_2b_vals)), "Failed 2B leaked on L59"
+
+    assert np_t.num_rows == 344_749, f"Expected 344749 neuronpedia explanations, got {np_t.num_rows}"
+    np_layers = np_t["layer_num"].to_pylist()
+    assert 30 not in set(np_layers), "Failed-gate L30 should not appear in neuronpedia_explanations"
 
     # Verify gzipped JSONL line count matches Parquet
     gz_count = 0
@@ -1488,6 +1524,8 @@ def verify_staged_export(out_dir: Path) -> Dict[str, Any]:
     readme = (out_dir / "README.md").read_text(encoding="utf-8")
     assert "license: apache-2.0" in readme
     assert "configs:" in readme
+    for needle in ("21,479,658", "0.84%", "7,600", "27,309", "30,544", "344,749"):
+        assert needle in readme, f"Expected {needle!r} in README.md"
     for cfg_name in (
         "layer_manifest",
         "lower_natural_firing",
@@ -1512,6 +1550,9 @@ def verify_staged_export(out_dir: Path) -> Dict[str, Any]:
         "upper_controls": 61_440,
         "upper_pass_q05": up_q05,
         "upper_beats_all_controls": up_beats,
+        "upper_u2_pass_2a": u2_2a_cnt,
+        "upper_u2_pass_2b": u2_2b_cnt,
+        "upper_u2_passing_union": u2_union_cnt,
         "neuronpedia_explanations": np_t.num_rows,
         "manifest_configs": len(em.get("files", {})),
     }
@@ -1563,7 +1604,7 @@ def main() -> int:
     )
 
     print("[3/6] Building L30-L59 output-push units table...", flush=True)
-    upper_table, upper_manifest, np_upper = build_upper_tables(
+    upper_table, upper_manifest, np_upper, upper_rollout_rows, u2_passing_union = build_upper_tables(
         atlas_dir, results_dir, push_board, push_claims, model_commit_sha
     )
 
@@ -1600,6 +1641,8 @@ def main() -> int:
         manifest_rows=all_manifest_rows,
         file_stats=file_stats,
         np_gz_info=np_gz_info,
+        upper_rollout_rows=upper_rollout_rows,
+        u2_passing_union_count=u2_passing_union,
     )
     (out_dir / "README.md").write_text(card_md, encoding="utf-8")
 
@@ -1609,6 +1652,8 @@ def main() -> int:
         "model_commit_sha": model_commit_sha,
         "license": "apache-2.0",
         "exported_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "upper_rollout_rows": upper_rollout_rows,
+        "u2_passing_union_count": u2_passing_union,
         "files": file_stats,
         "neuronpedia_jsonl_gz": np_gz_info,
     }
