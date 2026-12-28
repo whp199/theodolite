@@ -50,12 +50,12 @@ make pdf FIGURES_DIR=/path/to/figures
 
 ```bash
 cd paper
-make pdf
+make -B pdf
 make check-log
 make arxiv-bundle
 ```
 
-This creates `theodolite_census_arxiv.tar.gz` containing only `main.tex`, `references.bib`, `main.bbl` (if produced by `bibtex`), and `figures/fig*.pdf` — excluding all `.aux`, `.log`, `.out`, `.blg`, `.toc`, raster PNGs, scripts, and JSON files.
+This creates `theodolite_census_arxiv.tar.gz` containing only `main.tex`, `references.bib`, `main.bbl`, and `figures/fig*.pdf` — excluding all `.aux`, `.log`, `.out`, `.blg`, `.toc`, raster PNGs, scripts, and JSON files.
 
 ## arXiv Submission Checklist
 
@@ -66,7 +66,7 @@ This creates `theodolite_census_arxiv.tar.gz` containing only `main.tex`, `refer
 - **Generative AI:** arXiv expects its use to be reported in the paper, and the author answers for every claim. The Acknowledgments say what was done.
 - **Bibliography:** arXiv does not run `bibtex` when only a `.bib` file is uploaded. Check that `main.bbl` is inside `theodolite_census_arxiv.tar.gz`.
 - **Before submitting:**
-  1. `make pdf && make check-log && make arxiv-bundle`. Rebuild the bundle after any edit; an older one holds the older text.
+  1. `make -B pdf && make check-log && make arxiv-bundle` (`-B` forces the build, which writes `main.bbl`). Rebuild the bundle after any edit; an older one holds the older text.
   2. Compile the bundle once with `pdflatex` or in arXiv's preview. The committed PDF was built with `tectonic`.
   3. Compare the numbers with `docs/CENSUS_REPORT.md`, `docs/LEVELLING_SHOWCASE.md` and the two JSON files in `paper/data/`.
   4. Open the four public links: code, explorer, Tier-1 dataset, Tier-2 archive.

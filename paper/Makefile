@@ -41,10 +41,11 @@ check-log:
 # Clean arXiv source bundle: main.tex, references.bib, main.bbl (if built), and vector PDF figures only.
 # Excludes build junk (.aux, .log, .out, .blg, .fls, .fdb_latexmk, .toc, .synctex.gz), PNGs, and scripts.
 arxiv-bundle:
+	@[ -f $(MAIN).bbl ] || { echo "ERROR: no $(MAIN).bbl; run 'make -B pdf' first (arXiv does not run bibtex)."; exit 1; }
 	@rm -rf .arxiv_stage $(ARXIV_BUNDLE)
 	@mkdir -p .arxiv_stage/figures
 	@cp $(MAIN).tex references.bib .arxiv_stage/
-	@if [ -f $(MAIN).bbl ]; then cp $(MAIN).bbl .arxiv_stage/; fi
+	@cp $(MAIN).bbl .arxiv_stage/
 	@if ls $(FIGURES_DIR)/fig*.pdf >/dev/null 2>&1; then \
 		cp $(FIGURES_DIR)/fig*.pdf .arxiv_stage/figures/; \
 	else \
