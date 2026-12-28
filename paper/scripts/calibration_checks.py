@@ -35,7 +35,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PARQUET_DIR = Path(
     os.environ.get(
         "THEODOLITE_HF_CENSUS_DIR",
-        "/home/eric/bin/ai/theodolite2/atlas_data/exports/hf_census/data",
+        str(REPO_ROOT / "atlas_data" / "exports" / "hf_census" / "data"),
     )
 )
 N_LAYER = 21504

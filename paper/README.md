@@ -21,7 +21,7 @@ python paper/scripts/calibration_checks.py    # first: figures 1-3 read its JSON
 python paper/scripts/make_paper_figures.py
 ```
 
-Both run on the CPU. The figures are drawn at print size (475 pt, the text width), so `main.tex` includes them unscaled.
+Both run on the CPU and read the Tier-1 Parquet files from `atlas_data/exports/hf_census/data`; set `THEODOLITE_HF_CENSUS_DIR` if they are elsewhere. The figures are drawn at print size (475 pt, the text width), so `main.tex` includes them unscaled.
 
 ## Building the PDF
 
@@ -63,7 +63,7 @@ This creates `theodolite_census_arxiv.tar.gz` containing only `main.tex`, `refer
 - **Endorsement:** a first submission to `cs.LG` needs a personal endorsement from an established arXiv author in the area. arXiv asks authors not to mail many possible endorsers at once.
 - **Abstract field:** at most 1,920 characters, plain ASCII, no LaTeX commands. The abstract in `main.tex` is about 1,550 characters; paste it with the markup removed.
 - **License:** arXiv perpetual non-exclusive license or CC BY 4.0 (code and datasets are Apache-2.0).
-- **Generative AI:** arXiv expects its use to be reported in the paper, and the author answers for every claim. Check that the Acknowledgments say what was done, and that the statement about gates and retuning is one you can stand behind.
+- **Generative AI:** arXiv expects its use to be reported in the paper, and the author answers for every claim. The Acknowledgments say what was done.
 - **Bibliography:** arXiv does not run `bibtex` when only a `.bib` file is uploaded. Check that `main.bbl` is inside `theodolite_census_arxiv.tar.gz`.
 - **Before submitting:**
   1. `make pdf && make check-log && make arxiv-bundle`. Rebuild the bundle after any edit; an older one holds the older text.

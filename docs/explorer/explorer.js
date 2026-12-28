@@ -1506,7 +1506,7 @@ function renderInspectorContent({ layer, page, neuron, isInput, full, audit, lay
         }),
         el("p", {
           text:
-            "Describes when this neuron fires naturally in running text, validated against 2,048 deranged null faces " +
+            "Describes when this neuron fires naturally in running text, scored against 2,048 deranged null faces " +
             "and 128 counterfactual forward-pass audits per layer. It does NOT claim that additively pushing this neuron " +
             "produces the described concept on the output side (push census is shut below L30).",
         }),
