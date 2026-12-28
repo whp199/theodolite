@@ -7,6 +7,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { HeldBackWords } from "../../components/HeldBack";
 import { Apparatus, IfApparatus, LensCaution, Rubric } from "../../components/kit";
+import { NfNeuronDetailCard } from "../../components/NaturalFiringBadges";
 import { heldTag } from "../../lib/labels";
 import { wp } from "../../lib/words";
 import { href } from "../../router";
@@ -893,12 +894,30 @@ const PatternTests: React.FC = () => {
   );
 };
 
+const NaturalFiringDetailsCard: React.FC = () => {
+  const f = useAtlas((s) => s.focus);
+  const nfNeuron = useAtlas((s) => s.nfNeuron);
+  const unit = useAtlas((s) => s.unit);
+  if (!f || f.kind !== "neuron") return null;
+  const myNf =
+    (nfNeuron && nfNeuron.layer === f.layer && nfNeuron.n === f.n ? nfNeuron : null) ??
+    (unit && unit.layer === f.layer && unit.n === f.n && unit.natural_firing?.available ? unit.natural_firing : null);
+  if (!myNf?.available) return null;
+  return (
+    <section className="atlas-sec">
+      <div className="kicker">lower-layer census · input-side natural-firing (what wakes it, not a push)</div>
+      <NfNeuronDetailCard data={myNf} compact showRubric />
+    </section>
+  );
+};
+
 export const DetailsTab: React.FC = () => {
   const f = useAtlas((s) => s.focus);
   if (!f || f.kind !== "neuron") return null;
   return (
     <div className="atlas-details">
       <CensusStats />
+      <NaturalFiringDetailsCard />
       <SupplementaryCensusCard />
       <Faces />
       <Steer />

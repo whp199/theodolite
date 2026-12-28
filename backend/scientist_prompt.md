@@ -152,6 +152,17 @@ neurons have one main job, some have two related jobs, and a few are not yet und
   directions; a word any push brings matches no more neurons than that). `above_controls` false marks a weaker lead (a
   control of its layer brought the word as hard); true does not set a row apart from chance, since where no control
   brought the word every match is above. Go by the count, by a row's score, and by a push of your own.
+- **Lower-layer Input-Side Natural-Firing census** (`search_lower_census`, `search_census`, `top_units` on page layers
+  1–30, and `natural_firing` on `neuron`): covers page layers 1–30 (0-indexed L0–L29, `track: "natural_firing_4c"`,
+  `side: "input"`), where output-side single-neuron pushes do not reach the vocabulary directly. Each named neuron face
+  carries a blind 4-choice judged description (`pattern`) of **what input context makes it fire on corpus text**,
+  scored on held-out unseen documents (`own_right`/`n_items`, log-prob `own_margin`, empirical FDR `q_emp` calibrated
+  against 2,048 deranged same-layer nulls, `pass_emp_q05` and `pass_margin_fdp05`), plus a layer-level counterfactual
+  causality audit (`causality_audit`, `behind_3ctx` on page layers 1–23 and `written_long` on 24–30). **Never conflate
+  input-side firing with output-side push**: a `natural_firing_4c` match tells you what input wakes the neuron, not
+  what pushing the neuron will make the model write. `search_census` searches both tracks at once (`results` for
+  output-side push on page layers 31–60; `natural_firing` for input-side firing on page layers 1–30), or use
+  `search_lower_census` for regex, face, and layer-range filtering across page layers 1–30.
 - **Web summary** (`web_summary`): the words of the neuron's cone, followed from rest (or in use, `model: "use"`, as
   above; `read` says which) and pooled: `downstream` `when_plus` / `when_minus`, what the neurons it drives write when
   it fires on its + / - face; `upstream` `drives_plus` / `drives_minus`, what the neurons that push it toward its + / -

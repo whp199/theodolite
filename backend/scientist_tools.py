@@ -69,7 +69,7 @@ def to_page(x: Any) -> Any:
                 out[k] = v + 1
             elif k == "z_by_layer" and isinstance(v, dict):
                 out[k] = {str(int(kk) + 1): vv for kk, vv in v.items()}
-            elif k in ("census_layers", "doses_calibrated_layers") and isinstance(v, list):
+            elif k in ("census_layers", "natural_firing_layers", "doses_calibrated_layers") and isinstance(v, list):
                 out[k] = [int(i) + 1 for i in v]
             else:
                 out[k] = to_page(v)
@@ -242,24 +242,56 @@ TOOLS: List[Dict[str, Any]] = [
     {"name": "search_lens", "description": "Neurons one of whose faces carries a word-piece holding the query (ignoring case) among its first "
      "twelve, through the lens, by the naked eye or in its steer lens; best matches first, each with its words and the gate's verdict.",
      "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "limit": {"type": "integer", "default": 40}}, "required": ["query"]}},
-    {"name": "search_census", "description": "Neurons whose census words match the query, over every layer with a ranked census at once: "
-     "for each word of the query, one of the neuron's census words begins with it (holds it anywhere, when the query's word is "
-     "written with a leading *) and stands above the random controls' mean. The strongest first, each with the words matched, "
-     "that word's score, the neuron's census words, its q and its place in its own layer's census. Each layer's random controls "
-     "are searched the same way and are the null: `matched` neurons against `by_chance_alone` (how many would match were they "
-     "random directions; `by_chance_at_most` when no control matched) is what sets a search against chance, and some of any "
-     "list is chance. `above_controls` false marks a weaker lead (a control of its layer brought the word as hard, or the layer "
-     "has no controls); true does not set a row apart from chance. A match is a lead to test with `steer` or `rollouts`, not "
-     "what the neuron means, and it reaches only the layers with a census (`layers`).",
-     "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "limit": {"type": "integer", "default": 40}}, "required": ["query"]}},
-    {"name": "top_units", "description": "A layer's neurons ranked by their census words' mass against random-direction controls, with their "
-     "words and names, and how many would land above every control by chance alone (N / (C + 1): with 256 controls about 84 "
-     "of a whole layer), and the run's card: its design, where its doses come from, the doses, how the ranking read the "
-     "answers and whether the doses are calibrated on this model at this layer (doses_calibrated). A rank is a lead to "
-     "test, not a "
-     "finding, and where the doses are not calibrated a low rank may only mean the dose was wrong for the layer. Empty "
-     "when the layer has no census.",
-     "inputSchema": {"type": "object", "properties": {"layer": LN["layer"], "limit": {"type": "integer", "default": 30}}, "required": ["layer"]}},
+    {"name": "search_census", "description": "Search census concepts across ALL 60 layers without confusing input-side firing "
+     "with output-side push. On output-side push layers (L30–L59 / page layers 31–60, track 'push'): neurons whose pushed "
+     "census words match the query (for each word, one of the neuron's census words begins with it, or holds it anywhere "
+     "with a leading *) above the random controls' mean, with `against_chance` null accounting (`matched` vs "
+     "`by_chance_alone`). On lower layers (L0–L29 / page layers 1–30, track 'natural_firing_4c'): when available and "
+     "`track` is 'all' or 'natural_firing_4c', returns a separate `natural_firing` block matching blind 4-choice judged "
+     "Input-Side Natural-Firing pattern descriptions (what input context makes the neuron fire on corpus text — NOT what "
+     "pushing it writes at the output). Use `track` ('all', 'push', or 'natural_firing_4c') to restrict by track, or call "
+     "`search_lower_census` for finer L0–L29 filtering (layer range, face, regex, pagination).",
+     "inputSchema": {"type": "object", "properties": {
+         "query": {"type": "string"},
+         "limit": {"type": "integer", "default": 40},
+         "track": {"type": "string", "enum": ["all", "push", "natural_firing_4c"], "default": "all",
+                   "description": "which census track(s) to search: 'all' (both tracks, kept clearly separated), 'push' (output-side L30-L59 only), or 'natural_firing_4c' (input-side L0-L29 only)"},
+         "regex": {"type": "boolean", "default": False,
+                   "description": "treat query as a case-insensitive regular expression for L0-L29 natural_firing_4c descriptions"},
+         "nf_filter": {"type": "string", "enum": ["all", "emp_q05", "margin_fdp05", "both", "acc_fdp05"], "default": "all",
+                       "description": "significance filter for L0-L29 natural_firing_4c matches"}},
+         "required": ["query"]}},
+    {"name": "search_lower_census", "description": "Search the Lower-Layer Input-Side Natural-Firing census (`track: 'natural_firing_4c'`, "
+     "page layers 1–30 / 0-indexed L0–L29) by substring, multi-word AND terms, quoted phrase, or regex over blind 4-choice "
+     "judged pattern descriptions. Every result is explicitly tagged `track: 'natural_firing_4c'` and `side: 'input'`: it "
+     "describes what input context makes the neuron fire on corpus text (with `own_right/n_items`, `own_margin`, `q_emp`, "
+     "`pass_emp_q05`, `pass_margin_fdp05`), NOT what pushing the neuron writes at the output. " + PAGE_NOTE,
+     "inputSchema": {"type": "object", "properties": {
+         "query": {"type": "string", "description": "substring/terms, quoted phrase, or regex (when regex=true) to match against pattern descriptions"},
+         "regex": {"type": "boolean", "default": False, "description": "interpret query as a case-insensitive regex"},
+         "filter": {"type": "string", "enum": ["all", "emp_q05", "margin_fdp05", "both", "acc_fdp05"], "default": "all",
+                    "description": "filter rows by empirical q <= 0.05, margin fdp05, both, or acc fdp05"},
+         "face": {"type": "string", "enum": ["both", "+", "-"], "default": "both", "description": "restrict to + or - GeGLU face"},
+         "layers": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2,
+                    "description": "optional [lo, hi] page layer range within 1–30"},
+         "limit": {"type": "integer", "default": 40, "minimum": 1, "maximum": 200},
+         "offset": {"type": "integer", "default": 0, "minimum": 0}},
+         "required": ["query"]}},
+    {"name": "top_units", "description": "A layer's ranked census neurons. On output-side push layers (page layers 31–60 / L30–L59, "
+     "track 'push'): neurons ranked by pushed census words' mass against random-direction controls, with the run's card and "
+     "`doses_calibrated`. On lower layers (page layers 1–30 / L0–L29, track 'natural_firing_4c'): when Natural-Firing census "
+     "data is available, returns ranked Input-Side Natural-Firing neurons (`pattern`, `own_right/n_items`, `own_margin`, "
+     "`q_emp`, `pass_emp_q05`, `pass_margin_fdp05`) plus the layer's whole-layer yield and counterfactual `causality_audit` "
+     "summary (clearly tagged `track: 'natural_firing_4c'`, `side: 'input'`). Empty when the layer has neither.",
+     "inputSchema": {"type": "object", "properties": {
+         "layer": LN["layer"],
+         "limit": {"type": "integer", "default": 30},
+         "offset": {"type": "integer", "default": 0},
+         "query": {"type": "string", "description": "optional substring or regex filter on lower-layer natural_firing_4c patterns"},
+         "regex": {"type": "boolean", "default": False},
+         "filter": {"type": "string", "enum": ["all", "emp_q05", "margin_fdp05", "both", "acc_fdp05"], "default": "all"},
+         "face": {"type": "string", "enum": ["both", "+", "-"], "default": "both"}},
+         "required": ["layer"]}},
     {"name": "set_name", "description": "Propose a name for a neuron (an empty string proposes clearing its name). It waits on the atlas "
      "page for the person to keep or discard; until they keep it, the atlas's panel, lists, search and map, and later chats, "
      "read only the name kept before (kept_name). Propose one only when the person asks, or after they agree to a name you suggested.",
@@ -633,6 +665,78 @@ def _slim_link(c: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
+def _slim_nf_row(x: Dict[str, Any]) -> Dict[str, Any]:
+    out: Dict[str, Any] = {
+        "neuron": cite(x["layer"], x["neuron"]),
+        "track": x.get("track", "natural_firing_4c"),
+        "side": "input",
+        "face": x.get("sign") or ("+" if x.get("face") == "pos" else "-"),
+        "key": x.get("key"),
+        "pattern": x.get("pattern"),
+        "own_right": x.get("own_right"),
+        "n_items": x.get("n_items"),
+        "own_margin": x.get("own_margin"),
+        "q_emp": x.get("q_emp"),
+        "pass_emp_q05": bool(x.get("pass_emp_q05")),
+        "pass_margin_fdp05": bool(x.get("pass_margin_fdp05")),
+        "rank_in_its_layer": x.get("rank"),
+    }
+    if x.get("n_strict"):
+        out["strict_right"] = x.get("strict_right")
+        out["n_strict"] = x.get("n_strict")
+    if x.get("causal_audit_sample"):
+        out["causal_audit_sample"] = x["causal_audit_sample"]
+    if x.get("name"):
+        out["name"] = x["name"]
+    return out
+
+
+def _slim_nf_search(nf: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "track": nf.get("track", "natural_firing_4c"),
+        "side": "input",
+        "query": nf.get("query"),
+        "regex": bool(nf.get("regex")),
+        "filter": nf.get("filter"),
+        "total": nf.get("total", 0),
+        "offset": nf.get("offset", 0),
+        "has_more": bool(nf.get("has_more")),
+        "says": nf.get("says"),
+        **({"stale": nf["stale"]} if nf.get("stale") else {}),
+        "layers": [
+            {"layer": int(c["layer"]) + 1, "track": "natural_firing_4c", "matched": c["matched"],
+             "emp_q05_matched": c["emp_q05_matched"], "total_named": c["total_named"]}
+            for c in nf.get("layers") or [] if c.get("matched")
+        ],
+        "results": [_slim_nf_row(x) for x in nf.get("results") or []],
+    }
+
+
+def _slim_nf_neuron(nf: Dict[str, Any]) -> Dict[str, Any]:
+    ls = nf.get("layer_summary") or {}
+    ca = ls.get("causality_audit") or {}
+    cond = ls.get("causality_cond_whole_q05") or {}
+    yw = ls.get("yield_whole") or {}
+    out: Dict[str, Any] = {
+        "track": nf.get("track", "natural_firing_4c"),
+        "side": "input",
+        "note": "Input-Side Natural-Firing census: describes what input context makes this neuron fire on corpus text, NOT an output-side push effect.",
+        "n_named_faces": nf.get("n_named_faces", 0),
+        "n_layer_named": nf.get("n_layer_named", 0),
+        "faces": [_slim_nf_row(x) for x in nf.get("faces") or []],
+        "layer_yield": {k: yw[k] for k in ("emp_q05_count", "emp_q05_of_layer", "margin_fdp05_count", "named_union_count", "p0_emp") if k in yw},
+        "layer_causality_audit": {
+            k: ca[k] for k in ("mode", "faces", "fire_rate", "quiet_fire_rate", "other_fire_rate",
+                               "paired_fire_gt_quiet_rate", "mean_fire_rel", "mean_quiet_rel", "wilcoxon_fire_gt_quiet_p")
+            if k in ca
+        },
+        **({"layer_causality_cond_q05": cond} if cond else {}),
+    }
+    if nf.get("stale"):
+        out["stale"] = nf["stale"]
+    return out
+
+
 async def _waiting(api: Any) -> List[str]:
     """The neurons and heads whose proposed names or notes wait for the person, cited without their text: a chat reads
     only what the person kept."""
@@ -661,6 +765,10 @@ async def call(name: str, args: Optional[Dict[str, Any]], api: Any, chat: str = 
                           "full_layers_read_values_from_keys": bool(full) and bool(layers[full[0] - 1]["values_from_keys"])},
             "indexes": {k: v.get("built", False) for k, v in r["indexes"].items() if k != "folder"},
             "census_layers": [int(k) + 1 for k in r["census"]],
+            **({"natural_firing_layers": [int(k) + 1 for k in sorted(r["natural_firing_census"], key=int)],
+                "census_tracks": {"natural_firing_4c": "input-side natural firing (page layers 1-30)",
+                                  "push": "output-side push (page layers 31-60)"}}
+               if r.get("natural_firing_census") else {}),
             "push": r["push"],
             "label_gate": {"in_page_layers": f"a lens label is held back below page layer {int(r['label_gate']['min_layer']) + 1}; "
                                              "the card below counts layers from 0", "card": r["label_gate"]},
@@ -689,7 +797,9 @@ async def call(name: str, args: Optional[Dict[str, Any]], api: Any, chat: str = 
             **({"awaiting_the_person": [p for p in ("name", "note") if p in waiting]} if waiting else {}),
             "edited_in_vault": r.get("edited"), "faces": faces, "gate_trigger": r.get("gate_trigger"),
             "steer": steer_card(r.get("steer")), "steer_stale": r.get("steer_stale"), "activation": r.get("act_range"), "ceiling": r.get("ceiling"),
-            "census": r.get("census"), "wiring": r.get("wiring_source"), **{k: r[k] for k in ("scale_stale", "census_stale") if k in r},
+            "census": r.get("census"),
+            **({"natural_firing": _slim_nf_neuron(r["natural_firing"])} if r.get("natural_firing") else {}),
+            "wiring": r.get("wiring_source"), **{k: r[k] for k in ("scale_stale", "census_stale") if k in r},
             "writes_into": [_slim_link(c) for c in r["writes_into"]], "reads_from": [_slim_link(c) for c in r["reads_from"]],
             "lens": (r.get("lens") or {}).get("name"),
         }
@@ -759,31 +869,110 @@ async def call(name: str, args: Optional[Dict[str, Any]], api: Any, chat: str = 
                 "results": [{"neuron": cite(x["layer"], x["n"]), "face": x["sign"], "matched_in": x["src"], "rank": x["rank"],
                              **face_words(x["words"], 6), **({"census": x["census"]} if x.get("census") else {}),
                              **({"name": x["name"]} if x.get("name") else {})} for x in r["results"]]}
+    if name == "search_lower_census":
+        _need(a, "query")
+        lim = max(1, min(int(a.get("limit", 40)), 200))
+        off = max(0, int(a.get("offset", 0)))
+        lo, hi = 0, 29
+        if isinstance(a.get("layers"), list) and len(a["layers"]) == 2:
+            lo, hi = int(a["layers"][0]), int(a["layers"][1])
+            if lo > hi:
+                lo, hi = hi, lo
+        r = await api.get(
+            "/api/atlas/census/natural_firing/search",
+            q=a["query"],
+            regex="true" if a.get("regex") else "false",
+            filter=a.get("filter", "all"),
+            face=a.get("face", "both"),
+            lo=lo,
+            hi=hi,
+            limit=lim,
+            offset=off,
+        )
+        return _slim_nf_search(r)
     if name == "search_census":
         _need(a, "query")
-        r = await api.get("/api/atlas/census/search", q=a["query"], limit=a.get("limit", 40))
-        if not r["terms"]:
+        track = str(a.get("track") or "all")
+        if track == "natural_firing_4c":
+            r_nf = await api.get(
+                "/api/atlas/census/natural_firing/search",
+                q=a["query"],
+                regex="true" if a.get("regex") else "false",
+                filter=a.get("nf_filter", "all"),
+                limit=a.get("limit", 40),
+            )
+            return _slim_nf_search(r_nf)
+        q_params: Dict[str, Any] = {"q": a["query"], "limit": a.get("limit", 40)}
+        if track != "all":
+            q_params["track"] = track
+        if a.get("regex"):
+            q_params["regex"] = "true"
+        if a.get("nf_filter") and a.get("nf_filter") != "all":
+            q_params["nf_filter"] = a["nf_filter"]
+        r = await api.get("/api/atlas/census/search", **q_params)
+        nf_raw = r.get("natural_firing")
+        if not r["terms"] and not (nf_raw and nf_raw.get("query")):
             return {"results": [], "total": 0, "note": "the query has no word to search for"}
-        if not r["layers"]:
+        if not r["layers"] and not (nf_raw and nf_raw.get("layers")):
             return {"results": [], "total": 0, "note": "no layer has a ranked census to search"}
         ch = r.get("chance")
         against = ({"note": "no layer searched has random controls, so nothing here is set against chance"} if ch is None else
                    {"matched": ch["neurons"], "controls_matched": ch["controls"], "controls": ch["of_controls"],
                     **({"by_chance_at_most": ch["at_most"]} if ch.get("at_most") is not None else {"by_chance_alone": ch["expected"]})})
-        return {"query": r["terms"], "total": r["total"], "against_chance": against, "says": r["says"],
-                **({"stale": r["stale"]} if r.get("stale") else {}),
-                "layers": [{"layer": int(c["layer"]) + 1, "neurons_matched": c["neurons"], "by_chance_alone": c["by_chance"],
-                            "above_controls": c["above"], "controls_matched": c["controls"], "controls": c["of_controls"],
-                            **({} if c.get("doses_calibrated") else {"doses_calibrated": False})} for c in r["layers"]],
-                **({"layers_not_ranked_yet": [int(l) + 1 for l in r["not_read"]]} if r.get("not_read") else {}),
-                "results": [{"neuron": cite(x["layer"], x["n"]), "matched": x["matched"], "score": x["score"],
-                             "above_controls": x["above"], "words": x["all_words"], "q": x["q"], "rank_in_its_layer": x["rank"],
-                             **({"mass_from_collapse_words": x["collapse_mass"]} if x.get("collapse_mass") else {}),
-                             **({"name": x["name"]} if x.get("name") else {})} for x in r["results"]]}
+        out_sc: Dict[str, Any] = {
+            "query": r["terms"], "total": r["total"], "against_chance": against, "says": r["says"],
+            **({"stale": r["stale"]} if r.get("stale") else {}),
+            "layers": [{"layer": int(c["layer"]) + 1, "neurons_matched": c["neurons"], "by_chance_alone": c["by_chance"],
+                        "above_controls": c["above"], "controls_matched": c["controls"], "controls": c["of_controls"],
+                        **({} if c.get("doses_calibrated") else {"doses_calibrated": False})} for c in r["layers"]],
+            **({"layers_not_ranked_yet": [int(l) + 1 for l in r["not_read"]]} if r.get("not_read") else {}),
+            "results": [{"neuron": cite(x["layer"], x["n"]), "matched": x["matched"], "score": x["score"],
+                         "above_controls": x["above"], "words": x["all_words"], "q": x["q"], "rank_in_its_layer": x["rank"],
+                         **({"track": "push", "side": "output"} if nf_raw is not None else {}),
+                         **({"mass_from_collapse_words": x["collapse_mass"]} if x.get("collapse_mass") else {}),
+                         **({"name": x["name"]} if x.get("name") else {})} for x in r["results"]],
+        }
+        if nf_raw is not None:
+            out_sc["tracks_searched"] = ["push", "natural_firing_4c"]
+            out_sc["track_note"] = (
+                "`results` holds Output-Side Push matches (L30–L59 / page layers 31–60: words written when pushed); "
+                "`natural_firing` holds Input-Side Natural-Firing matches (L0–L29 / page layers 1–30: input contexts that "
+                "make the neuron fire on corpus text). Never conflate input-side firing with output-side push."
+            )
+            out_sc["natural_firing"] = _slim_nf_search(nf_raw)
+        return out_sc
     if name == "top_units":
         _need(a, "layer")
         us = [u for u in await api.get("/api/atlas/census/units", layer=a["layer"]) if u["kind"] == "neuron"]
         if not us:
+            if 0 <= int(a["layer"]) < 30:
+                nf_u = await api.get(
+                    "/api/atlas/census/natural_firing/units",
+                    layer=a["layer"],
+                    q=a.get("query", ""),
+                    regex="true" if a.get("regex") else "false",
+                    filter=a.get("filter", "all"),
+                    face=a.get("face", "both"),
+                    offset=int(a.get("offset", 0)),
+                    limit=int(a.get("limit", 30)),
+                )
+                if nf_u.get("available"):
+                    s = nf_u.get("summary") or {}
+                    return {
+                        **({"stale": nf_u["stale"]} if nf_u.get("stale") else {}),
+                        "track": "natural_firing_4c",
+                        "side": "input",
+                        "layer": int(a["layer"]) + 1,
+                        "note": "Input-Side Natural-Firing census (L0–L29 / page layers 1–30): describes what input context makes each neuron fire on corpus text, NOT an output-side push effect.",
+                        "total": nf_u.get("total", 0),
+                        "matched": nf_u.get("matched", 0),
+                        "has_more": bool(nf_u.get("has_more")),
+                        "yield_whole": s.get("yield_whole") or {},
+                        "judge_whole": s.get("judge_whole") or {},
+                        "causality_audit": s.get("causality_audit") or {},
+                        "causality_cond_whole_q05": s.get("causality_cond_whole_q05") or {},
+                        "ranked": [_slim_nf_row(x) for x in nf_u.get("rows") or []],
+                    }
             return {"ranked": [], "note": "this layer has no census"}
         card = await api.get("/api/atlas/census/card", layer=a["layer"])
         us.sort(key=lambda u: -u["z"])

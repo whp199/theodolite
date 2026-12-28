@@ -8,6 +8,7 @@ import { ConsolePanel } from "./vault/ConsolePanel";
 import { EditPanel } from "./vault/EditPanel";
 import { FindPanel } from "./vault/FindPanel";
 import { HistoryPanel } from "./vault/HistoryPanel";
+import { NaturalFiringTabPanel } from "./vault/NaturalFiringPanel";
 import { parseNeuronList } from "./vault/compare";
 import { parseLql, statementLayerNo } from "./vault/lql";
 import { num } from "./vault/live";
@@ -21,6 +22,7 @@ import { useVaultUi, type VaultTab } from "./vault/ui";
 
 const TABS: [VaultTab, string, string][] = [
   ["find", "find", "look a neuron up by its words"],
+  ["firing", "natural firing", "layers 1–30 · input-side census"],
   ["edit", "edit", "change one neuron"],
   ["compare", "compare", "base, edit and a control edit side by side"],
   ["history", "history", "what was asked before"],
@@ -45,31 +47,35 @@ export const Vault: React.FC<{ route: Route }> = ({ route }) => {
   const cParsed = parseNeuronList(ui.compareForm.neurons);
   const conLayer = statementLayerNo(parseLql(larqlQuery));
   const aliL =
-    ui.tab === "edit"
-      ? eLOk
-        ? eL
-        : 36
-      : ui.tab === "compare"
-        ? cLOk
-          ? cL
-          : 51
-        : ui.tab === "lql" && conLayer !== null
-          ? conLayer
-          : fLOk
-            ? fL
-            : 51;
+    ui.tab === "firing"
+      ? Math.max(1, Math.min(30, ui.nfLayer))
+      : ui.tab === "edit"
+        ? eLOk
+          ? eL
+          : 36
+        : ui.tab === "compare"
+          ? cLOk
+            ? cL
+            : 51
+          : ui.tab === "lql" && conLayer !== null
+            ? conLayer
+            : fLOk
+              ? fL
+              : 51;
   const eN = num(ui.eN);
   const nTxt = eN !== null && eN >= 0 && eN <= 21503 ? String(eN) : "…";
   const aliWhat =
-    ui.tab === "edit"
-      ? ui.eKind === "update"
-        ? "editing neuron " + nTxt
-        : "silencing neuron " + nTxt
-      : ui.tab === "compare"
-        ? "reading " + (cParsed.ok ? `${cParsed.neurons.length} neuron${cParsed.neurons.length === 1 ? "" : "s"}` : "…") + " side by side"
-        : ui.tab === "lql"
-          ? "reading a statement written by hand"
-          : "seeking “" + (ui.fWord.trim() || "…") + "”";
+    ui.tab === "firing"
+      ? "reading input-side natural-firing census"
+      : ui.tab === "edit"
+        ? ui.eKind === "update"
+          ? "editing neuron " + nTxt
+          : "silencing neuron " + nTxt
+        : ui.tab === "compare"
+          ? "reading " + (cParsed.ok ? `${cParsed.neurons.length} neuron${cParsed.neurons.length === 1 ? "" : "s"}` : "…") + " side by side"
+          : ui.tab === "lql"
+            ? "reading a statement written by hand"
+            : "seeking “" + (ui.fWord.trim() || "…") + "”";
 
   // ---------- tabs (single-row horizontal tablist; arrow keys move between them and scroll selected tab into view)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -245,6 +251,7 @@ export const Vault: React.FC<{ route: Route }> = ({ route }) => {
       </div>
 
       {ui.tab === "find" ? <FindPanel /> : null}
+      {ui.tab === "firing" ? <NaturalFiringTabPanel /> : null}
       {ui.tab === "edit" ? <EditPanel /> : null}
       {ui.tab === "compare" ? (
         <>

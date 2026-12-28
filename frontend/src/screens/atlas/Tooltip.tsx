@@ -5,7 +5,7 @@
 import React, { useLayoutEffect, useRef } from "react";
 import { create } from "zustand";
 import { wp } from "../../lib/words";
-import { causalOffsetLabel, get, type HeadInfo, type Hover, type NeuronHeads } from "./api";
+import { causalOffsetLabel, fmtQEmp, get, type HeadInfo, type Hover, type NeuronHeads } from "./api";
 import type { Pick } from "./map";
 import { FaceLine, NameMark } from "./parts";
 import { headRoleLinks, hoverCache, remember, roleHeads, theMap, useAtlas } from "./state";
@@ -75,7 +75,23 @@ function neuronBody(layer: number, n: number) {
       ) : null}
       {u && censusShown ? (
         <div className="atlas-twords">
-          <span className="atlas-src">census</span> {u.words.join("  ")}
+          <span className="atlas-src">census (push)</span> {u.words.join("  ")}
+        </div>
+      ) : null}
+      {h?.natural_firing?.faces?.length ? (
+        <div className="atlas-twords">
+          <span className="nf-badge input" style={{ marginRight: 6 }}>
+            Input-Side Firing
+          </span>
+          {h.natural_firing.faces.map((fc) => (
+            <div key={fc.face} style={{ marginTop: 2 }}>
+              <span className={`atlas-sgn ${fc.sign === "+" ? "up" : "down"}`}>{fc.sign === "+" ? "+" : "−"}</span>{" "}
+              <span>{fc.pattern.length > 130 ? `${fc.pattern.slice(0, 127)}…` : fc.pattern}</span>{" "}
+              <span className="muted atlas-small num">
+                ({fc.own_right}/{fc.n_items} · m {fc.own_margin.toFixed(1)} · q {fmtQEmp(fc.q_emp)})
+              </span>
+            </div>
+          ))}
         </div>
       ) : null}
       {h?.regime?.stale ? <div className="atlas-tl red atlas-small">{h.regime.stale}</div> : null}

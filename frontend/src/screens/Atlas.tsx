@@ -41,13 +41,13 @@ type AtlasRoute = Extract<Route, { name: "atlas" }>;
 /** What the search box searches, as its placeholder says it and as its tooltip explains it. */
 const SEARCH_SAYS: Record<QMode, string> = {
   lens: "search the neurons' words",
-  census: "search what pushes bring, in every census",
+  census: "search all 60 layers (L1–30 firing · L31–60 push)",
   fires: "a text: what fires on it",
 };
 const SEARCH_TITLE: Record<QMode, string> = {
   lens: "words: neurons one of whose faces carries the word through the lens, by the naked eye or in its steer lens, in all sixty layers",
   census:
-    "census: neurons that made the model write the word when they were pushed, more than random directions pushed as far did, in every layer with a census at once",
+    "census: search Input-Side Natural-Firing patterns (layers 1–30) and Output-Side Push census words (layers 31–60) at once, kept cleanly separated by track",
   fires: "fires: run a text and see which neurons fire hardest on each word-piece",
 };
 
@@ -112,14 +112,17 @@ const Controls: React.FC = () => {
       >
         {Array.from({ length: arch.n_layers }, (_, l) => {
           const hasDec = !!arch.census[String(l)];
+          const hasNf = !!arch.natural_firing_census?.[String(l)];
           const sc = arch.supplementary_census;
           const tag = hasDec
-            ? " · census"
-            : sc?.forced_odd?.includes(l)
-              ? " · push on set text (exploratory)"
-              : sc?.input_census?.includes(l)
-                ? " · corpus firing (exploratory)"
-                : "";
+            ? " · census (push)"
+            : hasNf
+              ? " · natural-firing"
+              : sc?.forced_odd?.includes(l)
+                ? " · push on set text (exploratory)"
+                : sc?.input_census?.includes(l)
+                  ? " · corpus firing (exploratory)"
+                  : "";
           return (
             <option key={l} value={l}>
               layer {l + 1}

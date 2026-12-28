@@ -21,6 +21,10 @@ import {
   type Hover,
   type NeuronHeads,
   type NeuronLens,
+  type NfFilterMode,
+  type NfNeuronReply,
+  type NfSortMode,
+  type NfUnitsReply,
   type Notes,
   type Proposals,
   type RegimeLayersReply,
@@ -96,6 +100,10 @@ export interface AtlasState {
   regimeUnits: Record<string, RegimeUnitsReply>;
   regimeUnitsError: Record<string, string>;
   regimeNeuron: RegimeNeuron | null;
+  /** validated lower-layer Input-Side Natural-Firing census (L0-L29, natural_firing_4c) */
+  nfUnits: Record<string, NfUnitsReply>;
+  nfUnitsError: Record<string, string>;
+  nfNeuron: NfNeuronReply | null;
   /** the neurons and heads opened lately in this browser, the latest first */
   trail: Focus[];
   searchError: string | null;
@@ -143,6 +151,9 @@ export const useAtlas = create<AtlasState>(() => ({
   regimeUnits: {},
   regimeUnitsError: {},
   regimeNeuron: null,
+  nfUnits: {},
+  nfUnitsError: {},
+  nfNeuron: null,
   trail: [],
   searchError: null,
   run: RUN0,
@@ -182,6 +193,9 @@ export const censusLayersOf = (arch: Arch | null) =>
     .map(Number)
     .sort((a, b) => a - b);
 
+/** Whether validated Input-Side Natural-Firing census data exists for layer `l` (L0-L29). */
+export const hasNaturalFiring = (arch: Arch | null, l: number): boolean => !!arch?.natural_firing_census?.[String(l)];
+
 /** The exploratory supplementary reading for a layer without a registered census, or null. */
 export const layerRegimeOf = (arch: Arch | null, l: number): "forced_odd" | "input_census" | null => {
   const s = arch?.supplementary_census;
@@ -204,7 +218,11 @@ export async function loadArch(): Promise<Arch | null> {
     // a first visit opens on a layer with a census (the middle one of those there are), where the lists have something
     // to show; without any, on a late layer
     const cl = censusLayersOf(arch).filter((l) => l < arch.n_layers);
-    let layer = cl.length ? cl[Math.floor(cl.length / 2)] : Math.min(arch.n_layers - 1, 53);
+    const nfl = Object.keys(arch.natural_firing_census ?? {})
+      .map(Number)
+      .filter((l) => l < arch.n_layers)
+      .sort((a, b) => a - b);
+    let layer = cl.length ? cl[Math.floor(cl.length / 2)] : nfl.length ? nfl[0] : Math.min(arch.n_layers - 1, 53);
     let trail: Focus[] = [];
     try {
       const v = localStorage.getItem(LAYER_KEY);
@@ -312,17 +330,83 @@ export async function loadRegimeUnits(
   }
 }
 
+const nfUnitsCtls = new Map<number, AbortController>();
+
+export interface NfUnitsQuery {
+  q?: string;
+  regex?: boolean;
+  filter?: NfFilterMode;
+  face?: "both" | "+" | "-";
+  sort?: NfSortMode;
+  offset?: number;
+  limit?: number;
+  append?: boolean;
+}
+
+export const nfUnitsCacheKey = (layer: number, opts: NfUnitsQuery = {}) =>
+  `${layer}/${opts.filter ?? "all"}/${opts.face ?? "both"}/${opts.sort ?? "q_emp"}/${opts.regex ? "rx" : "sub"}/${(opts.q ?? "").trim()}`;
+
+export async function loadNfUnits(layer: number, opts: NfUnitsQuery = {}) {
+  const qNorm = (opts.q ?? "").trim();
+  const filter = opts.filter ?? "all";
+  const face = opts.face ?? "both";
+  const sort = opts.sort ?? "q_emp";
+  const regex = !!opts.regex;
+  const offset = opts.offset ?? 0;
+  const limit = opts.limit ?? 100;
+  const key = nfUnitsCacheKey(layer, { q: qNorm, regex, filter, face, sort });
+  nfUnitsCtls.get(layer)?.abort();
+  const ctl = new AbortController();
+  nfUnitsCtls.set(layer, ctl);
+  const nextErr = { ...st().nfUnitsError };
+  delete nextErr[key];
+  set({ nfUnitsError: nextErr });
+  try {
+    const res = await get<NfUnitsReply>(
+      "/api/atlas/census/natural_firing/units",
+      {
+        layer,
+        q: qNorm || undefined,
+        regex: regex ? "true" : undefined,
+        filter,
+        face: face === "+" ? "pos" : face === "-" ? "neg" : "both",
+        sort,
+        offset,
+        limit,
+      },
+      ctl.signal,
+    );
+    if (nfUnitsCtls.get(layer) !== ctl) return;
+    const prev = opts.append ? st().nfUnits[key] : undefined;
+    const merged: NfUnitsReply = prev
+      ? {
+          ...res,
+          offset: 0,
+          rows: [...prev.rows, ...res.rows],
+        }
+      : res;
+    set({ nfUnits: { ...st().nfUnits, [key]: merged } });
+  } catch (e) {
+    if ((e as Error)?.name === "AbortError") return;
+    if (nfUnitsCtls.get(layer) !== ctl) return;
+    set({ nfUnitsError: { ...st().nfUnitsError, [key]: message(e) } });
+  }
+}
+
 /** Ink every layer with a census on the map at once (one byte a neuron, GET /census/levels). */
 export async function loadLevels() {
   try {
-    const r = await get<{ layers: number[]; n: number; levels: string; uncalibrated?: number[] }>("/api/atlas/census/levels");
+    const r = await get<{ layers: number[]; n: number; levels: string; uncalibrated?: number[]; tracks?: Record<string, string> }>(
+      "/api/atlas/census/levels",
+    );
     const bin = atob(r.levels);
     const uncal = new Set(r.uncalibrated ?? []);
+    const tracks = r.tracks ?? {};
     map?.setLevelsOf(
       r.layers.map((layer, i) => {
         const levels = new Uint8Array(r.n);
         for (let k = 0; k < r.n; k++) levels[k] = bin.charCodeAt(i * r.n + k);
-        return { layer, levels, dull: uncal.has(layer) };
+        return { layer, levels, dull: uncal.has(layer), nf: tracks[String(layer)] === "natural_firing_4c" };
       }),
     );
   } catch {
@@ -366,9 +450,14 @@ export async function setLayer(l: number) {
       set({ units: { ...st().units, [l]: [] } });
     }
   } else if (!arch?.census[String(l)]) {
-    const reg = layerRegimeOf(arch, l);
-    if (reg && !st().regimeUnits[`${reg}/${l}/both/`]) {
-      void loadRegimeUnits(l, reg, "both", "");
+    if (hasNaturalFiring(arch, l)) {
+      const defKey = nfUnitsCacheKey(l);
+      if (!st().nfUnits[defKey]) void loadNfUnits(l);
+    } else {
+      const reg = layerRegimeOf(arch, l);
+      if (reg && !st().regimeUnits[`${reg}/${l}/both/`]) {
+        void loadRegimeUnits(l, reg, "both", "");
+      }
     }
   }
   const us = st().units[l];
@@ -449,6 +538,7 @@ export async function openNeuron(layer: number, n: number, o: { fly?: boolean; f
     focus: { kind: "neuron", layer, n },
     unit: null,
     regimeNeuron: null,
+    nfNeuron: null,
     lens: null,
     wiring: null,
     wiringError: null,
@@ -507,6 +597,16 @@ export async function openNeuron(layer: number, n: number, o: { fly?: boolean; f
       }
     })();
   }
+  if (hasNaturalFiring(st().arch, layer)) {
+    void (async () => {
+      try {
+        const nfn = await get<NfNeuronReply>("/api/atlas/census/natural_firing/neuron", { layer, n }, ctl.signal);
+        if (isFocus(layer, n, "neuron")) set({ nfNeuron: nfn });
+      } catch {
+        // left unread
+      }
+    })();
+  }
   let u: CensusUnit = { layer, n, kind: "neuron", name: "" };
   try {
     u = await get<CensusUnit>("/api/atlas/census/unit", { layer, n }, ctl.signal);
@@ -514,8 +614,10 @@ export async function openNeuron(layer: number, n: number, o: { fly?: boolean; f
     if ((e as Error)?.name === "AbortError") return;
   }
   if (!isFocus(layer, n, "neuron")) return;
-  set({ unit: u });
-  if (st().rightTab === "census" && !(u.rollouts && u.rollouts.length)) set({ rightTab: "details" });
+  const nfFromUnit = u.natural_firing?.available ? u.natural_firing : null;
+  set({ unit: u, ...(nfFromUnit && !st().nfNeuron ? { nfNeuron: nfFromUnit } : {}) });
+  const hasAnyCensus = !!(u.rollouts && u.rollouts.length) || !!nfFromUnit || hasNaturalFiring(st().arch, layer);
+  if (st().rightTab === "census" && !hasAnyCensus) set({ rightTab: "details" });
 }
 
 /** Where a neuron is opened from a list or a link: the camera centres on it as well. */
@@ -531,6 +633,7 @@ export async function openHead(layer: number, head: number, o: { fromScientist?:
     focus: { kind: "head", layer, n: head },
     unit: null,
     regimeNeuron: null,
+    nfNeuron: null,
     lens: null,
     wiring: null,
     nheads: null,
@@ -564,7 +667,7 @@ export async function openHead(layer: number, head: number, o: { fromScientist?:
 
 export function closeFocus() {
   liveCtl?.abort();
-  set({ focus: null, unit: null, regimeNeuron: null, lens: null, wiring: null, nheads: null, headInfo: null, headProfile: null, webSum: null });
+  set({ focus: null, unit: null, regimeNeuron: null, nfNeuron: null, lens: null, wiring: null, nheads: null, headInfo: null, headProfile: null, webSum: null });
   if (st().rightTab !== "scientist") set({ rightOpen: false });
   map?.select(null);
   map?.selectHead(null);
@@ -726,10 +829,16 @@ export function syncMarks() {
     return;
   }
   if (leftTab === "web" && st().qMode === "census") {
-    // a census search: its hits in gilt, the strongest the brightest
-    const hits = st().censusSearch?.results ?? [];
-    const top = Math.max(1, ...hits.map((h) => h.score));
-    map?.setMarks(hits.map((h) => ({ layer: h.layer, n: h.n, sign: "+" as const, w: 0.45 + 0.55 * Math.min(1, h.score / top) })));
+    // a census search: output-side push hits in gilt, lower-layer input-side natural-firing hits by face sign
+    const cs = st().censusSearch;
+    const pushHits = cs?.results ?? [];
+    const nfHits = cs?.natural_firing?.results ?? [];
+    const top = Math.max(1, ...pushHits.map((h) => h.score));
+    const marks: Mark[] = pushHits.map((h) => ({ layer: h.layer, n: h.n, sign: "+" as const, w: 0.45 + 0.55 * Math.min(1, h.score / top) }));
+    for (const h of nfHits) {
+      marks.push({ layer: h.layer, n: h.n, sign: h.sign === "-" ? "-" : "+", w: h.pass_emp_q05 ? 1 : 0.65 });
+    }
+    map?.setMarks(marks);
     return;
   }
   map?.setMarks(leftTab === "web" && search?.results ? search.results.map((r) => ({ layer: r.layer, n: r.n, sign: r.sign, w: 1 })) : []);

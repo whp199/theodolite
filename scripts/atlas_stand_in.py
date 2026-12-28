@@ -143,6 +143,70 @@ def stand_in_hf(tokenizer: Any, dtype: torch.dtype = torch.float32, attn: str = 
 
 
 STAND_IN_MODEL_ID = "stand-in (scripts/atlas_stand_in.py: 6 layers, random weights)"
+STAND_IN_60_MODEL_ID = "stand-in (scripts/atlas_stand_in.py: 60 layers x 21504, random weights)"
+GEMMA4_31B_MODEL_ID = "google/gemma-4-31B-it-qat-w4a16-ct"
+
+
+def stand_in_hf_60(tokenizer: Any, dtype: torch.dtype = torch.bfloat16, attn: str = "sdpa", seed: int = 0) -> Any:
+    """A 60-layer x 21,504-FFN tiny-hidden Gemma 4 stand-in (~124 MB in bf16, ~3 s on CPU) for browsing the full
+    60-layer Gemma-4-31B census (L0–L29 Input-Side Natural-Firing and L30–L59 Output-Side Push) without a GPU."""
+    from transformers.models.gemma4.configuration_gemma4 import Gemma4TextConfig
+    from transformers.models.gemma4.modeling_gemma4 import Gemma4ForCausalLM
+
+    torch.manual_seed(seed)
+    V = len(tokenizer)
+    cfg = Gemma4TextConfig(
+        vocab_size=V,
+        vocab_size_per_layer_input=V,
+        hidden_size_per_layer_input=0,
+        hidden_size=16,
+        intermediate_size=21504,
+        num_hidden_layers=60,
+        num_attention_heads=2,
+        num_key_value_heads=1,
+        num_global_key_value_heads=1,
+        head_dim=8,
+        global_head_dim=16,
+        attention_k_eq_v=True,
+        sliding_window=WINDOW,
+        layer_types=["full_attention" if (i + 1) % 6 == 0 else "sliding_attention" for i in range(60)],
+        final_logit_softcapping=30.0,
+        max_position_embeddings=4096,
+        pad_token_id=tokenizer.pad_token_id,
+        bos_token_id=tokenizer.bos_token_id,
+        eos_token_id=tokenizer.eos_token_id,
+        rope_parameters={
+            "full_attention": {"partial_rotary_factor": 0.25, "rope_theta": 1000000.0, "rope_type": "proportional"},
+            "sliding_attention": {"rope_theta": 10000.0, "rope_type": "default"},
+        },
+    )
+    cfg._attn_implementation = attn
+    hf = Gemma4ForCausalLM(cfg).to(dtype).eval()
+    with torch.no_grad():
+        for _name, p in hf.named_parameters():
+            if p.dim() == 1:
+                p.copy_((torch.rand_like(p, dtype=torch.float32) * 0.8 + 0.6).to(p.dtype))
+        for layer in hf.model.layers:
+            layer.layer_scalar.copy_((torch.rand(1) * 0.8 + 0.6).to(layer.layer_scalar.dtype))
+    hf.generation_config.eos_token_id = [tokenizer.eos_token_id, tokenizer.convert_tokens_to_ids("<turn|>")]
+    return hf
+
+
+def stand_in_60(
+    dtype: torch.dtype = torch.bfloat16,
+    attn: str = "sdpa",
+    seed: int = 0,
+    census_model_id: str = GEMMA4_31B_MODEL_ID,
+) -> Any:
+    """(runtime, vault) on a 60-layer x 21,504-neuron CPU stand-in with 31B census browsing enabled (`stand_in: true`)."""
+    from backend.larql_vault import LarqlVaultEngine
+
+    tok = stand_in_tokenizer()
+    rt = stand_in_runtime(stand_in_hf_60(tok, dtype=dtype, attn=attn, seed=seed), tok)
+    rt.model_id = STAND_IN_60_MODEL_ID
+    setattr(rt, "serve_31b_census", True)
+    setattr(rt, "census_model_id", census_model_id)
+    return rt, LarqlVaultEngine(rt)
 
 
 def use_stand_in_atlas() -> Path:
@@ -228,6 +292,10 @@ def main(argv: Optional[list] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--serve", type=int, metavar="PORT",
                     help="serve the instrument on the stand-in, on 127.0.0.1:PORT (a stop waits at most 3 s on open streams)")
+    ap.add_argument("--census-60", action="store_true",
+                    help="serve a 60-layer x 21,504-neuron CPU stand-in with full L0-L29 Natural-Firing (and optional L30-L59 Push) census browsing")
+    ap.add_argument("--atlas-dir", type=str, default=None, metavar="DIR",
+                    help="optional read-only atlas_data folder (e.g. for L30-L59 census/runs and deeper L0-L29 audit files); scratch notes stay under stand-in/")
     a = ap.parse_args(argv)
     if not a.serve:
         ap.print_help()
@@ -235,8 +303,20 @@ def main(argv: Optional[list] = None) -> int:
     import uvicorn
 
     root = use_stand_in_atlas()
+    # Allow serving committed L0-L29 Natural-Firing results in CPU stand-in server mode.
+    os.environ["THEODOLITE_NF_ALLOW_STAND_IN"] = "1"
+    if a.atlas_dir:
+        src = Path(a.atlas_dir).expanduser().resolve()
+        runs = src / "census" / "runs"
+        nf_dir = src / "census" / "natural_firing"
+        if runs.is_dir():
+            os.environ["THEODOLITE_CENSUS_DIR"] = str(runs)
+        if nf_dir.is_dir():
+            os.environ["THEODOLITE_NF_ATLAS_DIR"] = str(nf_dir)
+        print(f"read-only census source: {src} (writes still isolated under {root})")
     print(f"the stand-in's atlas folder: {root}")
-    rt, vault = stand_in()
+    rt, vault = stand_in_60() if a.census_60 else stand_in()
+    setattr(rt, "serve_31b_census", True)
     app = bind_server(rt, vault)
     # a chat's event stream never ends: without a limit, a stop would wait on every page left open (docs/SETUP.md)
     uvicorn.run(app, host="127.0.0.1", port=int(a.serve), log_level="info", timeout_graceful_shutdown=3)
