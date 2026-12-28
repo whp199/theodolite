@@ -1,5 +1,5 @@
 NATURAL-FIRING CENSUS BOARD (L0-L29, kit nf-2; separate from L30-L59 Push)
-L0 running anon f3f2d969 NVIDIA GeForce RTX 5090 32 GB ?
+L0 done (anon f3f2d969)
 L1 done (anon 20f71c56)
 L2 done (owner (RunPod))
 L3 done (anon 63541fa8)

@@ -61,7 +61,8 @@
   8079910849,
   8081066559,
   8100654340,
-  8121955784
+  8121955784,
+  8147430931
  ],
  "claims": [
   {
@@ -1279,7 +1280,7 @@
    "kit": "nf-2",
    "via": "github",
    "at": "2026-12-27T13:54Z",
-   "state": "running",
+   "state": "accepted",
    "events": [
     {
      "at": "2026-12-27T13:54Z",
@@ -1292,16 +1293,41 @@
      "via": "github",
      "what": "claim=f3f2d969 card=NVIDIA GeForce RTX 5090 32 GB",
      "verb": "START"
+    },
+    {
+     "at": "2026-12-28T10:35Z",
+     "via": "github",
+     "what": "claim=f3f2d969 sha256=250f2d157f5659fb size=7.4MB link=https://github.com/Zlorthishen/theodolite/releases/download/L0-natural_firing_4c-f3f2d969/L0-natural_firing_4c-f3f2d969.tar",
+     "verb": "DONE"
+    },
+    {
+     "at": "2026-12-28T14:18Z",
+     "what": "set checking: check passed; spot shards [0, 17] next"
+    },
+    {
+     "at": "2026-12-28T15:23Z",
+     "what": "set checking: spot-checked (home bits); accept next"
+    },
+    {
+     "at": "2026-12-28T15:24Z",
+     "what": "set accepted: home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 5,424 (25.2%) emp_q<=0.05, 5,136 (23.9%) margin_fdp05"
     }
    ],
    "started_at": "2026-12-27T13:54Z",
-   "bits": ""
+   "bits": "",
+   "submitted_at": "2026-12-28T10:35Z",
+   "bundle_sha256": "250f2d157f5659fb",
+   "size": "7.4MB",
+   "link": "https://github.com/Zlorthishen/theodolite/releases/download/L0-natural_firing_4c-f3f2d969/L0-natural_firing_4c-f3f2d969.tar",
+   "note": "home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 5,424 (25.2%) emp_q<=0.05, 5,136 (23.9%) margin_fdp05"
   }
  ],
  "layers": {
   "0": {
-   "state": "open",
-   "note": "regime verified by whole L2+L14 pilots (nf-2); early_mid (ctx=60, r=0.5, behind_3ctx)"
+   "state": "done",
+   "by": "anon f3f2d969",
+   "card": "NVIDIA GeForce RTX 5090 32 GB",
+   "note": "home bits (NVIDIA GeForce RTX 5090 32 GB), spot-checked; 5,424 (25.2%) emp_q<=0.05, 5,136 (23.9%) margin_fdp05"
   },
   "1": {
    "state": "done",
@@ -1478,5 +1504,5 @@
    "note": "2 Dec 2026, whole pilot (nf-2, 3.15h wall/16.3 GPU-h); 2,221 (10.3%) emp_q<=0.05, 2,134 (9.9%) mFDP05, nullQ05=0.05%, audit wilP=5.4e-10"
   }
  },
- "updated_at": "2026-12-28T01:00Z"
+ "updated_at": "2026-12-28T15:24Z"
 }
